@@ -1,0 +1,74 @@
+# K-DIFA artifact — top-level orchestrator.
+#
+# High-level targets (run from artifact root):
+#   make                         build all 8 attack binaries
+#   make build                   alias for the default target
+#   make validation              build effective-mask / surviving tools
+#   make BAKSHEESH               build one cipher's attacks
+#                                (also: DEFAULT, GIFT128, GIFT64)
+#   make trial [ARGS="..."]      python scripts/run_attack_evaluation.py
+#   make trial-quick             trial with --quick
+#   make analyze                 cross-cipher summary table (paper data)
+#   make analyze-reproduce       analyze --reproduce (locally-generated CSVs)
+#   make reproduce [ARGS="..."]  ./reproduce.sh
+#   make reproduce-quick         ./reproduce.sh --quick
+#   make clean                   remove all binaries (incl. stray .exe)
+#   make distclean               clean + rm Results/reproduce/
+#
+# Common overrides:
+#   CC=clang make                 different compiler
+#   make trial ARGS="--cipher BAKSHEESH --seeds 50"
+#   make reproduce ARGS="--surviving-analysis"
+
+CIPHERS         := BAKSHEESH DEFAULT GIFT128 GIFT64
+ATTACK_DIRS     := $(wildcard */Codes/key_recovery_attack/*/)
+VALIDATION_DIRS := $(wildcard */Codes/key_recovery_validation/)
+
+CC      ?= gcc
+CFLAGS  ?= -O2 -Wall -Wno-unused-result -Wno-misleading-indentation
+LDFLAGS ?= -lm
+ARGS    ?=
+
+export CC CFLAGS LDFLAGS
+
+.PHONY: all build validation $(CIPHERS) \
+        trial trial-quick analyze analyze-reproduce \
+        reproduce reproduce-quick clean distclean help
+
+all: build
+
+build:
+	@for d in $(ATTACK_DIRS); do "$(MAKE)" -C "$$d" || exit 1; done
+
+validation:
+	@for d in $(VALIDATION_DIRS); do "$(MAKE)" -C "$$d" || exit 1; done
+
+$(CIPHERS):
+	@for d in $@/Codes/key_recovery_attack/*/; do "$(MAKE)" -C "$$d" || exit 1; done
+
+trial: build
+	python scripts/run_attack_evaluation.py $(ARGS)
+
+trial-quick: build
+	python scripts/run_attack_evaluation.py --quick $(ARGS)
+
+analyze:
+	python scripts/analyze_attack_evaluation.py $(ARGS)
+
+analyze-reproduce:
+	python scripts/analyze_attack_evaluation.py --reproduce $(ARGS)
+
+reproduce:
+	./reproduce.sh $(ARGS)
+
+reproduce-quick:
+	./reproduce.sh --quick $(ARGS)
+
+clean:
+	@for d in $(ATTACK_DIRS) $(VALIDATION_DIRS); do "$(MAKE)" -C "$$d" clean; done
+
+distclean: clean
+	rm -rf */Results/reproduce
+
+help:
+	@sed -n '1,21p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'

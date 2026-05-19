@@ -1,0 +1,15 @@
+# GIFT-128 6r Stage 1 surviving-keyspace analysis (Kbar-nibble enumeration)
+# fault_round=33, struct_size=256, n_seeds=200
+
+Computing effective masks...
+  Loaded 38 total masks, 38 effective.  (0s)
+
+Per-Kbar-nibble surviving-count analysis...
+  Per-Kbar-nibble surviving: [4,4,0,0,0,0,0,4,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,4]
+  Breakdown: 0 nibbles narrowed to 1, 0 to 2, 6 retain all 4
+  Total surviving keyspace log2: 2^12.00  (42s)
+
+Joint W surviving-count analysis (Kbar-nibbles {6,14,30}, 4^3 = 64 candidates)...
+    seed 100/200 done
+    seed 200/200 done
+  Joint W surviving: 0 / 64 = 2^0.00  (23s)

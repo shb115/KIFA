@@ -1,0 +1,26 @@
+# K-DIFA artifact — line-ending and language tag normalization
+
+# Default: text files use LF, autodetect
+* text=auto eol=lf
+
+# Source code (C, Python, shell)
+*.c text eol=lf diff=cpp
+*.h text eol=lf diff=cpp
+*.py text eol=lf diff=python
+*.sh text eol=lf diff=bash
+*.md text eol=lf diff=markdown
+
+# Configs / metadata
+*.cff text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+LICENSE text eol=lf
+
+# Data tables — text with LF line-endings
+*.csv text eol=lf
+*.txt text eol=lf
+
+# Binary artifacts (just in case — Linux builds have no extension)
+*.o   binary
+*.png binary
+*.pdf binary

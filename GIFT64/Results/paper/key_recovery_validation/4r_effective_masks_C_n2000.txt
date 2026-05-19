@@ -1,0 +1,15 @@
+# GIFT-64 4r attack effective mask count (C, per-nibble V/U enum)
+# fault_round=23, struct_size=16, n_seeds=2000
+
+Stage 1 (../k_difa_property/4r_nibble_fault/properties_4r.txt, 64 props):
+  effective: 64 / 64  (0s)
+  effective indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+Stage 2 (../k_difa_property/4r_nibble_fault/properties_3r.txt, 64 props):
+  effective: 0 / 64  (24s)
+  effective indices: []
+Stage 3 (../k_difa_property/4r_nibble_fault/properties_2r.txt, 64 props):
+  effective: 0 / 64  (31s)
+  effective indices: []
+Stage 4 (../k_difa_property/4r_nibble_fault/properties_1r.txt, 64 props):
+  effective: 0 / 64  (43s)
+  effective indices: []

@@ -1,0 +1,38 @@
+# Build artifacts — object files
+*.o
+*.obj
+*.a
+
+# Linux: compiled binaries have no extension.  Whitelist the source files
+# and ignore everything else in the attack / validation directories.
+**/Codes/key_recovery_attack/*/*
+!**/Codes/key_recovery_attack/*/
+!**/Codes/key_recovery_attack/*/*.c
+!**/Codes/key_recovery_attack/*/*.h
+!**/Codes/key_recovery_attack/*/Makefile
+**/Codes/key_recovery_validation/*
+!**/Codes/key_recovery_validation/
+!**/Codes/key_recovery_validation/*.c
+!**/Codes/key_recovery_validation/*.h
+!**/Codes/key_recovery_validation/*.md
+!**/Codes/key_recovery_validation/Makefile
+
+# Reproduce-side outputs (timestamped snapshots, ns_trial runs,
+# run_attack_evaluation.py output). Paper baseline lives under Results/paper/.
+**/Results/reproduce/
+
+# Generated-by-reproduce output
+reproduce_output/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~

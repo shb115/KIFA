@@ -1,0 +1,206 @@
+train_csv: r7_parity.csv
+valid_csv: r7_validation.csv
+rows: 1000
+cols: 128
+rank: 64
+nullity: 64
+
+rounds(from csv): 7
+active_bits(from csv): 0,1,2,3
+num_active_bits(from csv): 4
+multiset_size(from csv): 16
+
+Basis summary
+============
+[0] weight=3 hex=00000000000000050000000000000001
+    support=[0, 64, 66]
+    survives_validation=True
+[1] weight=3 hex=0000000000000004000000000000000a
+    support=[1, 3, 66]
+    survives_validation=True
+[2] weight=2 hex=00000000000000040000000000000004
+    support=[2, 66]
+    survives_validation=True
+[3] weight=3 hex=00000000000000500000000000000010
+    support=[4, 68, 70]
+    survives_validation=True
+[4] weight=3 hex=000000000000004000000000000000a0
+    support=[5, 7, 70]
+    survives_validation=True
+[5] weight=2 hex=00000000000000400000000000000040
+    support=[6, 70]
+    survives_validation=True
+[6] weight=3 hex=00000000000005000000000000000100
+    support=[8, 72, 74]
+    survives_validation=True
+[7] weight=3 hex=00000000000004000000000000000a00
+    support=[9, 11, 74]
+    survives_validation=True
+[8] weight=2 hex=00000000000004000000000000000400
+    support=[10, 74]
+    survives_validation=True
+[9] weight=3 hex=00000000000050000000000000001000
+    support=[12, 76, 78]
+    survives_validation=True
+[10] weight=3 hex=0000000000004000000000000000a000
+    support=[13, 15, 78]
+    survives_validation=True
+[11] weight=2 hex=00000000000040000000000000004000
+    support=[14, 78]
+    survives_validation=True
+[12] weight=3 hex=00000000000500000000000000010000
+    support=[16, 80, 82]
+    survives_validation=True
+[13] weight=3 hex=000000000004000000000000000a0000
+    support=[17, 19, 82]
+    survives_validation=True
+[14] weight=2 hex=00000000000400000000000000040000
+    support=[18, 82]
+    survives_validation=True
+[15] weight=3 hex=00000000005000000000000000100000
+    support=[20, 84, 86]
+    survives_validation=True
+[16] weight=3 hex=00000000004000000000000000a00000
+    support=[21, 23, 86]
+    survives_validation=True
+[17] weight=2 hex=00000000004000000000000000400000
+    support=[22, 86]
+    survives_validation=True
+[18] weight=3 hex=00000000050000000000000001000000
+    support=[24, 88, 90]
+    survives_validation=True
+[19] weight=3 hex=0000000004000000000000000a000000
+    support=[25, 27, 90]
+    survives_validation=True
+[20] weight=2 hex=00000000040000000000000004000000
+    support=[26, 90]
+    survives_validation=True
+[21] weight=3 hex=00000000500000000000000010000000
+    support=[28, 92, 94]
+    survives_validation=True
+[22] weight=3 hex=000000004000000000000000a0000000
+    support=[29, 31, 94]
+    survives_validation=True
+[23] weight=2 hex=00000000400000000000000040000000
+    support=[30, 94]
+    survives_validation=True
+[24] weight=3 hex=00000005000000000000000100000000
+    support=[32, 96, 98]
+    survives_validation=True
+[25] weight=3 hex=00000004000000000000000a00000000
+    support=[33, 35, 98]
+    survives_validation=True
+[26] weight=2 hex=00000004000000000000000400000000
+    support=[34, 98]
+    survives_validation=True
+[27] weight=3 hex=00000050000000000000001000000000
+    support=[36, 100, 102]
+    survives_validation=True
+[28] weight=3 hex=0000004000000000000000a000000000
+    support=[37, 39, 102]
+    survives_validation=True
+[29] weight=2 hex=00000040000000000000004000000000
+    support=[38, 102]
+    survives_validation=True
+[30] weight=3 hex=00000500000000000000010000000000
+    support=[40, 104, 106]
+    survives_validation=True
+[31] weight=3 hex=000004000000000000000a0000000000
+    support=[41, 43, 106]
+    survives_validation=True
+[32] weight=2 hex=00000400000000000000040000000000
+    support=[42, 106]
+    survives_validation=True
+[33] weight=3 hex=00005000000000000000100000000000
+    support=[44, 108, 110]
+    survives_validation=True
+[34] weight=3 hex=00004000000000000000a00000000000
+    support=[45, 47, 110]
+    survives_validation=True
+[35] weight=2 hex=00004000000000000000400000000000
+    support=[46, 110]
+    survives_validation=True
+[36] weight=3 hex=00050000000000000001000000000000
+    support=[48, 112, 114]
+    survives_validation=True
+[37] weight=3 hex=0004000000000000000a000000000000
+    support=[49, 51, 114]
+    survives_validation=True
+[38] weight=2 hex=00040000000000000004000000000000
+    support=[50, 114]
+    survives_validation=True
+[39] weight=3 hex=00500000000000000010000000000000
+    support=[52, 116, 118]
+    survives_validation=True
+[40] weight=3 hex=004000000000000000a0000000000000
+    support=[53, 55, 118]
+    survives_validation=True
+[41] weight=2 hex=00400000000000000040000000000000
+    support=[54, 118]
+    survives_validation=True
+[42] weight=3 hex=05000000000000000100000000000000
+    support=[56, 120, 122]
+    survives_validation=True
+[43] weight=3 hex=04000000000000000a00000000000000
+    support=[57, 59, 122]
+    survives_validation=True
+[44] weight=2 hex=04000000000000000400000000000000
+    support=[58, 122]
+    survives_validation=True
+[45] weight=3 hex=50000000000000001000000000000000
+    support=[60, 124, 126]
+    survives_validation=True
+[46] weight=3 hex=4000000000000000a000000000000000
+    support=[61, 63, 126]
+    survives_validation=True
+[47] weight=2 hex=40000000000000004000000000000000
+    support=[62, 126]
+    survives_validation=True
+[48] weight=3 hex=000000000000000e0000000000000000
+    support=[65, 66, 67]
+    survives_validation=True
+[49] weight=3 hex=00000000000000e00000000000000000
+    support=[69, 70, 71]
+    survives_validation=True
+[50] weight=3 hex=0000000000000e000000000000000000
+    support=[73, 74, 75]
+    survives_validation=True
+[51] weight=3 hex=000000000000e0000000000000000000
+    support=[77, 78, 79]
+    survives_validation=True
+[52] weight=3 hex=00000000000e00000000000000000000
+    support=[81, 82, 83]
+    survives_validation=True
+[53] weight=3 hex=0000000000e000000000000000000000
+    support=[85, 86, 87]
+    survives_validation=True
+[54] weight=3 hex=000000000e0000000000000000000000
+    support=[89, 90, 91]
+    survives_validation=True
+[55] weight=3 hex=00000000e00000000000000000000000
+    support=[93, 94, 95]
+    survives_validation=True
+[56] weight=3 hex=0000000e000000000000000000000000
+    support=[97, 98, 99]
+    survives_validation=True
+[57] weight=3 hex=000000e0000000000000000000000000
+    support=[101, 102, 103]
+    survives_validation=True
+[58] weight=3 hex=00000e00000000000000000000000000
+    support=[105, 106, 107]
+    survives_validation=True
+[59] weight=3 hex=0000e000000000000000000000000000
+    support=[109, 110, 111]
+    survives_validation=True
+[60] weight=3 hex=000e0000000000000000000000000000
+    support=[113, 114, 115]
+    survives_validation=True
+[61] weight=3 hex=00e00000000000000000000000000000
+    support=[117, 118, 119]
+    survives_validation=True
+[62] weight=3 hex=0e000000000000000000000000000000
+    support=[121, 122, 123]
+    survives_validation=True
+[63] weight=3 hex=e0000000000000000000000000000000
+    support=[125, 126, 127]
+    survives_validation=True

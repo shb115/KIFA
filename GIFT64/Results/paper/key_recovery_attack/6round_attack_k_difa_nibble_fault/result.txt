@@ -1,0 +1,35 @@
+[seed] 30  NUM_STR 256
+Props 4R/3R/2R/1R = 64/64/64/64
+
+### r1_keyspace ###
+mk in r1_keyspace
+r1_keyspace length: 1 1 1 1
+
+### r2_keyspace ###
+mk in r2_keyspace (computed using real Stage-1+2 K̄)
+r2_keyspace length: 3328 3328 3328 3328
+
+### Cascade 1-RKG analysis ###
+
+Stage 2' (K̄_{R-3} alone narrow, S1=3R, S2=NULL):
+  group 0 (n=65536): K̄_{R-3}[nibs 0 4 8 12]: 4 4 4 4
+  group 1 (n=65536): K̄_{R-3}[nibs 1 5 9 13]: 4 4 4 4
+  group 2 (n=65536): K̄_{R-3}[nibs 2 6 10 14]: 4 4 4 4
+  group 3 (n=65536): K̄_{R-3}[nibs 3 7 11 15]: 4 4 4 4
+
+Stage 3' (K̄_{R-4} alone narrow, S1=2R, S2=NULL):
+  group 0 (n=65536): K̄_{R-4}[nibs 0 4 8 12]: 4 4 4 4
+  group 1 (n=65536): K̄_{R-4}[nibs 1 5 9 13]: 4 4 4 4
+  group 2 (n=65536): K̄_{R-4}[nibs 2 6 10 14]: 4 4 4 4
+  group 3 (n=65536): K̄_{R-4}[nibs 3 7 11 15]: 4 4 4 4
+
+### mk_keyspace ###
+mk in mk_keyspace
+mk_keyspace length: 1 (Combine-A) x Combine-B
+
+Time: 1.3640s
+
+### Effective masks ###
+4R props (Phase 1 S2): 64 of 64 effective
+3R props (Phase 2 S1): 0 of 64 effective
+2R props (Phase 2 S2): 64 of 64 effective

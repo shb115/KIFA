@@ -1,0 +1,18 @@
+NUM_STR:    8
+Stage1_n34: ../../k_difa_property/7r_byte_fault/properties_ls_n34.txt (32 props)
+Stage2_n33: ../../k_difa_property/7r_byte_fault/properties.txt (126 props)
+### 8-round key-recovery (new, user-kernel based) ###
+
+### r1_keyspace ###
+mk in r1_keyspace
+r1_keyspace length: 16 16 16 16 16 16 16 16
+
+### r2_keyspace ###
+mk in r2_keyspace
+r2_keyspace length: 16 64
+
+### mk_keyspace ###
+mk in mk_keyspace
+mk_keyspace length: 1
+
+Time: 6.4830s

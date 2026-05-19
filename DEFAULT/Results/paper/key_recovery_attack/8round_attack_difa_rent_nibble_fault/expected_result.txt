@@ -1,0 +1,12 @@
+NUM_STR:    10
+### 8-round key-recovery ###
+
+### r1_keyspace ###
+mk in r1_keyspace
+r1_keyspace length: 256 256 256 256 256 256 256 256
+
+### mk_keyspace ###
+mk in mk_keyspace
+mk_keyspace length: OVERFLOW (> 2^64)
+
+Time: 0.1160s
