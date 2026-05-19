@@ -1,11 +1,10 @@
 # K-DIFA — Kernel-based DIFA Artifact
 
-Reference C implementations, balanced-property data files, and multi-seed
-trial data accompanying the K-DIFA paper.  K-DIFA integrates the
-kernel-based balanced-property miner of Hwang et al. into the DIFA-Rent
-framework of Ghosh et al. (ePrint 2025/2053) and extends the fault
-penetration (FP — number of rounds covered after the fault) on every
-GIFT-family cipher analysed.
+Reference C implementations, balanced-property data files, and trial
+data for the K-DIFA paper.  K-DIFA integrates the kernel-based
+balanced-property miner of Hwang et al. into the DIFA framework and
+extends the fault penetration (FP — number of rounds covered after the
+fault) on every GIFT-family cipher analysed.
 
 The artifact covers four ciphers — **BAKSHEESH**, **GIFT-128**,
 **GIFT-64**, **DEFAULT** — under a unified equivalent-key K̄ peeling
@@ -17,7 +16,7 @@ structure, unified output format, and unified CLI
 | BAKSHEESH | DIFA-Rent (2025) |        7 | 8R                    |     **8** |             1 |
 | GIFT-128  | ToFA (CHES 2025) |        5 | 7R nibble / 8R byte   |   **7/8** |             1 |
 | GIFT-64   | ToFA (CHES 2025) |        4 | 7R byte               |     **7** |        $2^{32}$ |
-| DEFAULT   | DIFA-Rent (2025) |        8 | 8R reproduces baseline; 9R / 10R do not break the multi-group joint-search barrier | 8 | — |
+| DEFAULT   | MIFA (CHES 2026) |        8 | 8R reproduces baseline; 9R / 10R do not break the multi-group joint-search barrier | 8 | — |
 
 ---
 
@@ -130,7 +129,7 @@ binaries (Gurobi, SAT solvers, etc.) are required at attack time — the
 balanced-property masks are already shipped as plain `.txt` in each
 cipher's `Codes/k_difa_property/<attack>/`.
 
-All attacks run on a single thread; the multi-seed trials parallelise via
+All attacks run on a single thread; the seed-sweep trials parallelise via
 `multiprocessing.Pool`.  No GPU is needed.
 
 **Tested on**: Ubuntu 22.04 LTS (native and WSL2 on Windows 11),
@@ -197,7 +196,7 @@ Useful subset flags (pass via `ARGS=` to make, or directly to `reproduce.sh`):
 ./reproduce.sh --no-run                # build only
 ```
 
-### Per-cipher multi-seed trial (30 seeds × full NumStr grid; resumable)
+### Per-cipher trial (30 seeds × full NumStr grid; resumable)
 
 ```bash
 make trial                                         # all four ciphers (heavy)
@@ -350,7 +349,7 @@ practical attack per §5, so no source is shipped):
 - `DEFAULT/Codes/key_recovery_attack/8round_attack_difa_rent_nibble_fault/difa_rent_nibble_fault.c` (DIFA-Rent 8R baseline)
 - `DEFAULT/Codes/key_recovery_attack/8round_attack_k_difa_nibble_fault/k_difa_nibble_fault.c` (K-DIFA 8R chained-search variant)
 
-Both 8R variants saturate at $N_{\overline{mk}} \ge 2^{64}$ in the multi-seed trial —
+Both 8R variants saturate at $N_{\overline{mk}} \ge 2^{64}$ across all tested seeds —
 this is the structural limit discussed in paper §5, not an artifact bug.
 The deeper-round (9R/10R) K-DIFA masks discussed in the same section
 exist but their multi-group supports require a 32-nibble joint search
