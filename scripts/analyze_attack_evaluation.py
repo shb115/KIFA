@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""K-DIFA paper — concat per-cipher grid_trial.csv files and print a
+"""K-DIFA paper — concat per-cipher attack_evaluation.csv files and print a
 cross-cipher summary table.
 
-Reads each cipher's `<cipher>/Results/paper/grid_trial.csv` (shipped
-paper data) by default, or `<cipher>/Results/reproduce/grid_trial.csv`
+Reads each cipher's `<cipher>/Results/paper/attack_evaluation.csv` (original
+paper-run data) by default, or `<cipher>/Results/reproduce/attack_evaluation.csv`
 with --reproduce, and prints one row per (cipher, attack, num_str) with
 n_seeds, success-rate thresholds, median/IQR of log2(mk_keyspace), and
 median wall-clock time.
@@ -11,7 +11,7 @@ median wall-clock time.
 The paper's tables (Table 1 comparison, Table 4.1/4.2/4.3 per-cipher
 results) are sourced from the paper-side CSVs; this script is the
 canonical way to verify the paper's numbers against the artifact's
-shipped data."""
+provided data."""
 from __future__ import annotations
 import argparse
 import sys
@@ -23,11 +23,11 @@ ROOT = Path(__file__).resolve().parent.parent  # scripts/.. -> artifact root
 CIPHERS = ('BAKSHEESH', 'DEFAULT', 'GIFT128', 'GIFT64')
 
 def cipher_csv(cipher: str, source: str) -> Path:
-    return ROOT / cipher / 'Results' / source / 'grid_trial.csv'
+    return ROOT / cipher / 'Results' / source / 'attack_evaluation.csv'
 
 
 def load(source: str) -> pd.DataFrame:
-    """Concat all per-cipher grid_trial.csv files into one DataFrame."""
+    """Concat all per-cipher attack_evaluation.csv files into one DataFrame."""
     frames = []
     for cipher in CIPHERS:
         path = cipher_csv(cipher, source)
@@ -74,7 +74,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                   formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--reproduce', action='store_true',
-                    help='read Results/reproduce/grid_trial.csv instead of paper/')
+                    help='read Results/reproduce/attack_evaluation.csv instead of paper/')
     args = ap.parse_args()
     source = 'reproduce' if args.reproduce else 'paper'
     df = load(source)

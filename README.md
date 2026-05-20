@@ -64,12 +64,12 @@ structure, unified output format, and unified CLI
 ├── Makefile                            # top-level entry point — all common workflows (build / trial / analyze / clean / reproduce)
 ├── reproduce.sh                        # build + single-seed run of every attack (invoked by `make reproduce`; also runnable directly)
 ├── scripts/
-│   ├── run_attack_evaluation.py        # sweeps each attack over (N_S × seed); writes one CSV per cipher
+│   ├── run_attack_evaluation.py        # runs each attack across (N_S × seed) values; writes one CSV per cipher
 │   └── analyze_attack_evaluation.py    # aggregates the four per-cipher CSVs into one summary table
 │
 ├── BAKSHEESH/
 │   ├── Codes/
-│   │   ├── k_difa_property/                              # K-DIFA mined properties (ship-ready .txt; mining pipeline not bundled — see paper Section 3)
+│   │   ├── k_difa_property/                              # K-DIFA balanced-property masks the attacks read; the mining code that produced them is not included (its method is paper Section 3)
 │   │   │   ├── 6r_nibble_fault/
 │   │   │   │   └── properties_{5,6}r_nibble_fault.txt    # mask supports with inv P applied
 │   │   │   └── 7r_byte_fault/
@@ -83,17 +83,18 @@ structure, unified output format, and unified CLI
 │   │   │   ├── Makefile
 │   │   │   ├── count_effective_bak_stage1.c
 │   │   │   └── count_effective_bak_stage2.c
-│   │   └── ns_trial/ns_trial.py                          # per-attack sweep over N_S values
+│   │   └── ns_trial/ns_trial.py                          # per-attack runner that iterates N_S values
 │   └── Results/
-│       ├── paper/                                        # IMMUTABLE — shipped paper data
-│       │   ├── grid_trial.csv                            # paper Section 4.1 source (attack × N_S × seed)
+│       ├── paper/                                        # READ-ONLY — original paper-run data (do not overwrite)
+│       │   ├── attack_evaluation.csv                            # paper Section 4.1 source (attack × N_S × seed)
 │       │   ├── key_recovery_attack/<attack>/             # expected_result.txt
 │       │   ├── key_recovery_validation/                  # effective-mask + surviving outputs
 │       │   └── ns_trial/                                 # trial_*.csv, summary_*.csv
-│       └── reproduce/                                    # gitignored — outputs of local runs
-│           ├── <RUN_ID>/<attack>/                        # reproduce.sh per-attack snapshot
-│           ├── ns_trial/<RUN_ID>/                        # ns_trial.py new trial run
-│           └── grid_trial.csv                            # scripts/run_attack_evaluation.py output
+│       └── reproduce/                                    # gitignored — local outputs
+│           ├── 20260514-134823/                          # one directory per reproduce.sh run, named YYYYMMDD-HHMMSS
+│           │   └── <attack>/                             #   {result.txt, optimal_order_analysis.txt} for each attack
+│           ├── ns_trial/20260514-134823/                 # one directory per ns_trial.py run, same naming
+│           └── attack_evaluation.csv                     # scripts/run_attack_evaluation.py output
 │
 ├── GIFT128/ (parallel layout; attacks: 7round_attack_k_difa_nibble_fault + 8round_attack_k_difa_byte_fault)
 ├── GIFT64/  (parallel layout; attacks: 6round_attack_k_difa_nibble_fault + 7round_attack_k_difa_byte_fault)
@@ -101,11 +102,11 @@ structure, unified output format, and unified CLI
 ```
 
 The `Codes/` subtree holds source code only.  `Results/paper/` holds the
-shipped paper baseline (immutable).  `Results/reproduce/` is gitignored
-and collects locally-generated outputs: `reproduce.sh` snapshots, new
-`ns_trial.py` runs, and `scripts/run_attack_evaluation.py` measurements.  Per-run
-attack outputs land in `Codes/key_recovery_attack/<attack>/result.txt`
-(also gitignored).
+original paper-run baseline (do not overwrite).  `Results/reproduce/` is
+gitignored and collects locally-generated outputs: `reproduce.sh`
+snapshots, new `ns_trial.py` runs, and `scripts/run_attack_evaluation.py`
+measurements.  Per-run attack outputs land in
+`Codes/key_recovery_attack/<attack>/result.txt` (also gitignored).
 
 Each `key_recovery_attack/<attack>/` and `key_recovery_validation/`
 directory has its own small `Makefile`, so reviewers can `cd` in and
@@ -126,10 +127,10 @@ everything (see [Quick Start](#quick-start)).
 
 Install the Python dep with `pip install pandas`.  No external
 binaries (Gurobi, SAT solvers, etc.) are required at attack time — the
-balanced-property masks are already shipped as plain `.txt` in each
+balanced-property masks are already provided as plain `.txt` in each
 cipher's `Codes/k_difa_property/<attack>/`.
 
-All attacks run on a single thread; the seed-sweep trials parallelise via
+All attacks run on a single thread; the trials over seeds parallelise via
 `multiprocessing.Pool`.  No GPU is needed.
 
 **Tested on**: Ubuntu 22.04 LTS (native and WSL2 on Windows 11),
@@ -155,12 +156,12 @@ the same flags.
 | `make reproduce-quick` | ~1 min       | smoke test: builds + runs each attack at minimal NumStr |
 | `make reproduce`       | ~5 – 15 min  | paper-default NumStr, single seed, all 8 attacks  |
 | `make trial-quick`     | ~5 – 15 min  | 5 seeds × largest NumStr / attack                 |
-| `make trial`           | ~2 – 6 hr    | 30 seeds × full NumStr grid (paper-grade)         |
+| `make trial`           | ~2 – 6 hr    | 30 seeds × full NumStr range (paper-grade)        |
 
 Trial timings dominated by GIFT-64 6R nibble at large NumStr and BAKSHEESH
 Stage-2 at very small NumStr (cross-group joint search).  `make trial` is
 **resumable** — interrupt with Ctrl-C and re-run; rows already in
-`Results/reproduce/grid_trial.csv` are skipped.
+`Results/reproduce/attack_evaluation.csv` are skipped.
 
 ### Build only
 
@@ -173,7 +174,7 @@ make clean                    # remove all binaries (incl. stray .exe)
 
 Or `cd` into any individual attack directory and `make` — each
 `key_recovery_attack/<attack>/` and `key_recovery_validation/` folder
-ships its own small Makefile.
+has its own small Makefile.
 
 ### End-to-end reproduction (build + single-seed run of all 8 attacks)
 
@@ -198,7 +199,7 @@ Useful subset flags (pass via `ARGS=` to make, or directly to `reproduce.sh`):
 ./reproduce.sh --no-run                # build only
 ```
 
-### Per-cipher trial (30 seeds × full NumStr grid; resumable)
+### Per-cipher trial (30 seeds × full NumStr range; resumable)
 
 ```bash
 make trial                                         # all four ciphers (heavy)
@@ -214,7 +215,7 @@ python scripts/run_attack_evaluation.py --quick
 
 ### Cross-cipher summary table
 
-Reads `<cipher>/Results/paper/grid_trial.csv` × 4 (shipped paper data) by default:
+Reads `<cipher>/Results/paper/attack_evaluation.csv` × 4 (original paper-run data) by default:
 
 ```bash
 make analyze                                       # paper data
@@ -225,9 +226,9 @@ python scripts/analyze_attack_evaluation.py
 python scripts/analyze_attack_evaluation.py --reproduce
 ```
 
-### grid_trial.csv schema
+### attack_evaluation.csv schema
 
-Each `<cipher>/Results/{paper,reproduce}/grid_trial.csv` row records one
+Each `<cipher>/Results/{paper,reproduce}/attack_evaluation.csv` row records one
 `(attack, num_str, seed)` run.  Columns:
 
 | Column     | Meaning |
@@ -276,7 +277,7 @@ targets the last 8 rounds with a random byte fault at byte 0 of $X_{27}$
 | Paper Section 4.1 NumStr range | `python scripts/run_attack_evaluation.py --cipher BAKSHEESH --attack 8round_attack_k_difa_byte_fault` | rows at NumStr=3,4,6,8,10,12,16; 30 seeds each |
 | DIFA-Rent 7R baseline | `cd BAKSHEESH/Codes/key_recovery_attack/7round_attack_difa_rent_nibble_fault && ./difa_rent_nibble_fault 10 1` | $N_{\overline{mk}} = 1$, $\approx 0.8$s |
 
-**Paper data source**: `BAKSHEESH/Results/paper/grid_trial.csv` — 232 rows for
+**Paper data source**: `BAKSHEESH/Results/paper/attack_evaluation.csv` — 232 rows for
 `8round_attack_k_difa_byte_fault` at NumStr ∈ {3, 4, 6, 8, 10, 12, 16}, 30 seeds each.
 The `Results/paper/ns_trial/trial_8r.csv` file holds additional NumStr=1
 measurements (mostly TIMEOUT — paper-irrelevant boundary check).
@@ -308,9 +309,9 @@ number of balanced properties across all 32 / 16 candidate positions
 | --- | --- | --- |
 | 7R nibble smoke | `./k_difa_nibble_fault 20 1` (in `7round_attack_k_difa_nibble_fault/`) | $N_{\overline{mk}} = 1$ |
 | 8R byte smoke | `./k_difa_byte_fault 10 1` (in `8round_attack_k_difa_byte_fault/`) | $N_{\overline{mk}} = 1$ |
-| Paper Section 4.2 trial | `python scripts/run_attack_evaluation.py --cipher GIFT128` | per-attack NumStr grids |
+| Paper Section 4.2 trial | `python scripts/run_attack_evaluation.py --cipher GIFT128` | per-attack NumStr ranges |
 
-**Paper Table 2 source**: `GIFT128/Results/paper/grid_trial.csv` — `7round_attack_k_difa_nibble_fault` at NumStr ∈ {1, 2, 5, 10, 15, 20, 30, 50}, `8round_attack_k_difa_byte_fault` at NumStr ∈ {1, 2, 3, 4, 5, 10, 15, 20, 30}, 30 seeds each.
+**Paper Table 2 source**: `GIFT128/Results/paper/attack_evaluation.csv` — `7round_attack_k_difa_nibble_fault` at NumStr ∈ {1, 2, 5, 10, 15, 20, 30, 50}, `8round_attack_k_difa_byte_fault` at NumStr ∈ {1, 2, 3, 4, 5, 10, 15, 20, 30}, 30 seeds each.
 
 ### GIFT-64 (paper Section 4.3)
 
@@ -332,9 +333,9 @@ for consistency with the other attacks.
 | --- | --- | --- |
 | 7R byte smoke | `./k_difa_byte_fault 32 1` (in `7round_attack_k_difa_byte_fault/`) | $N_{\overline{mk}} \approx 2^{32}$ (saturated) |
 | 6R nibble (variant) | `./k_difa_nibble_fault 128 1` (in `6round_attack_k_difa_nibble_fault/`) | $N_{\overline{mk}} \approx 2^{47}$ (saturated, paper-excluded) |
-| Paper Section 4.3 trial | `python scripts/run_attack_evaluation.py --cipher GIFT64` | NumStr grids |
+| Paper Section 4.3 trial | `python scripts/run_attack_evaluation.py --cipher GIFT64` | NumStr ranges |
 
-**Paper Table 3 source**: `GIFT64/Results/paper/grid_trial.csv` and
+**Paper Table 3 source**: `GIFT64/Results/paper/attack_evaluation.csv` and
 `GIFT64/Results/ns_trial/{trial,summary}_{6r_nibble,7r_byte}.csv`.
 
 ### DEFAULT (paper Section 5 discussion)
@@ -344,10 +345,10 @@ for consistency with the other attacks.
 DIFA-Rent 8R baseline.  Deeper-round masks (9R / 10R) exist but their
 multi-group supports require a 32-nibble joint search ($2^{128}$ guesses)
 — K-DIFA does not produce a practical 9R/10R attack and they are not
-shipped as compilable code.
+included as compilable code.
 
 **Attack code** (8R variants only — 9R/10R K-DIFA does not produce a
-practical attack per Section 5, so no source is shipped):
+practical attack per Section 5, so no source is included):
 - `DEFAULT/Codes/key_recovery_attack/8round_attack_difa_rent_nibble_fault/difa_rent_nibble_fault.c` (DIFA-Rent 8R baseline)
 - `DEFAULT/Codes/key_recovery_attack/8round_attack_k_difa_nibble_fault/k_difa_nibble_fault.c` (K-DIFA 8R chained-search variant)
 
@@ -364,11 +365,11 @@ implemented here.
 
 | Paper claim | Artifact source | Reproduce command |
 | --- | --- | --- |
-| Table 1 (comparison): K-DIFA $N_{\overline{mk}}$ + FP for each cipher | (this README, *Highlights table*) | aggregated from per-cipher `Results/paper/grid_trial.csv` |
-| Section 4.1 BAK 8R: NumStr=3 → 56.7%, NumStr=4 → 76.7%, NumStr=6 → 100% | `BAKSHEESH/Results/paper/grid_trial.csv` filtered by `attack=8round_attack_k_difa_byte_fault` | `python scripts/run_attack_evaluation.py --cipher BAKSHEESH` |
-| Section 4.2 GIFT-128 7R nibble: NumStr=5 → $N_{\overline{mk}} \approx 2^{29}$, NumStr=10 → 73.3%, NumStr=20 → 100% | `GIFT128/Results/paper/grid_trial.csv` filtered by `attack=7round_attack_k_difa_nibble_fault` | `python scripts/run_attack_evaluation.py --cipher GIFT128` |
+| Table 1 (comparison): K-DIFA $N_{\overline{mk}}$ + FP for each cipher | (this README, *Highlights table*) | aggregated from per-cipher `Results/paper/attack_evaluation.csv` |
+| Section 4.1 BAK 8R: NumStr=3 → 56.7%, NumStr=4 → 76.7%, NumStr=6 → 100% | `BAKSHEESH/Results/paper/attack_evaluation.csv` filtered by `attack=8round_attack_k_difa_byte_fault` | `python scripts/run_attack_evaluation.py --cipher BAKSHEESH` |
+| Section 4.2 GIFT-128 7R nibble: NumStr=5 → $N_{\overline{mk}} \approx 2^{29}$, NumStr=10 → 73.3%, NumStr=20 → 100% | `GIFT128/Results/paper/attack_evaluation.csv` filtered by `attack=7round_attack_k_difa_nibble_fault` | `python scripts/run_attack_evaluation.py --cipher GIFT128` |
 | Section 4.2 GIFT-128 8R byte: NumStr=3 → $N_{\overline{mk}} \approx 2^{30}$, NumStr=4 → 80%, NumStr=10 → 100% | same, filtered by `attack=8round_attack_k_difa_byte_fault` | (above) |
-| Section 4.3 GIFT-64 7R byte: NumStr=32 → $N_{\overline{mk}}^\infty = 2^{32}$ | `GIFT64/Results/paper/ns_trial/summary_7r_byte.csv` + `GIFT64/Results/paper/grid_trial.csv` | `python GIFT64/Codes/ns_trial/ns_trial.py 7r_byte` |
+| Section 4.3 GIFT-64 7R byte: NumStr=32 → $N_{\overline{mk}}^\infty = 2^{32}$ | `GIFT64/Results/paper/ns_trial/summary_7r_byte.csv` + `GIFT64/Results/paper/attack_evaluation.csv` | `python GIFT64/Codes/ns_trial/ns_trial.py 7r_byte` |
 | Section 3.2 effective-mask test results (per cipher) | `<cipher>/Results/paper/key_recovery_validation/*_effective_masks_*.txt` | `./reproduce.sh --surviving-analysis` |
 | Section 3.3 $N_{\overline{mk}}^\infty$ test (GIFT-128 only) | `GIFT128/Results/paper/key_recovery_validation/{5,6}R_S{1,2}_surviving_*.txt` | `./reproduce.sh --surviving-analysis` |
 
@@ -377,7 +378,7 @@ implemented here.
 ## Reproducing Cross-cipher Results
 
 The paper's per-(cipher, attack, NumStr) results are derived from each
-cipher's `Results/paper/grid_trial.csv`.  The `scripts/analyze_attack_evaluation.py`
+cipher's `Results/paper/attack_evaluation.csv`.  The `scripts/analyze_attack_evaluation.py`
 script concatenates these and prints a cross-cipher summary table:
 
 ```text
@@ -399,7 +400,7 @@ BAKSHEESH        8round_attack_k_difa_byte_fault        6       30            10
    GIFT64        7round_attack_k_difa_byte_fault      128       30              0.0           32.00
 ```
 
-Each row above is reproducible from its cipher's `paper/grid_trial.csv` alone;
+Each row above is reproducible from its cipher's `paper/attack_evaluation.csv` alone;
 the cross-cipher summary is just convenience aggregation.
 
 ---

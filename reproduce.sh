@@ -108,9 +108,9 @@ run_one() {
     if [[ -f "$dir/optimal_order_analysis.txt" ]]; then cp "$dir/optimal_order_analysis.txt" "$out/"; fi
 }
 
-# 1) Build all selected attacks.  Balanced-property masks ship pre-translated
-#    under <cipher>/Codes/k_difa_property/<fault>/properties_*.txt; the
-#    kernel-mining pipeline that produced them is not bundled (see paper §3).
+# 1) Build all selected attacks.  Balanced-property masks are provided
+#    pre-translated under <cipher>/Codes/k_difa_property/<fault>/properties_*.txt;
+#    the kernel-mining pipeline that produced them is not included (see paper Section 3).
 echo "=== Building attacks ==="
 if [[ $JOBS -gt 1 ]]; then
     select_attacks | awk '{print $1, $2, $3}' \

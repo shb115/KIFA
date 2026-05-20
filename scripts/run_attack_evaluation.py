@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""K-DIFA paper — attack-grid trial over (cipher, attack, num_str, seed).
+"""K-DIFA paper — runs each attack across (NUM_STR x seed) and records every run.
 
-Runs each attack across a grid of NUM_STR values and many seeds, parses the
-resulting `mk_keyspace length:` line, and appends one row per run to
-`Results/reproduce/grid_trial.csv`.
+For every (cipher, attack, num_str, seed) combination, runs the attack
+binary, parses the resulting `mk_keyspace length:` line, and appends one
+row to `Results/reproduce/attack_evaluation.csv`.
 
-The shipped paper data lives at `Results/paper/grid_trial.csv` (immutable);
-re-running this script writes the new measurements under `Results/reproduce/`
-so the paper baseline is preserved.
+The paper-run data lives at `Results/paper/attack_evaluation.csv` (read-only
+— do not overwrite); re-running this script writes new measurements under
+`Results/reproduce/` so the paper baseline stays intact.
 
 Resumable (skips rows already present in the reproduce CSV) and parallel.
 
 Usage:
   python scripts/run_attack_evaluation.py --quick                # 5 seeds, 1 num_str/attack
-  python scripts/run_attack_evaluation.py                         # default: 30 seeds, full grid
+  python scripts/run_attack_evaluation.py                         # default: 30 seeds, full table
   python scripts/run_attack_evaluation.py --seeds 100 --jobs 8    # heavier trial
   python scripts/run_attack_evaluation.py --cipher BAKSHEESH      # restrict to one cipher
   python scripts/run_attack_evaluation.py --attack 8round_attack_k_difa_byte_fault
@@ -39,13 +39,13 @@ ROOT = Path(__file__).resolve().parent.parent  # scripts/.. -> artifact root
 CIPHERS = ('BAKSHEESH', 'DEFAULT', 'GIFT128', 'GIFT64')
 
 def cipher_csv(cipher: str) -> Path:
-    """Per-cipher attack-grid trial CSV (this script's output goes under reproduce/)."""
-    return ROOT / cipher / 'Results' / 'reproduce' / 'grid_trial.csv'
+    """Per-cipher trial CSV (this script's output goes under reproduce/)."""
+    return ROOT / cipher / 'Results' / 'reproduce' / 'attack_evaluation.csv'
 
-# Sweep grid: (cipher, attack-dir, exe-name) -> list of NUM_STR values.
+# Per-attack NUM_STR values: (cipher, attack-dir, exe-name) -> list of NUM_STR.
 # Values were chosen around each attack's paper / reproduce.sh default to
 # show the success-rate vs num_str transition.
-GRID: dict[tuple[str, str, str], list[int]] = {
+TRIALS: dict[tuple[str, str, str], list[int]] = {
     # BAKSHEESH — Stage-1+2 paper-style attacks blow up at very low num_str
     # because the per-group keyspace can't be filtered (search becomes 2^32+ leaves).
     # Start the trial at num_str=4 to avoid uniform timeouts at num_str=2.
@@ -186,19 +186,19 @@ def main() -> int:
                        cwd=str(ROOT), check=True)
 
     done = load_done()
-    print(f'[resume] {len(done)} runs already in <cipher>/Results/reproduce/grid_trial.csv')
+    print(f'[resume] {len(done)} runs already in <cipher>/Results/reproduce/attack_evaluation.csv')
 
     n_seeds = 5 if args.quick else args.seeds
     seeds = list(range(1, n_seeds + 1))
 
     tasks = []
-    for (cipher, attack, exe), num_str_list in GRID.items():
+    for (cipher, attack, exe), num_str_list in TRIALS.items():
         if args.cipher and cipher != args.cipher:
             continue
         if args.attack and attack != args.attack:
             continue
-        sub_grid = num_str_list[-1:] if args.quick else num_str_list
-        for n in sub_grid:
+        sub_values = num_str_list[-1:] if args.quick else num_str_list
+        for n in sub_values:
             for s in seeds:
                 key = (cipher, attack, n, s)
                 if key in done:
@@ -208,7 +208,7 @@ def main() -> int:
     print(f'[plan] {len(tasks)} new runs, {args.jobs} workers, '
           f'per-run timeout {PER_RUN_TIMEOUT}s')
     if not tasks:
-        print('[done] grid already complete')
+        print('[done] all trial rows already present')
         return 0
 
     # Open per-cipher CSVs (append mode); write header on first creation.
@@ -245,7 +245,7 @@ def main() -> int:
         for f, _ in csv_handles.values():
             f.close()
 
-    print('[done] wrote per-cipher Results/reproduce/grid_trial.csv')
+    print('[done] wrote per-cipher Results/reproduce/attack_evaluation.csv')
     return 0
 
 
