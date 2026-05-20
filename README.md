@@ -90,11 +90,11 @@ structure, unified output format, and unified CLI
 │       │   ├── key_recovery_attack/<attack>/             # expected_result.txt
 │       │   ├── key_recovery_validation/                  # effective-mask + surviving outputs
 │       │   └── ns_trial/                                 # trial_*.csv, summary_*.csv
-│       └── reproduce/                                    # gitignored — local outputs
-│           ├── 20260514-134823/                          # one directory per reproduce.sh run, named YYYYMMDD-HHMMSS
-│           │   └── <attack>/                             #   {result.txt, optimal_order_analysis.txt} for each attack
-│           ├── ns_trial/20260514-134823/                 # one directory per ns_trial.py run, same naming
-│           └── attack_evaluation.csv                     # scripts/run_attack_evaluation.py output
+│       └── reproduce/                                    # gitignored — starts empty; each tool below adds its own output
+│           ├── 20260514-134823/                          # reproduce.sh: one directory per run (named YYYYMMDD-HHMMSS)
+│           │   └── <attack>/                             #   result.txt + optimal_order_analysis.txt for each attack
+│           ├── ns_trial/20260514-134823/                 # ns_trial.py: created only after you run ns_trial.py
+│           └── attack_evaluation.csv                     # run_attack_evaluation.py: created only after you run it
 │
 ├── GIFT128/ (parallel layout; attacks: 7round_attack_k_difa_nibble_fault + 8round_attack_k_difa_byte_fault)
 ├── GIFT64/  (parallel layout; attacks: 6round_attack_k_difa_nibble_fault + 7round_attack_k_difa_byte_fault)
