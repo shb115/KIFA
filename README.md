@@ -188,7 +188,9 @@ chunks.  Functional checks usually only need the smoke tests above.  The
 `--jobs N` flag (default 4) sets how many runs go at once; see the note
 below.
 
-### Build only
+### Build and run
+
+Compile the binaries (no attacks run yet):
 
 ```bash
 make                          # build all 8 attack binaries
@@ -201,7 +203,7 @@ Or `cd` into any individual attack directory and `make` — each
 `key_recovery_attack/<attack>/` and `key_recovery_validation/` folder
 has its own small Makefile.
 
-### End-to-end reproduction (build + single-seed run of all 8 attacks)
+Build, then run every attack once (end-to-end, single seed):
 
 ```bash
 make reproduce                # ./reproduce.sh — paper-default num_str
