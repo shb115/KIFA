@@ -24,7 +24,12 @@ CIPHERS         := BAKSHEESH DEFAULT GIFT128 GIFT64
 ATTACK_DIRS     := $(wildcard */Codes/key_recovery_attack/*/)
 VALIDATION_DIRS := $(wildcard */Codes/key_recovery_validation/)
 
-CC      ?= gcc
+# Default to gcc, but respect an explicit `CC=...` from the environment or
+# command line.  (A plain `CC ?= gcc` would NOT take effect, because GNU make
+# pre-defines CC=cc as a built-in default, which `?=` treats as "already set".)
+ifeq ($(origin CC),default)
+CC := gcc
+endif
 CFLAGS  ?= -O2 -Wall -Wno-unused-result -Wno-misleading-indentation
 LDFLAGS ?= -lm
 ARGS    ?=

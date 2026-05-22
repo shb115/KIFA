@@ -41,7 +41,7 @@ structure, unified output format, and unified CLI
 
 1. [Repository Layout](#repository-layout)
 2. [Dependencies](#dependencies)
-3. [Quick Start](#quick-start)
+3. [Usage](#usage)
 4. [Per-cipher Details](#per-cipher-details)
    - [BAKSHEESH (paper Section 4.1)](#baksheesh-paper-section-41)
    - [GIFT-128 (paper Section 4.2)](#gift-128-paper-section-42)
@@ -112,7 +112,7 @@ Per-run attack outputs land in
 Each `key_recovery_attack/<attack>/` and `key_recovery_validation/`
 directory has its own small `Makefile`, so you can `cd` in and build a
 single attack with `make`; the top-level `Makefile` orchestrates
-everything (see [Quick Start](#quick-start)).
+everything (see [Usage](#usage)).
 
 ---
 
@@ -142,7 +142,7 @@ WSL on Windows) with the dependencies above should work.
 
 ---
 
-## Quick Start
+## Usage
 
 `make` is the primary entry point for all common workflows.
 The end-to-end "build + run every attack at the paper-default $N_S$,
@@ -150,21 +150,26 @@ then copy each result aside" pipeline lives in `reproduce.sh`; `make
 reproduce` calls it under the hood, and you can also invoke
 `./reproduce.sh` directly with the same flags.
 
-### Wall-clock budget (rough, single laptop, --jobs 4 where applicable)
+### Wall-clock budget (rough, single laptop)
 
 | Target                 | Time         | Purpose                                           |
 | ---------------------- | -----------: | ------------------------------------------------- |
-| `make`                 | ~30 s        | build all 8 attack binaries                       |
-| `make validation`      | ~10 s        | build effective-mask / surviving-keyspace tools   |
+| `make`                 | ~10 s        | build all 8 attack binaries (just compilation)    |
+| `make validation`      | ~5 s         | build effective-mask / surviving-keyspace tools   |
 | `make reproduce-quick` | ~1 min       | smoke test: builds + runs each attack at minimal NumStr |
 | `make reproduce`       | ~5 – 15 min  | paper-default NumStr, single seed, all 8 attacks  |
 | `make trial-quick`     | ~5 – 15 min  | 5 seeds × largest NumStr / attack                 |
 | `make trial`           | ~2 – 6 hr    | 30 seeds × full NumStr range (paper-grade)        |
 
-Trial timings dominated by GIFT-64 6R nibble at large NumStr and BAKSHEESH
-Stage-2 at very small NumStr (cross-group joint search).  `make trial` is
-**resumable** — interrupt with Ctrl-C and re-run; rows already in
-`Results/reproduce/attack_evaluation.csv` are skipped.
+`make` and `make validation` only compile C files, so they finish in
+seconds.  The longer rows actually *run* the attacks.  The two trial rows
+spread their runs over several parallel worker processes (4 by default,
+set with `--jobs N`); see the `--jobs` note below.
+
+Trial timings are dominated by GIFT-64 6R nibble at large NumStr and
+BAKSHEESH Stage-2 at very small NumStr (cross-group joint search).
+`make trial` is **resumable** — interrupt with Ctrl-C and re-run; rows
+already in `Results/reproduce/attack_evaluation.csv` are skipped.
 
 ### Build only
 
@@ -215,6 +220,18 @@ python scripts/run_attack_evaluation.py --cipher BAKSHEESH
 python scripts/run_attack_evaluation.py
 python scripts/run_attack_evaluation.py --quick
 ```
+
+`--jobs N` sets how many attack runs execute at once (N parallel worker
+processes; default 4).  Higher N finishes the trial faster on a machine
+with more CPU cores but does not change the results.  Each run is
+single-threaded, so `--jobs` only helps because the trial launches many
+independent runs.
+
+Output goes to one CSV per cipher at
+`<cipher>/Results/reproduce/attack_evaluation.csv` (e.g.
+`GIFT128/Results/reproduce/attack_evaluation.csv`).  The original
+paper-run copies live at `<cipher>/Results/paper/attack_evaluation.csv`
+and are never overwritten.
 
 ### Cross-cipher summary table
 
