@@ -167,17 +167,20 @@ elsewhere):
 | GIFT-64 6R K-DIFA nibble      |    128 |   < 1 s  |
 | GIFT-64 7R K-DIFA byte        |     32 |   < 1 s  |
 
-**Whole workflows** (measured; `--jobs 4` where runs go in parallel):
+**Whole workflows** (measured; `--jobs 4` where runs go in parallel).
+These rows show the scripts that are actually executed; the `make ...`
+column is just the convenience shortcut for each (the Makefile runs the
+script — it does not merely compile):
 
-| Command                | Time      | What it runs                                            |
-| ---------------------- | --------: | ------------------------------------------------------ |
-| `make reproduce-quick` | ~45 s     | build + run all 8 attacks once at minimal NumStr (smoke test) |
-| `make reproduce`       | ~40 s     | build + run all 8 attacks once at the paper NumStr      |
-| `make trial-quick`     | ~1 min    | 5 seeds × largest NumStr per attack                    |
-| `make trial`           | ~1 – 2 hr | 30 seeds × full NumStr range (rough estimate)          |
-| `make analyze`         | ~3 s      | summarize the CSVs into one table                      |
+| Script run                                       | `make` shortcut        | Time      | What it does                                            |
+| ------------------------------------------------ | ---------------------- | --------: | ------------------------------------------------------ |
+| `./reproduce.sh --quick`                         | `make reproduce-quick` | ~45 s     | build, then run all 8 attacks once at minimal NumStr (smoke test) |
+| `./reproduce.sh`                                 | `make reproduce`       | ~40 s     | build, then run all 8 attacks once at the paper NumStr  |
+| `python scripts/run_attack_evaluation.py --quick`| `make trial-quick`     | ~1 min    | 5 seeds × largest NumStr per attack                    |
+| `python scripts/run_attack_evaluation.py`        | `make trial`           | ~1 – 2 hr | 30 seeds × full NumStr range (rough estimate)          |
+| `python scripts/analyze_attack_evaluation.py`    | `make analyze`         | ~3 s      | summarize the CSVs into one table                      |
 
-Only `make trial` is long: it runs the binaries ~1.6k times, and some
+Only the full trial is long: it runs the binaries ~1.6k times, and some
 low-NumStr BAKSHEESH / DEFAULT cells are slow.  It is **resumable** —
 interrupt with Ctrl-C and re-run, and rows already in
 `Results/reproduce/attack_evaluation.csv` are skipped, so you can do it in
