@@ -305,8 +305,11 @@ unfilterable, so the Stage-2 cross-group search blows up (paper Section
 GIFT-128; the higher-NumStr rows that the paper actually reports all
 complete well under the limit.
 
-`analyze_attack_evaluation.py` drops `ERROR` rows but keeps `TIMEOUT`
-rows (informative — many appear at very small NumStr by design).
+`analyze_attack_evaluation.py` keeps `TIMEOUT` rows (informative — they
+mark the very-low-NumStr cells) and defensively discards any `ERROR` row.
+A clean run produces no `ERROR` rows — the shipped paper data has none —
+so that filter only guards against an unexpected crash during a local
+re-run.
 
 ---
 
