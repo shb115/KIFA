@@ -101,16 +101,17 @@ structure, unified output format, and unified CLI
 └── DEFAULT/ (parallel layout; attacks: 8round_attack_difa_rent_nibble_fault + 8round_attack_k_difa_nibble_fault)
 ```
 
-The `Codes/` subtree holds source code only.  `Results/paper/` holds the
-original paper-run baseline (do not overwrite).  `Results/reproduce/` is
-gitignored and collects locally-generated outputs: `reproduce.sh`
-snapshots, new `ns_trial.py` runs, and `scripts/run_attack_evaluation.py`
-measurements.  Per-run attack outputs land in
+The `Codes/` subtree holds source code together with the balanced-property
+`.txt` files the attacks read.  `Results/paper/` holds the original
+paper-run baseline (do not overwrite).  `Results/reproduce/` is gitignored
+and collects locally-generated outputs: `reproduce.sh` output copies, new
+`ns_trial.py` runs, and `scripts/run_attack_evaluation.py` measurements.
+Per-run attack outputs land in
 `Codes/key_recovery_attack/<attack>/result.txt` (also gitignored).
 
 Each `key_recovery_attack/<attack>/` and `key_recovery_validation/`
-directory has its own small `Makefile`, so reviewers can `cd` in and
-build a single attack with `make`; the top-level `Makefile` orchestrates
+directory has its own small `Makefile`, so you can `cd` in and build a
+single attack with `make`; the top-level `Makefile` orchestrates
 everything (see [Quick Start](#quick-start)).
 
 ---
@@ -125,27 +126,29 @@ everything (see [Quick Start](#quick-start)).
 | **Python** | 3.10+ | `ns_trial.py`, `scripts/run_attack_evaluation.py`, `scripts/analyze_attack_evaluation.py` |
 | `pandas` | ≥ 1.5 | `scripts/analyze_attack_evaluation.py` |
 
-Install the Python dep with `pip install pandas`.  No external
-binaries (Gurobi, SAT solvers, etc.) are required at attack time — the
-balanced-property masks are already provided as plain `.txt` in each
-cipher's `Codes/k_difa_property/<attack>/`.
+Install the Python dep with `pip install pandas`.  The balanced-property
+masks are already provided as plain `.txt` in each cipher's
+`Codes/k_difa_property/<attack>/`.  To mine such properties from scratch
+with the kernel-based method, see
+[Integral-Distinguishers-by-Kernel](https://anonymous.4open.science/r/Integral-Distinguishers-by-Kernel-AF7F/README.md).
 
-All attacks run on a single thread; the trials over seeds parallelise via
-`multiprocessing.Pool`.  No GPU is needed.
+All attacks run on a single thread; the trials over seeds run in parallel
+via `multiprocessing.Pool`.  No GPU is needed.
 
 **Tested on**: Ubuntu 22.04 LTS (native and WSL2 on Windows 11),
-gcc 13.2.0, GNU make 4.3, Python 3.10, pandas 2.x.  No platform-specific
-code paths — any POSIX system with the dependencies above should work.
+gcc 13.2.0, GNU make 4.3, Python 3.10, pandas 2.x.  There are no
+platform-specific code paths, so any Linux or macOS system (including
+WSL on Windows) with the dependencies above should work.
 
 ---
 
 ## Quick Start
 
 `make` is the primary entry point for all common workflows.
-The end-to-end "build + run every attack at the paper-default $N_S$
-+ snapshot" pipeline lives in `reproduce.sh`; `make reproduce` calls it
-under the hood, and you can also invoke `./reproduce.sh` directly with
-the same flags.
+The end-to-end "build + run every attack at the paper-default $N_S$,
+then copy each result aside" pipeline lives in `reproduce.sh`; `make
+reproduce` calls it under the hood, and you can also invoke
+`./reproduce.sh` directly with the same flags.
 
 ### Wall-clock budget (rough, single laptop, --jobs 4 where applicable)
 

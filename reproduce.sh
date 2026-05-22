@@ -4,7 +4,7 @@
 # Builds and runs the 8 key-recovery attacks across BAKSHEESH, DEFAULT,
 # GIFT-128, and GIFT-64.  Per-attack outputs (result.txt and
 # optimal_order_analysis.txt) are written next to each binary, and a
-# timestamped snapshot is copied to <cipher>/Results/reproduce/<run-id>/<attack>/.
+# timestamped copy is saved to <cipher>/Results/reproduce/<run-id>/<attack>/.
 #
 # Usage:
 #   ./reproduce.sh                                 # all 8 attacks (paper num_str)
@@ -127,16 +127,16 @@ if [[ $NO_RUN -eq 1 ]]; then
 fi
 
 # 2) Run all selected attacks.  Each writes to its own folder; a copy is
-#    snapshotted into <cipher>/Results/reproduce/<RUN_ID>/.
+#    copied into <cipher>/Results/reproduce/<RUN_ID>/.
 RUN_ID="$(date +%Y%m%d-%H%M%S)"
-echo "=== Running attacks (snapshots -> <cipher>/Results/reproduce/$RUN_ID/) ==="
+echo "=== Running attacks (copies -> <cipher>/Results/reproduce/$RUN_ID/) ==="
 
 while read -r cipher attack src nstr; do
     run_one "$cipher" "$attack" "$src" "$nstr"
 done < <(select_attacks)
 
 echo
-echo "Done.  Snapshots written under <cipher>/Results/reproduce/$RUN_ID/."
+echo "Done.  Copies written under <cipher>/Results/reproduce/$RUN_ID/."
 
 # 3) Surviving-keyspace analysis (paper Sections 3.3 and 4):
 #    effective-mask counts and per-K̄-nibble surviving counts.
