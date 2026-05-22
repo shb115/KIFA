@@ -152,19 +152,19 @@ reproduce` calls it under the hood, and you can also invoke
 
 ### Wall-clock budget (rough, single laptop)
 
+Building is near-instant — `make` and `make validation` just compile C
+files and finish in a few seconds.  The figures below are for the targets
+that actually *run* the attacks:
+
 | Target                 | Time         | Purpose                                           |
 | ---------------------- | -----------: | ------------------------------------------------- |
-| `make`                 | ~10 s        | build all 8 attack binaries (just compilation)    |
-| `make validation`      | ~5 s         | build effective-mask / surviving-keyspace tools   |
 | `make reproduce-quick` | ~1 min       | smoke test: builds + runs each attack at minimal NumStr |
 | `make reproduce`       | ~5 – 15 min  | paper-default NumStr, single seed, all 8 attacks  |
 | `make trial-quick`     | ~5 – 15 min  | 5 seeds × largest NumStr / attack                 |
 | `make trial`           | ~2 – 6 hr    | 30 seeds × full NumStr range (paper-grade)        |
 
-`make` and `make validation` only compile C files, so they finish in
-seconds.  The longer rows actually *run* the attacks.  The two trial rows
-spread their runs over several parallel worker processes (4 by default,
-set with `--jobs N`); see the `--jobs` note below.
+The two trial rows spread their runs over several parallel worker
+processes (4 by default, set with `--jobs N`); see the `--jobs` note below.
 
 Trial timings are dominated by GIFT-64 6R nibble at large NumStr and
 BAKSHEESH Stage-2 at very small NumStr (cross-group joint search).
