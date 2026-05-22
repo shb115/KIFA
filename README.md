@@ -292,6 +292,19 @@ Each `<cipher>/Results/{paper,reproduce}/attack_evaluation.csv` row records one
 | `NO_BINARY`   | binary not built (run `make` first) |
 | `ERROR`       | other subprocess exception |
 
+**Timeout criterion.**  Each individual run is given **3600 s (1 hour)**;
+if the attack binary has not finished by then it is killed and the row is
+recorded as `TIMEOUT` with `mk_raw=TIMEOUT`, `mk_log2` empty, and
+`time_sec=3600`.  Change the limit with `--timeout <seconds>` (e.g.
+`python scripts/run_attack_evaluation.py --timeout 600`).  A `TIMEOUT`
+therefore means "no result within the time limit," not a failure of the
+attack.  These rows cluster at the smallest NumStr values — chiefly
+BAKSHEESH, where too few fault structures leave the per-group key space
+unfilterable, so the Stage-2 cross-group search blows up (paper Section
+4.1).  In the shipped paper data this is 27 rows for BAKSHEESH and 2 for
+GIFT-128; the higher-NumStr rows that the paper actually reports all
+complete well under the limit.
+
 `analyze_attack_evaluation.py` drops `ERROR` rows but keeps `TIMEOUT`
 rows (informative — many appear at very small NumStr by design).
 
