@@ -156,7 +156,7 @@ Building is near-instant — `make` and `make validation` just compile C
 files and finish in a few seconds.  The figures below are for the targets
 that actually *run* the attacks:
 
-| Target                 | Time         | Purpose                                           |
+| Command                | Time         | Purpose                                           |
 | ---------------------- | -----------: | ------------------------------------------------- |
 | `make reproduce-quick` | ~1 min       | smoke test: builds + runs each attack at minimal NumStr |
 | `make reproduce`       | ~5 – 15 min  | paper-default NumStr, single seed, all 8 attacks  |
