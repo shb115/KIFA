@@ -150,26 +150,31 @@ then copy each result aside" pipeline lives in `reproduce.sh`; `make
 reproduce` calls it under the hood, and you can also invoke
 `./reproduce.sh` directly with the same flags.
 
-### Wall-clock budget (rough, single laptop)
+### Run time per attack
 
-Building is near-instant — `make` and `make validation` just compile C
-files and finish in a few seconds.  The figures below are for the targets
-that actually *run* the attacks:
+Building is near-instant (a few seconds), so the numbers below are the
+time to *run* each attack binary once — a single execution at the paper
+NumStr with one seed.  Measured on a laptop; expect similar order of
+magnitude elsewhere.
 
-| Command                | Time         | Purpose                                           |
-| ---------------------- | -----------: | ------------------------------------------------- |
-| `make reproduce-quick` | ~1 min       | smoke test: builds + runs each attack at minimal NumStr |
-| `make reproduce`       | ~5 – 15 min  | paper-default NumStr, single seed, all 8 attacks  |
-| `make trial-quick`     | ~5 – 15 min  | 5 seeds × largest NumStr / attack                 |
-| `make trial`           | ~2 – 6 hr    | 30 seeds × full NumStr range (paper-grade)        |
+| Attack                        | NumStr | Run time |
+| ----------------------------- | -----: | -------: |
+| BAKSHEESH 7R DIFA-Rent nibble |     10 |   < 1 s  |
+| BAKSHEESH 8R K-DIFA byte      |      8 |  ~ 15 s  |
+| DEFAULT 8R DIFA-Rent nibble   |     10 |   < 1 s  |
+| DEFAULT 8R K-DIFA nibble      |     10 |   ~ 5 s  |
+| GIFT-128 7R K-DIFA nibble     |     20 |   < 1 s  |
+| GIFT-128 8R K-DIFA byte       |     10 |   ~ 5 s  |
+| GIFT-64 6R K-DIFA nibble      |    128 |   < 1 s  |
+| GIFT-64 7R K-DIFA byte        |     32 |   < 1 s  |
 
-The two trial rows spread their runs over several parallel worker
-processes (4 by default, set with `--jobs N`); see the `--jobs` note below.
-
-Trial timings are dominated by GIFT-64 6R nibble at large NumStr and
-BAKSHEESH Stage-2 at very small NumStr (cross-group joint search).
-`make trial` is **resumable** — interrupt with Ctrl-C and re-run; rows
-already in `Results/reproduce/attack_evaluation.csv` are skipped.
+A single run is seconds at most.  What takes longer is repeating these
+runs in bulk: the multi-seed trial (`make trial`) executes the same
+binaries thousands of times (30 seeds × the full NumStr range) and takes
+roughly 2–6 hours, spread over several parallel worker processes (4 by
+default, set with `--jobs N`; see the `--jobs` note below).  It is
+**resumable** — interrupt with Ctrl-C and re-run; rows already in
+`Results/reproduce/attack_evaluation.csv` are skipped.
 
 ### Build only
 
