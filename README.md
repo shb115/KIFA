@@ -150,12 +150,11 @@ then copy each result aside" pipeline lives in `reproduce.sh`; `make
 reproduce` calls it under the hood, and you can also invoke
 `./reproduce.sh` directly with the same flags.
 
-### Run time per attack
+### Run time
 
-Building is near-instant (a few seconds), so the numbers below are the
-time to *run* each attack binary once — a single execution at the paper
-NumStr with one seed.  Measured on a laptop; expect similar order of
-magnitude elsewhere.
+**A single attack** runs in seconds — one execution at the paper NumStr
+with one seed (measured on a laptop; expect a similar order of magnitude
+elsewhere):
 
 | Attack                        | NumStr | Run time |
 | ----------------------------- | -----: | -------: |
@@ -168,13 +167,23 @@ magnitude elsewhere.
 | GIFT-64 6R K-DIFA nibble      |    128 |   < 1 s  |
 | GIFT-64 7R K-DIFA byte        |     32 |   < 1 s  |
 
-A single run is seconds at most.  What takes longer is repeating these
-runs in bulk: the multi-seed trial (`make trial`) executes the same
-binaries thousands of times (30 seeds × the full NumStr range) and takes
-roughly 2–6 hours, spread over several parallel worker processes (4 by
-default, set with `--jobs N`; see the `--jobs` note below).  It is
-**resumable** — interrupt with Ctrl-C and re-run; rows already in
-`Results/reproduce/attack_evaluation.csv` are skipped.
+**Whole workflows** (measured; `--jobs 4` where runs go in parallel):
+
+| Command                | Time      | What it runs                                            |
+| ---------------------- | --------: | ------------------------------------------------------ |
+| `make reproduce-quick` | ~45 s     | build + run all 8 attacks once at minimal NumStr (smoke test) |
+| `make reproduce`       | ~40 s     | build + run all 8 attacks once at the paper NumStr      |
+| `make trial-quick`     | ~1 min    | 5 seeds × largest NumStr per attack                    |
+| `make trial`           | ~1 – 2 hr | 30 seeds × full NumStr range (rough estimate)          |
+| `make analyze`         | ~3 s      | summarize the CSVs into one table                      |
+
+Only `make trial` is long: it runs the binaries ~1.6k times, and some
+low-NumStr BAKSHEESH / DEFAULT cells are slow.  It is **resumable** —
+interrupt with Ctrl-C and re-run, and rows already in
+`Results/reproduce/attack_evaluation.csv` are skipped, so you can do it in
+chunks.  Functional checks usually only need the smoke tests above.  The
+`--jobs N` flag (default 4) sets how many runs go at once; see the note
+below.
 
 ### Build only
 

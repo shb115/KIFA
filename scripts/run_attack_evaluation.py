@@ -112,7 +112,12 @@ def run_task(task: tuple[str, str, str, int, int]) -> tuple:
     bin_dir = ROOT / cipher / 'Codes' / 'key_recovery_attack' / attack
     bin_path = bin_dir / exe
     if not bin_path.exists():
-        return (cipher, attack, num_str, seed, 'NO_BINARY', None, 0.0, 'NO_BINARY')
+        # Windows builds carry a .exe suffix; Linux/macOS binaries have none.
+        win = bin_dir / (exe + '.exe')
+        if win.exists():
+            bin_path = win
+        else:
+            return (cipher, attack, num_str, seed, 'NO_BINARY', None, 0.0, 'NO_BINARY')
 
     cmd = [str(bin_path), str(num_str), str(seed)]
     t0 = time.time()
