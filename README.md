@@ -276,8 +276,8 @@ Each `<cipher>/Results/{paper,reproduce}/attack_evaluation.csv` row records one
 | `attack`   | attack directory name, e.g. `8round_attack_k_difa_byte_fault` |
 | `num_str`  | NumStr ($N_S$) — number of independent fault structures |
 | `seed`     | PRNG seed (1-indexed) |
-| `mk_raw`   | the binary's raw `mk_keyspace length:` line — one of: integer count (`1`, `16 64`, …), `OVERFLOW`, or `~ 2^X.Y` |
-| `mk_log2`  | numeric $\log_2 N_{\overline{mk}}$ derived from `mk_raw`.  Sentinel `64.5` = `OVERFLOW` |
+| `mk_raw`   | the binary's raw `mk_keyspace length:` line — one of: integer count (`1`, `16 64`, …), `> 2^64` (keyspace too large to count in 64 bits), or `~ 2^X.Y` |
+| `mk_log2`  | numeric $\log_2 N_{\overline{mk}}$ derived from `mk_raw`.  Sentinel `64.5` marks a `> 2^64` keyspace |
 | `time_sec` | per-run wall clock (binary's own `Time:` line if present, else subprocess wall clock) |
 | `status`   | run outcome (table below) |
 

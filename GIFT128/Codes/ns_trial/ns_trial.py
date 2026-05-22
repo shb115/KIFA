@@ -47,14 +47,14 @@ TIMEOUT_S = 3600  # 1 hour per run (matches §4.1 baseline convention)
 def parse_nmk(stdout: str):
     """Extract final Nmk and Stage-2 status from k_difa_*_fault stdout.
 
-    Returns (nmk, s2_ran).  nmk can be an int, the sentinel string "OVERFLOW"
+    Returns (nmk, s2_ran).  nmk can be an int, the sentinel string "> 2^64"
     (mk_keyspace > 2^64 at very low NS), or None if parsing failed entirely.
     """
     s2 = re.search(r"Stage 2 surviving mk:\s*(\d+)", stdout)
     if s2:
         return int(s2.group(1)), True
-    if re.search(r"mk_keyspace length:\s*OVERFLOW", stdout):
-        return "OVERFLOW", False
+    if re.search(r"mk_keyspace length:\s*(?:OVERFLOW|> 2\^64)", stdout):
+        return "> 2^64", False
     mks = re.search(r"mk_keyspace length:\s*(\d+)", stdout)
     if mks:
         return int(mks.group(1)), False
@@ -117,15 +117,15 @@ def trial(name: str):
         w.writeheader()
         for ns in cfg["ns"]:
             ns_rows = [r for r in rows if r["ns"] == ns]
-            # Median: drop None and OVERFLOW; if all overflow, median = "OVERFLOW".
+            # Median: drop None and "> 2^64"; if all overflow, median = "> 2^64".
             nmks_num = [r["nmk"] for r in ns_rows if isinstance(r["nmk"], int)]
-            overflow_n = sum(1 for r in ns_rows if r["nmk"] == "OVERFLOW")
+            overflow_n = sum(1 for r in ns_rows if r["nmk"] == "> 2^64")
             uniq = sum(1 for r in ns_rows if r["nmk"] == 1)
             tos = sum(1 for r in ns_rows if r["timeout"])
             if nmks_num:
                 med = median(nmks_num)
             elif overflow_n:
-                med = "OVERFLOW"
+                med = "> 2^64"
             else:
                 med = None
             w.writerow({

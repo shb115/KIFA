@@ -21,7 +21,7 @@ Usage:
 
 CSV schema:
   cipher, attack, num_str, seed, mk_raw, mk_log2, time_sec, status
-where mk_log2 is the log2 of mk_keyspace (64.5 = OVERFLOW marker).
+where mk_log2 is the log2 of mk_keyspace (64.5 marks a keyspace > 2^64).
 """
 from __future__ import annotations
 import argparse
@@ -80,13 +80,13 @@ TIME_RE = re.compile(r'Time:\s*([\d.]+)\s*s', re.M)
 
 # ---------------------------------------------------------------- parsing
 def parse_mk(text: str) -> tuple[str, float | None]:
-    """Returns (raw_string, log2_value).  log2=64.5 = OVERFLOW marker."""
+    """Returns (raw_string, log2_value).  log2=64.5 marks a keyspace > 2^64."""
     m = MK_RE.search(text)
     if not m:
         return ('?', None)
     val = m.group(1).split('\n')[0].strip()
 
-    if 'OVERFLOW' in val:
+    if '> 2^64' in val or 'OVERFLOW' in val:  # 'OVERFLOW' kept for legacy CSVs
         return (val, 64.5)
 
     m2 = LOG2_RE.match(val)

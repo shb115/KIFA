@@ -852,19 +852,19 @@ int main(int argc, char** argv) {
     printf("\n### mk_keyspace ###\n");
     printf("%s\n", mk_in ? "mk in mk_keyspace" : "mk not in mk_keyspace");
     if (s34_skipped) {
-        if (overflow_A) printf("mk_keyspace length: OVERFLOW (Combine-A > 2^64); Stage 3+4 SKIPPED\n");
+        if (overflow_A) printf("mk_keyspace length: > 2^64 (Combine-A); Stage 3+4 SKIPPED\n");
         else            printf("mk_keyspace length: %llu (Combine-A only); Stage 3+4 SKIPPED\n", n_combine_A);
     } else {
-        if (overflow_A) printf("mk_keyspace length: OVERFLOW (Combine-A > 2^64) x Combine-B\n");
+        if (overflow_A) printf("mk_keyspace length: > 2^64 (Combine-A) x Combine-B\n");
         else            printf("mk_keyspace length: %llu (Combine-A) x Combine-B (see r2_keyspace product)\n", n_combine_A);
     }
     fprintf(res_f, "\n### mk_keyspace ###\n");
     fprintf(res_f, "%s\n", mk_in ? "mk in mk_keyspace" : "mk not in mk_keyspace");
     if (s34_skipped) {
-        if (overflow_A) fprintf(res_f, "mk_keyspace length: OVERFLOW (Combine-A) ; Stage 3+4 SKIPPED\n");
+        if (overflow_A) fprintf(res_f, "mk_keyspace length: > 2^64 (Combine-A) ; Stage 3+4 SKIPPED\n");
         else            fprintf(res_f, "mk_keyspace length: %llu (Combine-A only) ; Stage 3+4 SKIPPED\n", n_combine_A);
     } else {
-        if (overflow_A) fprintf(res_f, "mk_keyspace length: OVERFLOW (Combine-A) x Combine-B\n");
+        if (overflow_A) fprintf(res_f, "mk_keyspace length: > 2^64 (Combine-A) x Combine-B\n");
         else            fprintf(res_f, "mk_keyspace length: %llu (Combine-A) x Combine-B\n", n_combine_A);
     }
 

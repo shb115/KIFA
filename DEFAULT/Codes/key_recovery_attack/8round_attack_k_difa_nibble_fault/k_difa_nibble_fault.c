@@ -272,12 +272,12 @@ int main(int argc, char** argv) {
     printf("\n### mk_keyspace ###\n");
     printf("%s\n", r1_all_in ? "mk in mk_keyspace" : "mk not in mk_keyspace");
     if      (overflow && any_skipped) printf("mk_keyspace length: ~ 2^%.1f (> 2^64)\n", mk_log2);
-    else if (overflow)                printf("mk_keyspace length: OVERFLOW (> 2^64)\n");
+    else if (overflow)                printf("mk_keyspace length: > 2^64\n");
     else                              printf("mk_keyspace length: %llu\n", mk_total);
     fprintf(res_f, "\n### mk_keyspace ###\n");
     fprintf(res_f, "%s\n", r1_all_in ? "mk in mk_keyspace" : "mk not in mk_keyspace");
     if      (overflow && any_skipped) fprintf(res_f, "mk_keyspace length: ~ 2^%.1f (> 2^64)\n", mk_log2);
-    else if (overflow)                fprintf(res_f, "mk_keyspace length: OVERFLOW (> 2^64)\n");
+    else if (overflow)                fprintf(res_f, "mk_keyspace length: > 2^64\n");
     else                              fprintf(res_f, "mk_keyspace length: %llu\n", mk_total);
 
     double elapsed = (double)(clock() - t0) / CLOCKS_PER_SEC;

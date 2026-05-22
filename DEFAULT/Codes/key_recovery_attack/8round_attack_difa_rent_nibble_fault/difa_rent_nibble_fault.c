@@ -154,11 +154,11 @@ int main(int argc, char** argv) {
     }
     printf("\n### mk_keyspace ###\n");
     printf("%s\n", r1_all_in ? "mk in mk_keyspace" : "mk not in mk_keyspace");
-    if (overflow) printf("mk_keyspace length: OVERFLOW (> 2^64)\n");
+    if (overflow) printf("mk_keyspace length: > 2^64\n");
     else          printf("mk_keyspace length: %llu\n", mk_total);
     fprintf(out, "\n### mk_keyspace ###\n");
     fprintf(out, "%s\n", r1_all_in ? "mk in mk_keyspace" : "mk not in mk_keyspace");
-    if (overflow) fprintf(out, "mk_keyspace length: OVERFLOW (> 2^64)\n");
+    if (overflow) fprintf(out, "mk_keyspace length: > 2^64\n");
     else          fprintf(out, "mk_keyspace length: %llu\n", mk_total);
 
     double elapsed = (double)(clock() - t0) / CLOCKS_PER_SEC;

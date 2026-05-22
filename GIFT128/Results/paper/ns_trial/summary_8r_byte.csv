@@ -1,5 +1,5 @@
 ns,n_trials,median_nmk,unique_count,unique_pct,overflow_count,timeout_count
-1,30,OVERFLOW,0,0.0,30,0
+1,30,> 2^64,0,0.0,30,0
 2,30,4083430182617088.0,0,0.0,0,0
 5,30,1,28,93.3,0,1
 10,30,1.0,30,100.0,0,0

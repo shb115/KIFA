@@ -7,6 +7,6 @@ r1_keyspace length: 65536 65536 65536 65536
 
 ### mk_keyspace ###
 mk in mk_keyspace
-mk_keyspace length: OVERFLOW (> 2^64)
+mk_keyspace length: > 2^64
 
 Time: 4.3440s

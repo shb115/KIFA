@@ -791,8 +791,8 @@ int main(int argc, char** argv) {
     for (int g = 0; g < 8; g++) fprintf(res_f, " %d", g_n_surv[g]);
     fprintf(res_f, "\n");
     if (mk_overflow_pre) {
-        printf("pre-cross mk_keyspace: OVERFLOW (> 2^64)\n");
-        fprintf(res_f, "pre-cross mk_keyspace: OVERFLOW (> 2^64)\n");
+        printf("pre-cross mk_keyspace: > 2^64\n");
+        fprintf(res_f, "pre-cross mk_keyspace: > 2^64\n");
     } else {
         printf("pre-cross mk_keyspace: %llu\n", mk_total_pre);
         fprintf(res_f, "pre-cross mk_keyspace: %llu\n", mk_total_pre);
@@ -827,10 +827,10 @@ int main(int argc, char** argv) {
     printf("\n### mk_keyspace ###\n");
     fprintf(res_f, "\n### mk_keyspace ###\n");
     printf("%s\n", real_in_full ? "mk in mk_keyspace" : "mk not in mk_keyspace");
-    if (mk_overflow) printf("mk_keyspace length: OVERFLOW (> 2^64)\n");
+    if (mk_overflow) printf("mk_keyspace length: > 2^64\n");
     else             printf("mk_keyspace length: %llu\n", mk_total);
     fprintf(res_f, "%s\n", real_in_full ? "mk in mk_keyspace" : "mk not in mk_keyspace");
-    if (mk_overflow) fprintf(res_f, "mk_keyspace length: OVERFLOW (> 2^64)\n");
+    if (mk_overflow) fprintf(res_f, "mk_keyspace length: > 2^64\n");
     else             fprintf(res_f, "mk_keyspace length: %llu\n", mk_total);
 
     if (!mk_overflow && mk_total <= 1ULL << 22 && n_triples > 0) {

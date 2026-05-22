@@ -239,36 +239,36 @@ GIFT128,7round_attack_k_difa_nibble_fault,50,27,1,0.000,0.4549989700317383,OK
 GIFT128,7round_attack_k_difa_nibble_fault,50,28,1,0.000,0.490523099899292,OK
 GIFT128,7round_attack_k_difa_nibble_fault,50,29,1,0.000,0.4771096706390381,OK
 GIFT128,7round_attack_k_difa_nibble_fault,50,30,1,0.000,0.4682443141937256,OK
-GIFT128,8round_attack_k_difa_byte_fault,1,1,OVERFLOW,,38.86331582069397,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,2,OVERFLOW,,61.9897735118866,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,3,OVERFLOW,,40.2411904335022,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,4,OVERFLOW,,38.875632762908936,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,5,OVERFLOW,,39.2383177280426,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,6,OVERFLOW,,31.68282914161682,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,7,OVERFLOW,,54.2051146030426,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,8,OVERFLOW,,23.025619745254517,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,9,OVERFLOW,,45.618985414505005,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,10,OVERFLOW,,36.63186955451965,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,11,OVERFLOW,,34.78791952133179,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,12,OVERFLOW,,27.003182649612427,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,13,OVERFLOW,,52.50371217727661,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,14,OVERFLOW,,24.98308801651001,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,15,OVERFLOW,,44.37414193153381,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,16,OVERFLOW,,43.88565015792847,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,17,OVERFLOW,,38.80984687805176,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,18,OVERFLOW,,31.682483673095703,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,19,OVERFLOW,,30.9080970287323,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,20,OVERFLOW,,39.47618317604065,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,21,OVERFLOW,,48.561055183410645,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,22,OVERFLOW,,26.343319177627563,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,23,OVERFLOW,,38.877341985702515,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,24,OVERFLOW,,36.27837038040161,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,25,OVERFLOW,,27.212888717651367,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,26,OVERFLOW,,32.900261878967285,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,27,OVERFLOW,,28.16098165512085,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,28,OVERFLOW,,43.68442511558533,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,29,OVERFLOW,,25.93670678138733,OVERFLOW
-GIFT128,8round_attack_k_difa_byte_fault,1,30,OVERFLOW,,36.67853498458862,OVERFLOW
+GIFT128,8round_attack_k_difa_byte_fault,1,1,> 2^64,64.5,38.86331582069397,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,2,> 2^64,64.5,61.9897735118866,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,3,> 2^64,64.5,40.2411904335022,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,4,> 2^64,64.5,38.875632762908936,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,5,> 2^64,64.5,39.2383177280426,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,6,> 2^64,64.5,31.68282914161682,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,7,> 2^64,64.5,54.2051146030426,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,8,> 2^64,64.5,23.025619745254517,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,9,> 2^64,64.5,45.618985414505005,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,10,> 2^64,64.5,36.63186955451965,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,11,> 2^64,64.5,34.78791952133179,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,12,> 2^64,64.5,27.003182649612427,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,13,> 2^64,64.5,52.50371217727661,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,14,> 2^64,64.5,24.98308801651001,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,15,> 2^64,64.5,44.37414193153381,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,16,> 2^64,64.5,43.88565015792847,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,17,> 2^64,64.5,38.80984687805176,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,18,> 2^64,64.5,31.682483673095703,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,19,> 2^64,64.5,30.9080970287323,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,20,> 2^64,64.5,39.47618317604065,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,21,> 2^64,64.5,48.561055183410645,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,22,> 2^64,64.5,26.343319177627563,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,23,> 2^64,64.5,38.877341985702515,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,24,> 2^64,64.5,36.27837038040161,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,25,> 2^64,64.5,27.212888717651367,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,26,> 2^64,64.5,32.900261878967285,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,27,> 2^64,64.5,28.16098165512085,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,28,> 2^64,64.5,43.68442511558533,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,29,> 2^64,64.5,25.93670678138733,OK
+GIFT128,8round_attack_k_difa_byte_fault,1,30,> 2^64,64.5,36.67853498458862,OK
 GIFT128,8round_attack_k_difa_byte_fault,2,1,4475464370356224,51.991,0.5129978656768799,OK
 GIFT128,8round_attack_k_difa_byte_fault,2,2,8380517355356160,52.896,0.6169984340667725,OK
 GIFT128,8round_attack_k_difa_byte_fault,2,3,4000399648358400,51.829,0.6999998092651367,OK
