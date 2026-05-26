@@ -147,11 +147,11 @@ if [[ $SURVIVING_ANALYSIS -eq 1 ]]; then
     echo "[BAK] Stage 1 effective masks"
     cd "$ROOT/BAKSHEESH/Codes/key_recovery_validation"
     $CC $CFLAGS count_effective_bak_stage1.c -o count_effective_bak_stage1 $LDFLAGS
-    ./count_effective_bak_stage1 50
+    ./count_effective_bak_stage1 2000
 
     echo "[BAK] Stage 2 substage effective masks (Combine A / B / merge)"
     $CC $CFLAGS count_effective_bak_stage2.c -o count_effective_bak_stage2 $LDFLAGS
-    ./count_effective_bak_stage2 50
+    ./count_effective_bak_stage2 2000
 
     echo "[GIFT-128] Effective masks (n=2000) and per-K̄-nibble surviving counts"
     cd "$ROOT/GIFT128/Codes/key_recovery_validation"

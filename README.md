@@ -340,10 +340,13 @@ measurements (mostly TIMEOUT — paper-irrelevant boundary check).
 **Surviving-keyspace analysis** (paper Section 3.3):
 ```bash
 cd BAKSHEESH/Codes/key_recovery_validation
-./count_effective_bak_stage1 50    # Stage 1 effective-mask count
-./count_effective_bak_stage2 50    # Stage 2 substages (Combine A / B / merge)
+./count_effective_bak_stage1 2000    # Stage 1 effective-mask count
+./count_effective_bak_stage2 2000    # Stage 2 substages (Combine A / B / merge)
 ```
-Outputs in `BAKSHEESH/Results/paper/key_recovery_validation/8r_stage*_n*_C.txt`.
+The argument is $N_{\mathrm{sample}}$, the number of random (master key,
+fault structure) pairs used by the effective-mask test; the paper uses
+2000 (paper Section 3.2).  Outputs in
+`BAKSHEESH/Results/paper/key_recovery_validation/8r_stage*_n2000_C.txt`.
 
 ### GIFT-128 (paper Section 4.2)
 
