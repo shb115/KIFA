@@ -163,11 +163,20 @@ if [[ $SURVIVING_ANALYSIS -eq 1 ]]; then
     ./surviving_gift128 5r 2 2000
     ./surviving_gift128 6r 1 2000
 
-    echo "[GIFT-64] Effective masks (n=2000)"
+    echo "[GIFT-64] Effective masks (n=2000) and per-K-bar-nibble surviving counts"
     cd "$ROOT/GIFT64/Codes/key_recovery_validation"
     $CC $CFLAGS count_effective_gift64.c -o count_effective_gift64 $LDFLAGS
+    $CC $CFLAGS surviving_gift64.c       -o surviving_gift64       $LDFLAGS
     ./count_effective_gift64 4r 2000
     ./count_effective_gift64 5r 2000
+    ./surviving_gift64 4r 1 2000
+    ./surviving_gift64 4r 2 2000
+    ./surviving_gift64 4r 3 2000
+    ./surviving_gift64 4r 4 2000
+    ./surviving_gift64 5r 1 2000
+    ./surviving_gift64 5r 2 2000
+    ./surviving_gift64 5r 3 2000
+    ./surviving_gift64 5r 4 2000
 
     cd "$ROOT"
     echo

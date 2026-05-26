@@ -397,6 +397,25 @@ for consistency with the other attacks.
 **Paper Table 3 source**: `GIFT64/Results/paper/attack_evaluation.csv` and
 `GIFT64/Results/ns_trial/{trial,summary}_{6r_nibble,7r_byte}.csv`.
 
+**Surviving-keyspace analysis** (paper Section 3.3):
+```bash
+cd GIFT64/Codes/key_recovery_validation
+./surviving_gift64 4r 1 2000   # 6R nibble Phase 1 Stage 1
+./surviving_gift64 4r 2 2000   # 6R nibble Phase 1 Stage 2
+./surviving_gift64 4r 3 2000   # 6R nibble Phase 2 Stage 3
+./surviving_gift64 4r 4 2000   # 6R nibble Phase 2 Stage 4
+./surviving_gift64 5r 1 2000   # 7R byte  Phase 1 Stage 1
+./surviving_gift64 5r 2 2000   # 7R byte  Phase 1 Stage 2
+./surviving_gift64 5r 3 2000   # 7R byte  Phase 2 Stage 3
+./surviving_gift64 5r 4 2000   # 7R byte  Phase 2 Stage 4
+```
+Each call reports per-K-bar-nibble surviving counts at the indicated stage.
+The paper's full-attack lower bound $N_{\overline{mk}}^\infty = 2^{32}$ is the
+joint Phase 2 product across the four QR groups (analytic: $256^4 = 2^{32}$),
+and is also confirmed empirically by the trial in `attack_evaluation.csv`
+converging to $\log_2 N_{\overline{mk}} = 32$ at $\mathsf{NumStr} \ge 64$.
+Outputs in `GIFT64/Results/paper/key_recovery_validation/{4r,5r}_S{1..4}_surviving_*_n2000.txt`.
+
 ### DEFAULT (paper Section 5 discussion)
 
 80-round cipher $E_{\mathsf{DL}} \circ E_{\mathsf{DC}} \circ E_{\mathsf{DL}}$ with $|\mathrm{LS}|=4$
@@ -430,7 +449,7 @@ implemented here.
 | Section 4.2 GIFT-128 8R byte: NumStr=3 → $N_{\overline{mk}} \approx 2^{30}$, NumStr=4 → 80%, NumStr=10 → 100% | same, filtered by `attack=8round_attack_k_difa_byte_fault` | (above) |
 | Section 4.3 GIFT-64 7R byte: NumStr=32 → $N_{\overline{mk}}^\infty = 2^{32}$ | `GIFT64/Results/paper/ns_trial/summary_7r_byte.csv` + `GIFT64/Results/paper/attack_evaluation.csv` | `python GIFT64/Codes/ns_trial/ns_trial.py 7r_byte` |
 | Section 3.2 effective-mask test results (per cipher) | `<cipher>/Results/paper/key_recovery_validation/*_effective_masks_*.txt` | `./reproduce.sh --surviving-analysis` |
-| Section 3.3 $N_{\overline{mk}}^\infty$ test (GIFT-128 only) | `GIFT128/Results/paper/key_recovery_validation/{5,6}R_S{1,2}_surviving_*.txt` | `./reproduce.sh --surviving-analysis` |
+| Section 3.3 $N_{\overline{mk}}^\infty$ test | `GIFT128/Results/paper/key_recovery_validation/{5,6}R_S{1,2}_surviving_*.txt`; `GIFT64/Results/paper/key_recovery_validation/{4,5}r_S{1..4}_surviving_*.txt` | `./reproduce.sh --surviving-analysis` |
 
 ---
 
