@@ -4,6 +4,7 @@
 #   make                         build all 8 attack binaries
 #   make build                   alias for the default target
 #   make validation              build effective-mask / surviving tools
+#   make cipher-ref              build standalone reference cipher binaries (optional)
 #   make BAKSHEESH               build one cipher's attacks
 #                                (also: DEFAULT, GIFT128, GIFT64)
 #   make trial [ARGS="..."]      python scripts/run_attack_evaluation.py
@@ -23,6 +24,7 @@
 CIPHERS         := BAKSHEESH DEFAULT GIFT128 GIFT64
 ATTACK_DIRS     := $(wildcard */Codes/key_recovery_attack/*/)
 VALIDATION_DIRS := $(wildcard */Codes/key_recovery_validation/)
+CIPHER_REF_DIRS := $(wildcard */Codes/cipher_ref/)
 
 # Default to gcc, but respect an explicit `CC=...` from the environment or
 # command line.  (A plain `CC ?= gcc` would NOT take effect, because GNU make
@@ -36,7 +38,7 @@ ARGS    ?=
 
 export CC CFLAGS LDFLAGS
 
-.PHONY: all build validation $(CIPHERS) \
+.PHONY: all build validation cipher-ref $(CIPHERS) \
         trial trial-quick analyze analyze-reproduce \
         reproduce reproduce-quick clean distclean help
 
@@ -47,6 +49,9 @@ build:
 
 validation:
 	@for d in $(VALIDATION_DIRS); do "$(MAKE)" -C "$$d" || exit 1; done
+
+cipher-ref:
+	@for d in $(CIPHER_REF_DIRS); do "$(MAKE)" -C "$$d" || exit 1; done
 
 $(CIPHERS):
 	@for d in $@/Codes/key_recovery_attack/*/; do "$(MAKE)" -C "$$d" || exit 1; done
@@ -70,10 +75,10 @@ reproduce-quick:
 	./reproduce.sh --quick $(ARGS)
 
 clean:
-	@for d in $(ATTACK_DIRS) $(VALIDATION_DIRS); do "$(MAKE)" -C "$$d" clean; done
+	@for d in $(ATTACK_DIRS) $(VALIDATION_DIRS) $(CIPHER_REF_DIRS); do "$(MAKE)" -C "$$d" clean; done
 
 distclean: clean
 	rm -rf */Results/reproduce
 
 help:
-	@sed -n '1,21p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
+	@sed -n '1,22p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'

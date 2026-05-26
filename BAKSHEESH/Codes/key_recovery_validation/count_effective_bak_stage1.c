@@ -5,7 +5,7 @@
  * post-inv_player nibble j corresponds to XORing alpha at Kbar-bit 4j+3,
  * equivalent to XORing at K-bit P(4j+3) (precomputed in bks_init).
  *
- * Cipher primitives mirror BAKSHEESH/Codes/key_recovery_attack/7round_attack_difa_rent_nibble_fault/baksheesh.c
+ * Cipher primitives mirror BAKSHEESH/Codes/cipher_ref/baksheesh.c
  *
  * CLI:  count_effective_bak_stage1 [n_seeds]
  * Output: stdout -- effective indices + count for Stage 1 (and the simple Stage 2 baseline).

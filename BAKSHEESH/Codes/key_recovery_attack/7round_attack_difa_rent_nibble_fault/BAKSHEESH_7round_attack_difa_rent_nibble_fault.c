@@ -2,8 +2,9 @@
  * BAKSHEESH 7-round attack — paper reproduction (Ghosh/Kundu/Saha, ePrint
  * 2025/2053 "DIFA-Rent" §4.1). File-driven, generic skeleton.
  *
- * Self-contained: cipher primitives inlined (mirroring baksheesh.c in the
- * same folder, which stays as a reference).  Properties read from disk
+ * Self-contained: cipher primitives inlined (mirroring
+ * BAKSHEESH/Codes/cipher_ref/baksheesh.c, kept there as a standalone
+ * reference).  Properties read from disk
  * — one file per distinguisher stage — so future "new attacks" (other
  * ciphers / rounds / distinguishers) can reuse this layout by swapping
  * cipher primitives and property file paths.
@@ -39,8 +40,8 @@
 
 /* =========================================================================
  * BAKSHEESH cipher primitives (Baksi et al., IACR ePrint 2023/750)
- * Exact copy of the tables + primitives from baksheesh.c (kept as reference
- * in this folder). No behavioural divergence.
+ * Exact copy of the tables + primitives from BAKSHEESH/Codes/cipher_ref/baksheesh.c
+ * (kept there as a standalone reference). No behavioural divergence.
  * =======================================================================*/
 
 static const uint8_t bks_sbox[16] = {0x3,0x0,0x6,0xd,0xb,0x5,0x8,0xe,0xc,0xf,0x9,0x2,0x4,0xa,0x7,0x1};

@@ -23,7 +23,7 @@ KRA = CIPHER_ROOT / "Codes" / "key_recovery_attack"
 
 ATTACK_CONFIGS = {
     "8r": {
-        "exe":   KRA / "8round_attack_k_difa_byte_fault" / "k_difa_byte_fault",
+        "exe":   KRA / "8round_attack_k_difa_byte_fault" / "BAKSHEESH_8round_attack_k_difa_byte_fault",
         "cwd":   KRA / "8round_attack_k_difa_byte_fault",
         "ns":    [1, 2, 3, 4, 6, 10],
         "label": "BAK 8R K-DIFA (FP=8, fault X_27)",

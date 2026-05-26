@@ -69,6 +69,7 @@ structure, unified output format, and unified CLI
 │
 ├── BAKSHEESH/
 │   ├── Codes/
+│   │   ├── cipher_ref/baksheesh.c                        # standalone reference cipher (not used by the attacks; verifies primitives)
 │   │   ├── k_difa_property/                              # K-DIFA balanced-property masks the attacks read; the mining code that produced them is not included (its method is paper Section 3)
 │   │   │   ├── 6r_nibble_fault/
 │   │   │   │   └── properties_{5,6}r_nibble_fault.txt    # mask supports with inv P applied
@@ -77,8 +78,8 @@ structure, unified output format, and unified CLI
 │   │   ├── difa_rent_property/                           # masks reproduced from DIFA-Rent
 │   │   │   └── 6r_nibble_fault/properties_{5,6}r_nibble_fault.txt
 │   │   ├── key_recovery_attack/
-│   │   │   ├── 7round_attack_difa_rent_nibble_fault/{difa_rent_nibble_fault.c,Makefile}  # DIFA-Rent 7R baseline
-│   │   │   └── 8round_attack_k_difa_byte_fault/{k_difa_byte_fault.c,Makefile}            # K-DIFA 8R (paper Section 4.1)
+│   │   │   ├── 7round_attack_difa_rent_nibble_fault/{BAKSHEESH_7round_attack_difa_rent_nibble_fault.c,Makefile}  # DIFA-Rent 7R baseline
+│   │   │   └── 8round_attack_k_difa_byte_fault/{BAKSHEESH_8round_attack_k_difa_byte_fault.c,Makefile}            # K-DIFA 8R (paper Section 4.1)
 │   │   ├── key_recovery_validation/                      # effective-mask + surviving-keyspace tools
 │   │   │   ├── Makefile
 │   │   │   ├── count_effective_bak_stage1.c
@@ -322,15 +323,15 @@ $|\mathrm{LS}(\mathrm{S})| = 2$ (dimension $d = 1$).  The K-DIFA attack
 targets the last 8 rounds with a random byte fault at byte 0 of $X_{27}$
 (input-structure size $2^8 = 256$).
 
-**Attack code**: `BAKSHEESH/Codes/key_recovery_attack/8round_attack_k_difa_byte_fault/k_difa_byte_fault.c`
+**Attack code**: `BAKSHEESH/Codes/key_recovery_attack/8round_attack_k_difa_byte_fault/BAKSHEESH_8round_attack_k_difa_byte_fault.c`
 (stage-wise single-round key guess; multi-group active bits of the
 7R/6R balanced-property masks make a joint two-round guess infeasible — paper Section 4.1).
 
 | Run | Command | Expected outcome |
 | --- | --- | --- |
-| Smoke (1 seed) | `cd BAKSHEESH/Codes/key_recovery_attack/8round_attack_k_difa_byte_fault && ./k_difa_byte_fault 4 1` | $N_{\overline{mk}} = 1$, $\approx 14$s |
+| Smoke (1 seed) | `cd BAKSHEESH/Codes/key_recovery_attack/8round_attack_k_difa_byte_fault && ./BAKSHEESH_8round_attack_k_difa_byte_fault 4 1` | $N_{\overline{mk}} = 1$, $\approx 14$s |
 | Paper Section 4.1 NumStr range | `python scripts/run_attack_evaluation.py --cipher BAKSHEESH --attack 8round_attack_k_difa_byte_fault` | rows at NumStr=3,4,6,8,10,12,16; 30 seeds each |
-| DIFA-Rent 7R baseline | `cd BAKSHEESH/Codes/key_recovery_attack/7round_attack_difa_rent_nibble_fault && ./difa_rent_nibble_fault 10 1` | $N_{\overline{mk}} = 1$, $\approx 0.8$s |
+| DIFA-Rent 7R baseline | `cd BAKSHEESH/Codes/key_recovery_attack/7round_attack_difa_rent_nibble_fault && ./BAKSHEESH_7round_attack_difa_rent_nibble_fault 10 1` | $N_{\overline{mk}} = 1$, $\approx 0.8$s |
 
 **Paper data source**: `BAKSHEESH/Results/paper/attack_evaluation.csv` — 232 rows for
 `8round_attack_k_difa_byte_fault` at NumStr ∈ {3, 4, 6, 8, 10, 12, 16}, 30 seeds each.
@@ -356,8 +357,8 @@ key guess** per QR group (Section 4.2 of the paper) to reach FP = 7
 under a nibble fault and FP = 8 under a byte fault.
 
 **Attack code**:
-- `GIFT128/Codes/key_recovery_attack/7round_attack_k_difa_nibble_fault/k_difa_nibble_fault.c` (FP = 7, nibble fault at nibble 0 of $X_{33}$)
-- `GIFT128/Codes/key_recovery_attack/8round_attack_k_difa_byte_fault/k_difa_byte_fault.c` (FP = 8, byte fault at byte 0 of $X_{32}$)
+- `GIFT128/Codes/key_recovery_attack/7round_attack_k_difa_nibble_fault/GIFT128_7round_attack_k_difa_nibble_fault.c` (FP = 7, nibble fault at nibble 0 of $X_{33}$)
+- `GIFT128/Codes/key_recovery_attack/8round_attack_k_difa_byte_fault/GIFT128_8round_attack_k_difa_byte_fault.c` (FP = 8, byte fault at byte 0 of $X_{32}$)
 
 Fault-position note (paper Section 4.2): nibble 0 / byte 0 yield the largest
 number of balanced properties across all 32 / 16 candidate positions
@@ -365,8 +366,8 @@ number of balanced properties across all 32 / 16 candidate positions
 
 | Run | Command | Expected outcome |
 | --- | --- | --- |
-| 7R nibble smoke | `./k_difa_nibble_fault 20 1` (in `7round_attack_k_difa_nibble_fault/`) | $N_{\overline{mk}} = 1$ |
-| 8R byte smoke | `./k_difa_byte_fault 10 1` (in `8round_attack_k_difa_byte_fault/`) | $N_{\overline{mk}} = 1$ |
+| 7R nibble smoke | `./GIFT128_7round_attack_k_difa_nibble_fault 20 1` (in `7round_attack_k_difa_nibble_fault/`) | $N_{\overline{mk}} = 1$ |
+| 8R byte smoke | `./GIFT128_8round_attack_k_difa_byte_fault 10 1` (in `8round_attack_k_difa_byte_fault/`) | $N_{\overline{mk}} = 1$ |
 | Paper Section 4.2 trial | `python scripts/run_attack_evaluation.py --cipher GIFT128` | per-attack NumStr ranges |
 
 **Paper Table 2 source**: `GIFT128/Results/paper/attack_evaluation.csv` — `7round_attack_k_difa_nibble_fault` at NumStr ∈ {1, 2, 5, 10, 15, 20, 30, 50}, `8round_attack_k_difa_byte_fault` at NumStr ∈ {1, 2, 3, 4, 5, 10, 15, 20, 30}, 30 seeds each.
@@ -380,8 +381,8 @@ Phase 1 recovers $(\bar{K}_{R-1}, \bar{K}_{R-2})$, Phase 2 recovers
 $(\bar{K}_{R-3}, \bar{K}_{R-4})$ — reaching FP = 7 under a byte fault.
 
 **Attack code**:
-- `GIFT64/Codes/key_recovery_attack/7round_attack_k_difa_byte_fault/k_difa_byte_fault.c` (paper main; byte fault at byte 0 of $X_{21}$)
-- `GIFT64/Codes/key_recovery_attack/6round_attack_k_difa_nibble_fault/k_difa_nibble_fault.c` (paper-excluded 6R nibble variant — outside practical brute-force range; included here for completeness)
+- `GIFT64/Codes/key_recovery_attack/7round_attack_k_difa_byte_fault/GIFT64_7round_attack_k_difa_byte_fault.c` (paper main; byte fault at byte 0 of $X_{21}$)
+- `GIFT64/Codes/key_recovery_attack/6round_attack_k_difa_nibble_fault/GIFT64_6round_attack_k_difa_nibble_fault.c` (paper-excluded 6R nibble variant — outside practical brute-force range; included here for completeness)
 
 Fault-position note: as for BAKSHEESH, the kernel miner returns the same
 number of balanced properties at every byte position; we fix position 0
@@ -389,8 +390,8 @@ for consistency with the other attacks.
 
 | Run | Command | Expected outcome |
 | --- | --- | --- |
-| 7R byte smoke | `./k_difa_byte_fault 32 1` (in `7round_attack_k_difa_byte_fault/`) | $N_{\overline{mk}} \approx 2^{32}$ (saturated) |
-| 6R nibble (variant) | `./k_difa_nibble_fault 128 1` (in `6round_attack_k_difa_nibble_fault/`) | $N_{\overline{mk}} \approx 2^{47}$ (saturated, paper-excluded) |
+| 7R byte smoke | `./GIFT64_7round_attack_k_difa_byte_fault 32 1` (in `7round_attack_k_difa_byte_fault/`) | $N_{\overline{mk}} \approx 2^{32}$ (saturated) |
+| 6R nibble (variant) | `./GIFT64_6round_attack_k_difa_nibble_fault 128 1` (in `6round_attack_k_difa_nibble_fault/`) | $N_{\overline{mk}} \approx 2^{47}$ (saturated, paper-excluded) |
 | Paper Section 4.3 trial | `python scripts/run_attack_evaluation.py --cipher GIFT64` | NumStr ranges |
 
 **Paper Table 3 source**: `GIFT64/Results/paper/attack_evaluation.csv` and
@@ -407,8 +408,8 @@ included as compilable code.
 
 **Attack code** (8R variants only — 9R/10R K-DIFA does not produce a
 practical attack per Section 5, so no source is included):
-- `DEFAULT/Codes/key_recovery_attack/8round_attack_difa_rent_nibble_fault/difa_rent_nibble_fault.c` (DIFA-Rent 8R baseline)
-- `DEFAULT/Codes/key_recovery_attack/8round_attack_k_difa_nibble_fault/k_difa_nibble_fault.c` (K-DIFA 8R chained-search variant)
+- `DEFAULT/Codes/key_recovery_attack/8round_attack_difa_rent_nibble_fault/DEFAULT_8round_attack_difa_rent_nibble_fault.c` (DIFA-Rent 8R baseline)
+- `DEFAULT/Codes/key_recovery_attack/8round_attack_k_difa_nibble_fault/DEFAULT_8round_attack_k_difa_nibble_fault.c` (K-DIFA 8R chained-search variant)
 
 Both 8R variants saturate at $N_{\overline{mk}} \ge 2^{64}$ across all tested seeds —
 this is the structural limit discussed in paper Section 5, not an artifact bug.

@@ -49,17 +49,17 @@ TRIALS: dict[tuple[str, str, str], list[int]] = {
     # BAKSHEESH — Stage-1+2 paper-style attacks blow up at very low num_str
     # because the per-group keyspace can't be filtered (search becomes 2^32+ leaves).
     # Start the trial at num_str=4 to avoid uniform timeouts at num_str=2.
-    ('BAKSHEESH', '7round_attack_difa_rent_nibble_fault', 'difa_rent_nibble_fault'): [3, 4, 6, 8, 10, 12, 16],
-    ('BAKSHEESH', '8round_attack_k_difa_byte_fault',      'k_difa_byte_fault'):      [3, 4, 6, 8, 10, 12, 16],
+    ('BAKSHEESH', '7round_attack_difa_rent_nibble_fault', 'BAKSHEESH_7round_attack_difa_rent_nibble_fault'): [3, 4, 6, 8, 10, 12, 16],
+    ('BAKSHEESH', '8round_attack_k_difa_byte_fault',      'BAKSHEESH_8round_attack_k_difa_byte_fault'):      [3, 4, 6, 8, 10, 12, 16],
     # DEFAULT (DIFA-Rent baseline + K-DIFA chained-search variant)
-    ('DEFAULT',   '8round_attack_difa_rent_nibble_fault', 'difa_rent_nibble_fault'): [4, 6, 8, 10, 12, 16],
-    ('DEFAULT',   '8round_attack_k_difa_nibble_fault',    'k_difa_nibble_fault'):    [4, 8, 16, 32],
+    ('DEFAULT',   '8round_attack_difa_rent_nibble_fault', 'DEFAULT_8round_attack_difa_rent_nibble_fault'):   [4, 6, 8, 10, 12, 16],
+    ('DEFAULT',   '8round_attack_k_difa_nibble_fault',    'DEFAULT_8round_attack_k_difa_nibble_fault'):      [4, 8, 16, 32],
     # GIFT-128 (K-DIFA 2-RKG)
-    ('GIFT128',   '7round_attack_k_difa_nibble_fault',    'k_difa_nibble_fault'):    [1, 2, 5, 10, 15, 20, 30, 50],
-    ('GIFT128',   '8round_attack_k_difa_byte_fault',      'k_difa_byte_fault'):      [1, 2, 3, 4, 5, 10, 15, 20, 30],
+    ('GIFT128',   '7round_attack_k_difa_nibble_fault',    'GIFT128_7round_attack_k_difa_nibble_fault'):      [1, 2, 5, 10, 15, 20, 30, 50],
+    ('GIFT128',   '8round_attack_k_difa_byte_fault',      'GIFT128_8round_attack_k_difa_byte_fault'):        [1, 2, 3, 4, 5, 10, 15, 20, 30],
     # GIFT-64 (K-DIFA 2-RKG)
-    ('GIFT64',    '6round_attack_k_difa_nibble_fault',    'k_difa_nibble_fault'):    [1, 4, 16, 64, 128, 256, 512],
-    ('GIFT64',    '7round_attack_k_difa_byte_fault',      'k_difa_byte_fault'):      [1, 4, 8, 16, 32, 64, 128],
+    ('GIFT64',    '6round_attack_k_difa_nibble_fault',    'GIFT64_6round_attack_k_difa_nibble_fault'):       [1, 4, 16, 64, 128, 256, 512],
+    ('GIFT64',    '7round_attack_k_difa_byte_fault',      'GIFT64_7round_attack_k_difa_byte_fault'):         [1, 4, 8, 16, 32, 64, 128],
 }
 
 CSV_FIELDS = ['cipher', 'attack', 'num_str', 'seed',
