@@ -21,6 +21,12 @@
 # run_attack_evaluation.py output). Paper baseline lives under Results/paper/.
 **/Results/reproduce/
 
+# Stray per-run binary output occasionally lands under Results/paper/
+# (intended location is Codes/key_recovery_attack/<attack>/result.txt, which
+# is already ignored above).  The canonical paper reference is
+# expected_result.txt; result.txt under paper/ is never wanted.
+**/Results/paper/key_recovery_attack/*/result.txt
+
 # Generated-by-reproduce output
 reproduce_output/
 
