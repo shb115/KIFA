@@ -1,0 +1,11 @@
+# GIFT-128 5r Stage 2 surviving-keyspace analysis (Kbar-nibble enumeration)
+# fault_round=34, struct_size=16, n_seeds=2000
+
+Computing effective masks...
+  Loaded 128 total masks, 64 effective.  (120s)
+
+Per-Kbar-nibble surviving-count analysis...
+  Per-Kbar-nibble surviving: [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]
+  Breakdown: 0 nibbles narrowed to 1, 32 to 2, 0 retain all 4
+  Total surviving keyspace log2: 2^32.00  (145s)
+

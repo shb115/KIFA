@@ -159,9 +159,9 @@ if [[ $SURVIVING_ANALYSIS -eq 1 ]]; then
     $CC $CFLAGS surviving_gift128.c       -o surviving_gift128       $LDFLAGS
     ./count_effective_gift128 5r 2000
     ./count_effective_gift128 6r 2000
-    ./surviving_gift128 5r 1 200
-    ./surviving_gift128 5r 2 200
-    ./surviving_gift128 6r 1 200
+    ./surviving_gift128 5r 1 2000
+    ./surviving_gift128 5r 2 2000
+    ./surviving_gift128 6r 1 2000
 
     echo "[GIFT-64] Effective masks (n=2000)"
     cd "$ROOT/GIFT64/Codes/key_recovery_validation"
