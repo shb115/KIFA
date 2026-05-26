@@ -166,14 +166,6 @@ static Prop g_props_s2[MAX_PROPS]; static int g_n_s2 = 0;  /* Stage 2 (depth 8) 
 static Prop g_props_s3[MAX_PROPS]; static int g_n_s3 = 0;  /* Stage 3 (depth 12) = 3R byte */
 static Prop g_props_s4[MAX_PROPS]; static int g_n_s4 = 0;  /* Stage 4 (depth 16) = 2R byte */
 
-/* Effective-mask measurement (--measure-eff flag). */
-static int g_measure_eff = 0;
-static int g_eff_s1[MAX_PROPS] = {0};  /* 5R props */
-static int g_eff_s2[MAX_PROPS] = {0};  /* 4R props */
-static int g_eff_s3[MAX_PROPS] = {0};  /* 3R props */
-static int* g_curr_s1_eff = NULL;
-static int* g_curr_s2_eff = NULL;
-
 static int load_props(const char* fn, Prop* arr, int max_n) {
     FILE* f = fopen(fn, "r");
     if (!f) { perror(fn); exit(1); }
@@ -386,7 +378,7 @@ static int joint_stage_group(int g,
         /* Stage-1 prune: S1 props depend only on kl. */
         int s1_pass = 1;
         for (int u = 0; u < n_us1; u++) {
-            if (!g_measure_eff && !s1_pass) break;
+            if (!s1_pass) break;
             const Prop* prop = &props_s1[u_s1[u]];
             int prop_did_filter = 0;
             for (int s = 0; s < g_num_str; s++) {
@@ -407,11 +399,10 @@ static int joint_stage_group(int g,
                 if (sum != 0) prop_did_filter = 1;
             }
             if (prop_did_filter) {
-                if (g_curr_s1_eff) g_curr_s1_eff[u_s1[u]] = 1;
                 s1_pass = 0;
             }
         }
-        if (!s1_pass && !g_measure_eff) continue;
+        if (!s1_pass) continue;
         if (!s1_pass) {
             /* In measurement mode, still test S2 props for this kl to log effective. */
         }
@@ -429,7 +420,7 @@ static int joint_stage_group(int g,
                 uint8_t u_bit = (uint8_t)((vu >> 1) & 1);
                 int pass = 1;
                 for (int p_idx = 0; p_idx < n_props_at_n; p_idx++) {
-                    if (!g_measure_eff && !pass) break;
+                    if (!pass) break;
                     const Prop* prop = &props_s2[props_at_n[p_idx]];
                     int prop_did_filter = 0;
                     for (int s = 0; s < g_num_str; s++) {
@@ -459,7 +450,6 @@ static int joint_stage_group(int g,
                         if (sum != 0) prop_did_filter = 1;
                     }
                     if (prop_did_filter) {
-                        if (g_curr_s2_eff) g_curr_s2_eff[props_at_n[p_idx]] = 1;
                         pass = 0;
                     }
                 }
@@ -604,9 +594,7 @@ int main(int argc, char** argv) {
     int       ns_set    = 0, seed_set = 0;
     int       skip_4r   = 0;  /* --skip-4r: disable Phase 2 S1 (4R props) for verification */
     for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--measure-eff") == 0) {
-            g_measure_eff = 1;
-        } else if (strcmp(argv[i], "--skip-4r") == 0) {
+        if (strcmp(argv[i], "--skip-4r") == 0) {
             skip_4r = 1;
         } else if (!ns_set) {
             num_str = atoi(argv[i]);
@@ -682,9 +670,6 @@ int main(int argc, char** argv) {
     int s12_real_all = 1;
 
     /* Measurement: Phase 1 uses 5R props only as S2. */
-    g_curr_s1_eff = NULL;
-    g_curr_s2_eff = g_measure_eff ? g_eff_s1 : NULL;
-
     for (int g = 0; g < NUM_GROUPS; g++) {
         uint8_t real_kl = extract_kbar_slice(g_real_key_eq[0], rem_nibs[g]);
         uint8_t real_kp = extract_kbar_slice(g_real_key_eq[1], cons_nibs[g]);
@@ -698,9 +683,6 @@ int main(int argc, char** argv) {
         s12_n[g] = n;
         if (!real_in) s12_real_all = 0;
     }
-
-    g_curr_s1_eff = NULL;
-    g_curr_s2_eff = NULL;
 
     unsigned long long n_combine_A = 1;
     int overflow_A = 0;
@@ -756,9 +738,6 @@ int main(int argc, char** argv) {
         s34_real_all = 1;
 
         /* Measurement: Phase 2 uses 4R props as S1, 3R props as S2. */
-        g_curr_s1_eff = g_measure_eff ? g_eff_s2 : NULL;
-        g_curr_s2_eff = g_measure_eff ? g_eff_s3 : NULL;
-
         for (int g = 0; g < NUM_GROUPS; g++) {
             uint8_t real_kl3 = extract_kbar_slice(g_real_key_eq[2], rem_nibs[g]);
             uint8_t real_kl4 = extract_kbar_slice(g_real_key_eq[3], cons_nibs[g]);
@@ -774,9 +753,6 @@ int main(int argc, char** argv) {
             s34_n[g] = n;
             if (!real_in) s34_real_all = 0;
         }
-
-        g_curr_s1_eff = NULL;
-        g_curr_s2_eff = NULL;
 
         /* Detect overflow when computing the product. */
         unsigned long long n_combine_B = 1;
@@ -871,30 +847,6 @@ int main(int argc, char** argv) {
     double elapsed = (double)(clock() - t0) / CLOCKS_PER_SEC;
     printf("\nTime: %.4fs\n", elapsed);
     fprintf(res_f, "\nTime: %.4fs\n", elapsed);
-
-    if (g_measure_eff) {
-        int eff_s1_count = 0, eff_s2_count = 0, eff_s3_count = 0;
-        for (int p = 0; p < g_n_s1; p++) if (g_eff_s1[p]) eff_s1_count++;
-        for (int p = 0; p < g_n_s2; p++) if (g_eff_s2[p]) eff_s2_count++;
-        for (int p = 0; p < g_n_s3; p++) if (g_eff_s3[p]) eff_s3_count++;
-        printf("\n### Effective masks ###\n");
-        printf("5R props (Phase 1 S2): %d of %d effective\n", eff_s1_count, g_n_s1);
-        printf("4R props (Phase 2 S1): %d of %d effective\n", eff_s2_count, g_n_s2);
-        printf("3R props (Phase 2 S2): %d of %d effective\n", eff_s3_count, g_n_s3);
-        printf("eff_s1_flags:");
-        for (int p = 0; p < g_n_s1; p++) printf(" %d", g_eff_s1[p]);
-        printf("\n");
-        printf("eff_s2_flags:");
-        for (int p = 0; p < g_n_s2; p++) printf(" %d", g_eff_s2[p]);
-        printf("\n");
-        printf("eff_s3_flags:");
-        for (int p = 0; p < g_n_s3; p++) printf(" %d", g_eff_s3[p]);
-        printf("\n");
-        fprintf(res_f, "\n### Effective masks ###\n");
-        fprintf(res_f, "5R props (Phase 1 S2): %d of %d effective\n", eff_s1_count, g_n_s1);
-        fprintf(res_f, "4R props (Phase 2 S1): %d of %d effective\n", eff_s2_count, g_n_s2);
-        fprintf(res_f, "3R props (Phase 2 S2): %d of %d effective\n", eff_s3_count, g_n_s3);
-    }
 
     fclose(res_f);
     free(g_peeled);
