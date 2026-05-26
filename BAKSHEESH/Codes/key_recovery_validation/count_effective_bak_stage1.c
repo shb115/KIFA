@@ -5,7 +5,7 @@
  * post-inv_player nibble j corresponds to XORing alpha at Kbar-bit 4j+3,
  * equivalent to XORing at K-bit P(4j+3) (precomputed in bks_init).
  *
- * Cipher primitives mirror BAKSHEESH/Codes/cipher_ref/baksheesh.c
+ * Cipher primitives mirror BAKSHEESH/Codes/cipher_ref/baksheesh_ref.c
  *
  * CLI:  count_effective_bak_stage1 [n_seeds]
  * Output: stdout -- effective indices + count for Stage 1 (and the simple Stage 2 baseline).
@@ -17,7 +17,7 @@
 #include <time.h>
 
 /* =========================================================================
- * BAKSHEESH cipher primitives (verified against baksheesh.c reference)
+ * BAKSHEESH cipher primitives (verified against baksheesh_ref.c reference)
  * =======================================================================*/
 #define BAK_ROUNDS 35
 #define LS_ALPHA 0x8

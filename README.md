@@ -69,7 +69,7 @@ structure, unified output format, and unified CLI
 │
 ├── BAKSHEESH/
 │   ├── Codes/
-│   │   ├── cipher_ref/baksheesh.c                        # standalone reference cipher (not used by the attacks; verifies primitives)
+│   │   ├── cipher_ref/baksheesh_ref.c                    # standalone reference cipher (not used by the attacks; verifies primitives)
 │   │   ├── k_difa_property/                              # K-DIFA balanced-property masks the attacks read; the mining code that produced them is not included (its method is paper Section 3)
 │   │   │   ├── 6r_nibble_fault/
 │   │   │   │   └── properties_{5,6}r_nibble_fault.txt    # mask supports with inv P applied

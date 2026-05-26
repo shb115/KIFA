@@ -3,7 +3,7 @@
  * 2025/2053 "DIFA-Rent" §4.1). File-driven, generic skeleton.
  *
  * Self-contained: cipher primitives inlined (mirroring
- * BAKSHEESH/Codes/cipher_ref/baksheesh.c, kept there as a standalone
+ * BAKSHEESH/Codes/cipher_ref/baksheesh_ref.c, kept there as a standalone
  * reference).  Properties read from disk
  * — one file per distinguisher stage — so future "new attacks" (other
  * ciphers / rounds / distinguishers) can reuse this layout by swapping
@@ -40,7 +40,7 @@
 
 /* =========================================================================
  * BAKSHEESH cipher primitives (Baksi et al., IACR ePrint 2023/750)
- * Exact copy of the tables + primitives from BAKSHEESH/Codes/cipher_ref/baksheesh.c
+ * Exact copy of the tables + primitives from BAKSHEESH/Codes/cipher_ref/baksheesh_ref.c
  * (kept there as a standalone reference). No behavioural divergence.
  * =======================================================================*/
 
