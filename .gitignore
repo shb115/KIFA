@@ -14,7 +14,6 @@
 !**/Codes/key_recovery_validation/
 !**/Codes/key_recovery_validation/*.c
 !**/Codes/key_recovery_validation/*.h
-!**/Codes/key_recovery_validation/*.md
 !**/Codes/key_recovery_validation/Makefile
 
 # Reproduce-side outputs (timestamped snapshots, ns_trial runs,
