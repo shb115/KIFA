@@ -335,8 +335,11 @@ targets the last 8 rounds with a random byte fault at byte 0 of $X_{27}$
 
 **Paper data source**: `BAKSHEESH/Results/paper/attack_evaluation.csv` — 232 rows for
 `8round_attack_k_difa_byte_fault` at NumStr ∈ {3, 4, 6, 8, 10, 12, 16}, 30 seeds each.
-The `Results/paper/ns_trial/trial_8r.csv` file holds additional NumStr=1
-measurements (mostly TIMEOUT — paper-irrelevant boundary check).
+The `Results/paper/ns_trial/{trial,summary}_8r.csv` files hold additional
+NumStr=1 measurements (mostly TIMEOUT — paper-irrelevant boundary check
+showing the attack saturates with too little data).  DEFAULT has no
+`ns_trial/` directory because paper §5 reports only the structural
+discussion, not a NumStr sweep.
 
 **Surviving-keyspace analysis** (paper Section 3.3):
 ```bash
