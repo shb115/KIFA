@@ -134,11 +134,15 @@ void baksheesh_key_schedule(uint8_t rk[36][16], const uint8_t mk[16]) {
 
 int main()
 {
-    int i,t,f;
+    int i,t,all_ok=1;
 
     uint8_t c[16]={0,};
     uint8_t rk[36][16]={0,};
 
+    /* Self-consistency / regression vectors for THIS BAKSHEESH implementation
+     * (plaintext, key, expected ciphertext all MSB-first).  BAKSHEESH ships no
+     * public KAT file; for spec conformance cross-check against the BAKSHEESH
+     * paper (ePrint 2023/750, Appendix D.1). */
     uint8_t p[8][16]={
         {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00},
         {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x07},
@@ -172,21 +176,15 @@ int main()
 
     for(t=0;t<8;t++)
     {
-        f=1;
-
+        uint8_t nat[16];
         baksheesh_key_schedule(rk,mk[t]);
         baksheesh_enc(c,p[t],rk);
-
-        for(i=15;i>=0;i--)
-        {
-            if(c[i]!=c_test[t][15-i])
-            {
-                printf("test vector fail\n");
-                f=0;
-                break;
-            }
-        }
-
-        if(f==1) printf("test vector succ\n");
+        for(i=0;i<16;i++) nat[i]=c[15-i];   /* state order -> MSB-first */
+        int ok = (memcmp(nat,c_test[t],16)==0);
+        all_ok &= ok;
+        printf("vector %d  C = ",t+1);
+        for(i=0;i<16;i++) printf("%02x",nat[i]);
+        printf("   %s\n", ok ? "PASS (regression)" : "FAIL");
     }
+    return all_ok ? 0 : 1;
 }
