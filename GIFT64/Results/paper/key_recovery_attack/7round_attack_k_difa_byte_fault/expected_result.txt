@@ -1,5 +1,5 @@
-[seed] 20  NUM_STR 32
-Props 5R/4R/3R/2R = 30/0/64/64
+[seed] 1  NUM_STR 32
+Props 5R/4R/3R/2R = 30/64/64/64
 
 ### r1_keyspace ###
 mk in r1_keyspace
@@ -7,10 +7,10 @@ r1_keyspace length: 1 1 1 1
 
 ### r2_keyspace ###
 mk in r2_keyspace (computed using real Stage-1+2 K̄)
-r2_keyspace length: 256 256 512 512
+r2_keyspace length: 256 512 256 320
 
 ### mk_keyspace ###
 mk in mk_keyspace
-mk_keyspace length: 1 (Combine-A) x Combine-B
+mk_keyspace length: 10737418240
 
-Time: 0.6490s
+Time: 0.2710s
