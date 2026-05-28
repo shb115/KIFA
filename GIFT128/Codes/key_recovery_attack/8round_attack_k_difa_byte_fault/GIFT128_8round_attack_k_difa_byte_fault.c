@@ -6,7 +6,7 @@
  * key guess of K̄_{R-1}).  Here we extend FP to 8 by applying the SAME 6R
  * mask at X_{R-2} = state_38 (2-round peel; 2-round joint key guess of
  * (K̄_{R-1}, K̄_{R-2})).  The mask itself is round-position-invariant, so
- * the existing properties_6r.txt is reused.
+ * the existing properties_6r_byte_fault.txt is reused.
  *
  * The 2-round joint guess respects GIFT-128's QR group structure: per
  * group g ∈ 0..7, the K̄_{R-1} bits at rem_nibs[g] and K̄_{R-2} bits at

@@ -1,7 +1,6 @@
 /*
- * BAKSHEESH 8-round attack — "new" pipeline based on the user's own
- * balanced-property discovery at BAKSHEESH/Codes/k_difa_property/
- * 8round_attack_byte_fault/.
+ * BAKSHEESH 8-round attack (K-DIFA) — reads the kernel-mined balanced
+ * properties under BAKSHEESH/Codes/k_difa_property/7r_byte_fault/.
  *
  *   Stage 1 :  properties_7r_byte_fault.txt  (32 props at N^34, post-P)
  *              = 7R distinguisher (6R BIZ + LS extension), 2-nibble fault.
@@ -545,8 +544,8 @@ int main(int argc, char** argv) {
     fprintf(res_f, "NUM_STR:    %d\n", num_str);
     fprintf(res_f, "Stage1_n34: %s (%d props)\n", prop1, g_num_props);
     fprintf(res_f, "Stage2_n33: %s (%d props)\n", prop2, g_num_props2);
-    printf("### %d-round key-recovery (new, user-kernel based) ###\n", ATTACK_ROUNDS);
-    fprintf(res_f, "### %d-round key-recovery (new, user-kernel based) ###\n", ATTACK_ROUNDS);
+    printf("### %d-round key-recovery (K-DIFA) ###\n", ATTACK_ROUNDS);
+    fprintf(res_f, "### %d-round key-recovery (K-DIFA) ###\n", ATTACK_ROUNDS);
 
     /* --- Fault simulation --- */
     uint8_t mk[16];

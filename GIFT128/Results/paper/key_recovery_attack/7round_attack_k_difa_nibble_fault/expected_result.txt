@@ -1,7 +1,7 @@
 [seed]      8
 NUM_STR:    1
-Props (5R nibble, Stage 1): ../../k_difa_property/6r_nibble_fault/properties_5r_nibble_fault.txt (80 props)
-Props (4R nibble, Stage 2): ../../k_difa_property/6r_nibble_fault/properties_4r_nibble_fault.txt (128 props)
+Props (5R nibble, Stage 1): ../../k_difa_property/5r_nibble_fault/properties_5r_nibble_fault.txt (80 props)
+Props (4R nibble, Stage 2): ../../k_difa_property/5r_nibble_fault/properties_4r_nibble_fault.txt (128 props)
 ### 7-round key-recovery (GIFT-128, NIBBLE fault, 2-round joint key guess + 3-round Stage 2) ###
   group 0: 511 survivors  (real IN)
   group 1: 1321 survivors  (real IN)
