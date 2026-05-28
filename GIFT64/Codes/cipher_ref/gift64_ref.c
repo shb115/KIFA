@@ -18,15 +18,10 @@
  *     (rk[0][i] = mk[15 - i]); the 28-round body is SubCells -> PermBits ->
  *     AddRoundKey -> AddRoundConstant.  The key state uses the same
  *     update_key as GIFT-128 (only V = K[0..1], U = K[2..3] are tapped).
- *   - The embedded known-answer vectors below were produced by THIS
- *     implementation and serve as a self-consistency / regression check;
- *     they encode the same cipher the attacks invoke.
- *
- * Validation basis: the S-box, key schedule (update_key), round constants
- * and round structure are shared with GIFT-128, whose cipher_ref vector 0
- * matches the published GIFT-128 all-zero known-answer test; GIFT-64 differs
- * only in block width (64 vs 128), the bit permutation perm64, and the
- * V/U key taps (4i+0 / 4i+1) — all the standard GIFT-64 definitions.
+ *   - The known-answer vectors in main() are the official GIFT-64-128 test
+ *     vectors published by the GIFT authors (github.com/giftcipher/gift,
+ *     under "implementations/test vectors/"), printed MSB-first; a PASS
+ *     confirms this core matches the GIFT specification, not merely itself.
  *
  * Build:  make           (or  gcc -O2 -Wall gift64_ref.c -o gift64_ref)
  * Run:    ./gift64_ref   (prints PASS/FAIL per known-answer vector)
@@ -126,35 +121,38 @@ static void gift64_enc(uint8_t c[8], const uint8_t p[8], const uint8_t mk[16]) {
 int main(void) {
     gift64_init();
 
-    /* Known-answer vectors (plaintext, master key) -> ciphertext.
-     * c_test rows are filled from this implementation's own output and act
-     * as a regression guard. */
-    uint8_t p[4][8] = {
-        {0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0},
-        {0x01,0x23,0x45,0x67,0x89,0xab,0xcd,0xef},
-        {0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff}
+    /* Official GIFT-64-128 known-answer vectors (MSB-first), verbatim from
+     * github.com/giftcipher/gift  (implementations/test vectors/GIFT64_*):
+     *   #  plaintext         key                               ciphertext
+     *   1  0000000000000000  00000000000000000000000000000000  f62bc3ef34f775ac
+     *   2  fedcba9876543210  fedcba9876543210fedcba9876543210  c1b71f66160ff587
+     *   3  c450c7727a9b8a7d  bd91731eb6bc2713a1f9f6ffc75044e7  e3272885fa94ba8b */
+    const uint8_t p[3][8] = {
+        {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00},
+        {0xfe,0xdc,0xba,0x98,0x76,0x54,0x32,0x10},
+        {0xc4,0x50,0xc7,0x72,0x7a,0x9b,0x8a,0x7d}
     };
-    uint8_t mk[4][16] = {
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x01},
-        {0xfe,0xdc,0xba,0x98,0x76,0x54,0x32,0x10,0x01,0x23,0x45,0x67,0x89,0xab,0xcd,0xef},
-        {0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff}
+    const uint8_t mk[3][16] = {
+        {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00},
+        {0xfe,0xdc,0xba,0x98,0x76,0x54,0x32,0x10,0xfe,0xdc,0xba,0x98,0x76,0x54,0x32,0x10},
+        {0xbd,0x91,0x73,0x1e,0xb6,0xbc,0x27,0x13,0xa1,0xf9,0xf6,0xff,0xc7,0x50,0x44,0xe7}
     };
-    uint8_t c_test[4][8] = {
-        {0xac,0x75,0xf7,0x34,0xef,0xc3,0x2b,0xf6},
-        {0x38,0xb1,0x99,0x63,0x50,0xd2,0x7e,0xb5},
-        {0x93,0xff,0x1c,0xf1,0x07,0x4f,0x23,0x45},
-        {0x10,0xd7,0x0f,0xff,0x86,0x56,0x99,0x91}
+    const uint8_t c_ref[3][8] = {   /* official ciphertext, MSB-first */
+        {0xf6,0x2b,0xc3,0xef,0x34,0xf7,0x75,0xac},
+        {0xc1,0xb7,0x1f,0x66,0x16,0x0f,0xf5,0x87},
+        {0xe3,0x27,0x28,0x85,0xfa,0x94,0xba,0x8b}
     };
 
-    for (int t = 0; t < 4; t++) {
-        uint8_t c[8];
+    int all_ok = 1;
+    for (int t = 0; t < 3; t++) {
+        uint8_t c[8], nat[8];
         gift64_enc(c, p[t], mk[t]);
-        printf("vector %d  C = ", t);
-        for (int i = 0; i < 8; i++) printf("%02x", c[i]);
-        int ok = (memcmp(c, c_test[t], 8) == 0);
-        printf("   %s\n", ok ? "test vector succ" : "test vector fail");
+        for (int i = 0; i < 8; i++) nat[i] = c[7 - i];   /* state order -> MSB-first */
+        int ok = (memcmp(nat, c_ref[t], 8) == 0);
+        all_ok &= ok;
+        printf("vector %d  C = ", t + 1);
+        for (int i = 0; i < 8; i++) printf("%02x", nat[i]);
+        printf("   %s\n", ok ? "PASS (matches GIFT spec)" : "FAIL");
     }
-    return 0;
+    return all_ok ? 0 : 1;
 }
