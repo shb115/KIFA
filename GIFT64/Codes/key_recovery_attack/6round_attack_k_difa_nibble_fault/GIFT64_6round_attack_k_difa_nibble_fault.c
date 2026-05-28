@@ -28,14 +28,13 @@
  *   Master key recovery: build full key state at R_PREV3 from 4 round keys
  *   then reverse update_key R_PREV3 times.
  *
- * NOTE: User indicated that 4R distinguishers may not propagate strongly,
- * so the master-key keyspace can remain large.  Attack still succeeds in
- * the sense that the real master key lies within the produced candidate
- * set.
+ * NOTE: the 4R distinguishers may not propagate strongly, so the
+ * master-key keyspace can remain large.  The attack still succeeds in the
+ * sense that the real master key lies within the produced candidate set.
  *
  * CLI:  k_difa_nibble_fault [num_str [seed]]
  * Property files default to ../../k_difa_property/
- *                            6round_attack_nibble_fault/properties_{1..4}r.txt
+ *                            4r_nibble_fault/properties_{1..4}r_nibble_fault.txt
  */
 
 #include <stdint.h>
@@ -598,6 +597,18 @@ static void prep_stage34_input(const uint8_t* state25_buf, uint8_t* out_buf) {
 /* =========================================================================
  * Entry point
  * =======================================================================*/
+/* Format an unsigned __int128 as a decimal string (printf has no length
+ * modifier for __int128).  Writes into buf and returns it. */
+static const char* u128dec(unsigned __int128 v, char* buf) {
+    char tmp[40];
+    int i = 0;
+    do { tmp[i++] = (char)('0' + (int)(v % 10)); v /= 10; } while (v);
+    int j = 0;
+    while (i) buf[j++] = tmp[--i];
+    buf[j] = '\0';
+    return buf;
+}
+
 int main(int argc, char** argv) {
     int       num_str   = 1;
     unsigned  seed      = (unsigned)time(NULL);
@@ -689,13 +700,9 @@ int main(int argc, char** argv) {
         if (!real_in) s12_real_all = 0;
     }
 
-    unsigned long long n_combine_A = 1;
-    int overflow_A = 0;
-    for (int g = 0; g < NUM_GROUPS; g++) {
-        unsigned long long prev = n_combine_A;
-        n_combine_A *= (unsigned long long)s12_n[g];
-        if (s12_n[g] > 0 && n_combine_A / (unsigned long long)s12_n[g] != prev) overflow_A = 1;
-    }
+    unsigned __int128 n_combine_A = 1;   /* Phase-1 (Combine-A) survivor product */
+    for (int g = 0; g < NUM_GROUPS; g++)
+        n_combine_A *= (unsigned __int128)s12_n[g];
     printf("\n### r1_keyspace ###\n");
     printf("%s\n", s12_real_all ? "mk in r1_keyspace" : "mk not in r1_keyspace");
     printf("r1_keyspace length:");
@@ -716,7 +723,8 @@ int main(int argc, char** argv) {
      * on (K̄[R_PREV2], K̄[R_PREV3]).  Empirically for GIFT-64 + single-
      * nibble fault, the deeper props are trivially balanced (independent
      * of K̄ guess) due to even-multiplicity fault distribution after
-     * inv_S — so Stage 3+4 typically saturates per-group at 256 × 256.
+     * inv_S — so Stage 3+4 typically leaves the full 256 × 256 per group
+     * (no extra narrowing).
      * ==================================================================*/
     uint8_t* state25_full = (uint8_t*)malloc((size_t)num_str * STRUCT_SIZE * 8);
     uint8_t* stage34_in   = (uint8_t*)malloc((size_t)num_str * STRUCT_SIZE * 8);
@@ -727,10 +735,14 @@ int main(int argc, char** argv) {
     int s34_skipped = 1;        /* set to 0 when Stage 3+4 actually runs   */
     static Surv s34_surv[NUM_GROUPS][MAX_SURV_PER_GROUP];
     int s34_n[NUM_GROUPS] = {0};
+    unsigned __int128 n_combine_B = 1;   /* Phase-2 (Combine-B) survivor product */
 
-    /* Stage 3+4 can be skipped via env var GIFT_SKIP_STAGE34=1 — useful when
-     * varying NUM_STR to characterize Stage-1+2 (Combine-A) saturation. */
-    if (!getenv("GIFT_SKIP_STAGE34")) {
+    /* Stage 3+4 honours env var GIFT_SKIP_STAGE34: unset or =0 runs it; any
+     * non-zero value skips it (used to characterize Stage-1+2 / Combine-A
+     * narrowing while varying NUM_STR). */
+    const char* skip_env = getenv("GIFT_SKIP_STAGE34");
+    int skip_stage34 = (skip_env && atoi(skip_env) != 0);
+    if (!skip_stage34) {
         uint8_t kbar_RL[8] = {0}, kbar_RP[8] = {0};
         for (int g = 0; g < NUM_GROUPS; g++) {
             place_kbar_slice(kbar_RL, extract_kbar_slice(g_real_key_eq[0], rem_nibs[g]), rem_nibs[g]);
@@ -758,15 +770,11 @@ int main(int argc, char** argv) {
             if (!real_in) s34_real_all = 0;
         }
 
-        /* Detect overflow when computing the product. */
-        unsigned long long n_combine_B = 1;
-        int overflow_B = 0;
-        for (int g = 0; g < NUM_GROUPS; g++) {
-            unsigned long long prev = n_combine_B;
-            n_combine_B *= (unsigned long long)s34_n[g];
-            if (s34_n[g] != 0 && n_combine_B / (unsigned long long)s34_n[g] != prev)
-                overflow_B = 1;
-        }
+        /* Product of per-group Phase-2 survivor counts (Combine-B).
+         * __int128 holds the full range (paper reports up to ~2^98). */
+        n_combine_B = 1;
+        for (int g = 0; g < NUM_GROUPS; g++)
+            n_combine_B *= (unsigned __int128)s34_n[g];
         printf("\n### r2_keyspace ###\n");
         printf("%s (computed using real Stage-1+2 K̄)\n",
                s34_real_all ? "mk in r2_keyspace" : "mk not in r2_keyspace");
@@ -782,7 +790,7 @@ int main(int argc, char** argv) {
 
         /* Verify the real master key is reachable from real (K̄[RL], K̄[RP]) +
          * each Combine-B candidate.  Cap enumeration at 2^24 for runtime. */
-        if (!overflow_B && n_combine_B > 0 && n_combine_B <= 1ULL << 24) {
+        if (n_combine_B > 0 && n_combine_B <= ((unsigned __int128)1 << 24)) {
             int idx2[NUM_GROUPS] = {0};
             int found = 0;
             unsigned long long enumerated = 0;
@@ -946,26 +954,23 @@ int main(int argc, char** argv) {
         }
     }
 
-    /* ----- mk_keyspace ----- */
-    /* If Stage 3+4 was skipped, only r1_keyspace is known; mk = unknown. */
+    /* ----- mk_keyspace -----
+     * Full master-key candidate count = Combine-A (Phase 1) x Combine-B (Phase 2).
+     * When Stage 3+4 is skipped, Combine-B is not measured, so only Combine-A
+     * (Phase 1) is reported. */
     int mk_in = s12_real_all && (s34_skipped || s34_real_all);
+    char mkb[48];
     printf("\n### mk_keyspace ###\n");
     printf("%s\n", mk_in ? "mk in mk_keyspace" : "mk not in mk_keyspace");
-    if (s34_skipped) {
-        if (overflow_A) printf("mk_keyspace length: > 2^64 (Combine-A); Stage 3+4 SKIPPED\n");
-        else            printf("mk_keyspace length: %llu (Combine-A only); Stage 3+4 SKIPPED\n", n_combine_A);
-    } else {
-        if (overflow_A) printf("mk_keyspace length: > 2^64 (Combine-A) x Combine-B\n");
-        else            printf("mk_keyspace length: %llu (Combine-A) x Combine-B (see r2_keyspace product)\n", n_combine_A);
-    }
     fprintf(res_f, "\n### mk_keyspace ###\n");
     fprintf(res_f, "%s\n", mk_in ? "mk in mk_keyspace" : "mk not in mk_keyspace");
     if (s34_skipped) {
-        if (overflow_A) fprintf(res_f, "mk_keyspace length: > 2^64 (Combine-A) ; Stage 3+4 SKIPPED\n");
-        else            fprintf(res_f, "mk_keyspace length: %llu (Combine-A only) ; Stage 3+4 SKIPPED\n", n_combine_A);
+        printf("mk_keyspace length: %s (Combine-A only; Stage 3+4 SKIPPED)\n", u128dec(n_combine_A, mkb));
+        fprintf(res_f, "mk_keyspace length: %s (Combine-A only; Stage 3+4 SKIPPED)\n", u128dec(n_combine_A, mkb));
     } else {
-        if (overflow_A) fprintf(res_f, "mk_keyspace length: > 2^64 (Combine-A) x Combine-B\n");
-        else            fprintf(res_f, "mk_keyspace length: %llu (Combine-A) x Combine-B\n", n_combine_A);
+        unsigned __int128 mk_total = n_combine_A * n_combine_B;
+        printf("mk_keyspace length: %s\n", u128dec(mk_total, mkb));
+        fprintf(res_f, "mk_keyspace length: %s\n", u128dec(mk_total, mkb));
     }
 
     double elapsed = (double)(clock() - t0) / CLOCKS_PER_SEC;

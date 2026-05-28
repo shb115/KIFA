@@ -65,10 +65,12 @@ TRIALS: dict[tuple[str, str, str], list[int]] = {
 CSV_FIELDS = ['cipher', 'attack', 'num_str', 'seed',
               'mk_raw', 'mk_log2', 'time_sec', 'status']
 
-# GIFT-64 binaries default to running Stage 3+4, which saturates (not useful).
-# The reproduce.sh disables them via this env var; we mirror that here.
+# GIFT-64's full key-candidate count is Combine-A (Phase 1) x Combine-B
+# (Phase 2 = Stage 3+4).  Run Stage 3+4 so the reported mk_keyspace matches the
+# paper — the N_mk^inf floor (e.g. 2^32 for 7R byte) lives in Combine-B.
+# Set GIFT_SKIP_STAGE34=1 to skip it and characterize Phase 1 (Combine-A) alone.
 ATTACK_ENV = os.environ.copy()
-ATTACK_ENV['GIFT_SKIP_STAGE34'] = '1'
+ATTACK_ENV['GIFT_SKIP_STAGE34'] = '0'
 
 PER_RUN_TIMEOUT = 3600   # seconds (1 hour) — generous for low-NumStr trials that need long Stage 2 search
 
@@ -217,8 +219,14 @@ def main() -> int:
         return 0
 
     # Open per-cipher CSVs (append mode); write header on first creation.
+    # Only touch ciphers that actually have new runs, so a filtered invocation
+    # (e.g. --cipher BAKSHEESH) does not create empty header-only CSVs for the
+    # other ciphers.
+    ciphers_with_tasks = {t[0] for t in tasks}
     csv_handles: dict[str, tuple] = {}  # cipher -> (file, writer)
     for cipher in CIPHERS:
+        if cipher not in ciphers_with_tasks:
+            continue
         csv_path = cipher_csv(cipher)
         csv_path.parent.mkdir(parents=True, exist_ok=True)
         write_header = not csv_path.exists()

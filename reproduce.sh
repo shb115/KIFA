@@ -20,8 +20,9 @@
 #
 # Environment overrides:
 #   CC=clang ./reproduce.sh             # use a different compiler (default: gcc)
-#   GIFT_SKIP_STAGE34=0 ./reproduce.sh  # also run GIFT-64 Stage 3+4
-#                                       # (default: skip -- Stage 1+2 only)
+#   GIFT_SKIP_STAGE34=1 ./reproduce.sh  # skip GIFT-64 Stage 3+4 (Phase 2);
+#                                       # report Combine-A (Phase 1) only.
+#                                       # Default: run full Stage 1-4.
 
 set -euo pipefail
 
@@ -37,8 +38,9 @@ SEED=""
 SURVIVING_ANALYSIS=0
 QUICK=0
 
-# Default GIFT-64 Stage 3+4 to skipped (saturates without filtering).
-export GIFT_SKIP_STAGE34="${GIFT_SKIP_STAGE34:-1}"
+# Run GIFT-64 Stage 3+4 (Phase 2) by default so mk_keyspace reports the full
+# Combine-A x Combine-B count (the N_mk^inf floor lives in Combine-B).
+export GIFT_SKIP_STAGE34="${GIFT_SKIP_STAGE34:-0}"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -59,7 +61,7 @@ done
 
 # (cipher, attack-dir, source-file, default_num_str, quick_num_str)
 # default_num_str matches the paper trial; quick_num_str is the smallest
-# value that exercises the full attack pipeline without saturating the
+# value that exercises the full attack pipeline without blowing up the
 # Stage-2 cross-group search.
 ATTACKS=(
     "BAKSHEESH 7round_attack_difa_rent_nibble_fault BAKSHEESH_7round_attack_difa_rent_nibble_fault.c 10  4"
