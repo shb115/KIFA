@@ -97,9 +97,9 @@ structure, unified output format, and unified CLI
 │           ├── ns_trial/20260514-134823/                 # ns_trial.py: created only after you run ns_trial.py
 │           └── attack_evaluation.csv                     # run_attack_evaluation.py: created only after you run it
 │
-├── GIFT128/ (parallel layout; attacks: 7round_attack_k_difa_nibble_fault + 8round_attack_k_difa_byte_fault)
-├── GIFT64/  (parallel layout; attacks: 6round_attack_k_difa_nibble_fault + 7round_attack_k_difa_byte_fault)
-└── DEFAULT/ (parallel layout; attacks: 8round_attack_difa_rent_nibble_fault + 8round_attack_k_difa_nibble_fault)
+├── GIFT128/ (parallel layout; no difa_rent_property/ — both attacks are K-DIFA: 7round_attack_k_difa_nibble_fault + 8round_attack_k_difa_byte_fault)
+├── GIFT64/  (parallel layout; no difa_rent_property/ — both attacks are K-DIFA: 6round_attack_k_difa_nibble_fault + 7round_attack_k_difa_byte_fault)
+└── DEFAULT/ (no key_recovery_validation/ or ns_trial/ — paper §5 is a structural discussion, not a NumStr sweep; attacks: 8round_attack_difa_rent_nibble_fault + 8round_attack_k_difa_nibble_fault)
 ```
 
 The `Codes/` subtree holds source code together with the balanced-property
@@ -127,7 +127,9 @@ everything (see [Usage](#usage)).
 | **Python** | 3.10+ | `ns_trial.py`, `scripts/run_attack_evaluation.py`, `scripts/analyze_attack_evaluation.py` |
 | `pandas` | ≥ 1.5 | `scripts/analyze_attack_evaluation.py` |
 
-Install the Python dep with `pip install pandas`.  The balanced-property
+Install the Python dep with `pip install pandas`.  The example commands
+below use `python3`; the top-level `Makefile` auto-detects `python3` or
+`python` (override with `make PYTHON=...`).  The balanced-property
 masks are already provided as plain `.txt` in each cipher's
 `Codes/k_difa_property/<attack>/`.  To mine such properties from scratch
 with the kernel-based method, see
@@ -177,9 +179,9 @@ script — it does not merely compile):
 | ------------------------------------------------ | ---------------------- | --------: | ------------------------------------------------------ |
 | `./reproduce.sh --quick`                         | `make reproduce-quick` | ~45 s     | build, then run all 8 attacks once at minimal NumStr (smoke test) |
 | `./reproduce.sh`                                 | `make reproduce`       | ~40 s     | build, then run all 8 attacks once at the paper NumStr  |
-| `python scripts/run_attack_evaluation.py --quick`| `make trial-quick`     | ~1 min    | 5 seeds × largest NumStr per attack                    |
-| `python scripts/run_attack_evaluation.py`        | `make trial`           | ~1 – 2 hr | 30 seeds × full NumStr range (rough estimate)          |
-| `python scripts/analyze_attack_evaluation.py`    | `make analyze`         | ~3 s      | summarize the CSVs into one table                      |
+| `python3 scripts/run_attack_evaluation.py --quick`| `make trial-quick`     | ~1 min    | 5 seeds × largest NumStr per attack                    |
+| `python3 scripts/run_attack_evaluation.py`        | `make trial`           | ~1 – 2 hr | 30 seeds × full NumStr range (rough estimate)          |
+| `python3 scripts/analyze_attack_evaluation.py`    | `make analyze`         | ~3 s      | summarize the CSVs into one table                      |
 
 Only the full trial is long: it runs the binaries ~1.6k times, and some
 low-NumStr BAKSHEESH / DEFAULT cells are slow.  It is **resumable** —
@@ -236,9 +238,9 @@ make trial ARGS="--cipher BAKSHEESH"               # one cipher
 make trial ARGS="--seeds 100 --jobs 8"             # custom
 
 # equivalent direct calls:
-python scripts/run_attack_evaluation.py --cipher BAKSHEESH
-python scripts/run_attack_evaluation.py
-python scripts/run_attack_evaluation.py --quick
+python3 scripts/run_attack_evaluation.py --cipher BAKSHEESH
+python3 scripts/run_attack_evaluation.py
+python3 scripts/run_attack_evaluation.py --quick
 ```
 
 `--jobs N` sets how many attack runs execute at once (N parallel worker
@@ -262,9 +264,28 @@ make analyze                                       # paper data
 make analyze-reproduce                             # use locally-generated CSVs
 
 # equivalent direct calls:
-python scripts/analyze_attack_evaluation.py
-python scripts/analyze_attack_evaluation.py --reproduce
+python3 scripts/analyze_attack_evaluation.py
+python3 scripts/analyze_attack_evaluation.py --reproduce
 ```
+
+The summary has one row per `(cipher, attack, num_str)`.  Column meanings:
+
+| Column | Meaning |
+| --- | --- |
+| `n_seeds` | total runs in the cell (**includes** any `TIMEOUT` / unparsed rows) |
+| `succ_unique_pct` | % of *parsed* runs with $N_{\overline{mk}} = 1$ (i.e. $\log_2 N_{\overline{mk}} < 0.5$) |
+| `succ_mk_le_2_pct` | % of *parsed* runs with $N_{\overline{mk}} \le 2$ |
+| `succ_enum_pct` | % of *parsed* runs with $N_{\overline{mk}} \le 2^{20}$ (brute-forceable) |
+| `log2_mk_median` / `_q1` / `_q3` | median / quartiles of $\log_2 N_{\overline{mk}}$ over parsed runs |
+| `time_median_s` | median per-run wall clock |
+
+**Denominator note.** The `succ_*` percentages are computed over runs whose
+`mk_keyspace` line parsed; `TIMEOUT` rows (empty `mk_log2`) are still counted
+in `n_seeds` but excluded from the percentages.  So in a cell that contains
+TIMEOUT rows — only the very-low-NumStr BAKSHEESH / GIFT-128 cells —
+`succ_unique_pct` describes the runs that *finished*, not all `n_seeds`.  At
+every NumStr the paper actually reports there are no TIMEOUTs, so the two
+denominators coincide there.
 
 ### attack_evaluation.csv schema
 
@@ -297,7 +318,7 @@ Each `<cipher>/Results/{paper,reproduce}/attack_evaluation.csv` row records one
 if the attack binary has not finished by then it is killed and the row is
 recorded as `TIMEOUT` with `mk_raw=TIMEOUT`, `mk_log2` empty, and
 `time_sec=3600`.  Change the limit with `--timeout <seconds>` (e.g.
-`python scripts/run_attack_evaluation.py --timeout 600`).  A `TIMEOUT`
+`python3 scripts/run_attack_evaluation.py --timeout 600`).  A `TIMEOUT`
 therefore means "no result within the time limit," not a failure of the
 attack.  These rows cluster at the smallest NumStr values — chiefly
 BAKSHEESH, where too few fault structures leave the per-group key space
@@ -330,14 +351,14 @@ targets the last 8 rounds with a random byte fault at byte 0 of $X_{27}$
 | Run | Command | Expected outcome |
 | --- | --- | --- |
 | Smoke (1 seed) | `cd BAKSHEESH/Codes/key_recovery_attack/8round_attack_k_difa_byte_fault && ./BAKSHEESH_8round_attack_k_difa_byte_fault 4 1` | $N_{\overline{mk}} = 1$, $\approx 14$s |
-| Paper Section 4.1 NumStr range | `python scripts/run_attack_evaluation.py --cipher BAKSHEESH --attack 8round_attack_k_difa_byte_fault` | rows at NumStr=3,4,6,8,10,12,16; 30 seeds each |
+| Paper Section 4.1 NumStr range | `python3 scripts/run_attack_evaluation.py --cipher BAKSHEESH --attack 8round_attack_k_difa_byte_fault` | rows at NumStr=3,4,6,8,10,12,16; 30 seeds each |
 | DIFA-Rent 7R baseline | `cd BAKSHEESH/Codes/key_recovery_attack/7round_attack_difa_rent_nibble_fault && ./BAKSHEESH_7round_attack_difa_rent_nibble_fault 10 1` | $N_{\overline{mk}} = 1$, $\approx 0.8$s |
 
 **Paper data source**: `BAKSHEESH/Results/paper/attack_evaluation.csv` — 232 rows for
 `8round_attack_k_difa_byte_fault` at NumStr ∈ {3, 4, 6, 8, 10, 12, 16}, 30 seeds each.
 The `Results/paper/ns_trial/{trial,summary}_8r.csv` files hold additional
 NumStr=1 measurements (mostly TIMEOUT — paper-irrelevant boundary check
-showing the attack saturates with too little data).  DEFAULT has no
+showing the attack cannot filter the key space with too little data).  DEFAULT has no
 `ns_trial/` directory because paper §5 reports only the structural
 discussion, not a NumStr sweep.
 
@@ -371,7 +392,7 @@ number of balanced properties across all 32 / 16 candidate positions
 | --- | --- | --- |
 | 7R nibble smoke | `./GIFT128_7round_attack_k_difa_nibble_fault 20 1` (in `7round_attack_k_difa_nibble_fault/`) | $N_{\overline{mk}} = 1$ |
 | 8R byte smoke | `./GIFT128_8round_attack_k_difa_byte_fault 10 1` (in `8round_attack_k_difa_byte_fault/`) | $N_{\overline{mk}} = 1$ |
-| Paper Section 4.2 trial | `python scripts/run_attack_evaluation.py --cipher GIFT128` | per-attack NumStr ranges |
+| Paper Section 4.2 trial | `python3 scripts/run_attack_evaluation.py --cipher GIFT128` | per-attack NumStr ranges |
 
 **Paper Table 2 source**: `GIFT128/Results/paper/attack_evaluation.csv` — `7round_attack_k_difa_nibble_fault` at NumStr ∈ {1, 2, 5, 10, 15, 20, 30, 50}, `8round_attack_k_difa_byte_fault` at NumStr ∈ {1, 2, 3, 4, 5, 10, 15, 20, 30}, 30 seeds each.
 
@@ -391,11 +412,25 @@ Fault-position note: as for BAKSHEESH, the kernel miner returns the same
 number of balanced properties at every byte position; we fix position 0
 for consistency with the other attacks.
 
+**Stage 3+4 (Phase 2) note.** By default the GIFT-64 binaries run the full
+two-phase attack and print `mk_keyspace length:` as the **product** Combine-A
+(Phase 1) × Combine-B (Phase 2) — e.g. $\approx 2^{32}$ for 7R byte at
+NumStr $\ge 32$ (the $N_{\overline{mk}}^\infty$ floor, $256^4 = 2^{32}$).
+Phase 1 (Stage 1+2, Combine-A) is what narrows with NumStr; the Phase-2 deeper
+props (3R/2R/1R) are key-independent (trivially balanced after `inv_S` under a
+single fault) and contribute the essentially constant $N_{\overline{mk}}^\infty$
+floor.  To characterize Phase 1 alone (faster; this is the Combine-A saturation
+the NumStr plots show), set `GIFT_SKIP_STAGE34=1` — the binary then prints only
+the Combine-A count and labels the line `Stage 3+4 SKIPPED`
+(`GIFT_SKIP_STAGE34=1 ./reproduce.sh` passes it through).  The Phase-2 floor is
+also measured directly by the surviving-keyspace tools below
+(`./reproduce.sh --surviving-analysis`).
+
 | Run | Command | Expected outcome |
 | --- | --- | --- |
-| 7R byte smoke | `./GIFT64_7round_attack_k_difa_byte_fault 32 1` (in `7round_attack_k_difa_byte_fault/`) | $N_{\overline{mk}} \approx 2^{32}$ (saturated) |
-| 6R nibble (variant) | `./GIFT64_6round_attack_k_difa_nibble_fault 128 1` (in `6round_attack_k_difa_nibble_fault/`) | $N_{\overline{mk}} \approx 2^{47}$ (saturated, paper-excluded) |
-| Paper Section 4.3 trial | `python scripts/run_attack_evaluation.py --cipher GIFT64` | NumStr ranges |
+| 7R byte smoke | `./GIFT64_7round_attack_k_difa_byte_fault 32 1` (in `7round_attack_k_difa_byte_fault/`) | $N_{\overline{mk}} \approx 2^{32}$ (the $N_{\overline{mk}}^\infty$ floor — does not shrink further) |
+| 6R nibble (variant) | `./GIFT64_6round_attack_k_difa_nibble_fault 128 1` (in `6round_attack_k_difa_nibble_fault/`) | $N_{\overline{mk}} \approx 2^{47}$ (floor; paper-excluded) |
+| Paper Section 4.3 trial | `python3 scripts/run_attack_evaluation.py --cipher GIFT64` | NumStr ranges |
 
 **Paper Table 3 source**: `GIFT64/Results/paper/attack_evaluation.csv` and
 `GIFT64/Results/ns_trial/{trial,summary}_{6r_nibble,7r_byte}.csv`.
@@ -433,7 +468,7 @@ practical attack per Section 5, so no source is included):
 - `DEFAULT/Codes/key_recovery_attack/8round_attack_difa_rent_nibble_fault/DEFAULT_8round_attack_difa_rent_nibble_fault.c` (DIFA-Rent 8R baseline)
 - `DEFAULT/Codes/key_recovery_attack/8round_attack_k_difa_nibble_fault/DEFAULT_8round_attack_k_difa_nibble_fault.c` (K-DIFA 8R chained-search variant)
 
-Both 8R variants saturate at $N_{\overline{mk}} \ge 2^{64}$ across all tested seeds —
+Both 8R variants stay at $N_{\overline{mk}} \ge 2^{64}$ across all tested seeds —
 this is the structural limit discussed in paper Section 5, not an artifact bug.
 The deeper-round (9R/10R) K-DIFA masks discussed in the same section
 exist but their multi-group supports require a 32-nibble joint search
@@ -447,10 +482,10 @@ implemented here.
 | Paper claim | Artifact source | Reproduce command |
 | --- | --- | --- |
 | Table 1 (comparison): K-DIFA $N_{\overline{mk}}$ + FP for each cipher | (this README, *Highlights table*) | aggregated from per-cipher `Results/paper/attack_evaluation.csv` |
-| Section 4.1 BAK 8R: NumStr=3 → 56.7%, NumStr=4 → 76.7%, NumStr=6 → 100% | `BAKSHEESH/Results/paper/attack_evaluation.csv` filtered by `attack=8round_attack_k_difa_byte_fault` | `python scripts/run_attack_evaluation.py --cipher BAKSHEESH` |
-| Section 4.2 GIFT-128 7R nibble: NumStr=5 → $N_{\overline{mk}} \approx 2^{29}$, NumStr=10 → 73.3%, NumStr=20 → 100% | `GIFT128/Results/paper/attack_evaluation.csv` filtered by `attack=7round_attack_k_difa_nibble_fault` | `python scripts/run_attack_evaluation.py --cipher GIFT128` |
+| Section 4.1 BAK 8R: NumStr=3 → 56.7%, NumStr=4 → 76.7%, NumStr=6 → 100% | `BAKSHEESH/Results/paper/attack_evaluation.csv` filtered by `attack=8round_attack_k_difa_byte_fault` | `python3 scripts/run_attack_evaluation.py --cipher BAKSHEESH` |
+| Section 4.2 GIFT-128 7R nibble: NumStr=5 → $N_{\overline{mk}} \approx 2^{29}$, NumStr=10 → 73.3%, NumStr=20 → 100% | `GIFT128/Results/paper/attack_evaluation.csv` filtered by `attack=7round_attack_k_difa_nibble_fault` | `python3 scripts/run_attack_evaluation.py --cipher GIFT128` |
 | Section 4.2 GIFT-128 8R byte: NumStr=3 → $N_{\overline{mk}} \approx 2^{30}$, NumStr=4 → 80%, NumStr=10 → 100% | same, filtered by `attack=8round_attack_k_difa_byte_fault` | (above) |
-| Section 4.3 GIFT-64 7R byte: NumStr=32 → $N_{\overline{mk}}^\infty = 2^{32}$ | `GIFT64/Results/paper/ns_trial/summary_7r_byte.csv` + `GIFT64/Results/paper/attack_evaluation.csv` | `python GIFT64/Codes/ns_trial/ns_trial.py 7r_byte` |
+| Section 4.3 GIFT-64 7R byte: NumStr=32 → $N_{\overline{mk}}^\infty = 2^{32}$ | `GIFT64/Results/paper/ns_trial/summary_7r_byte.csv` + `GIFT64/Results/paper/attack_evaluation.csv` | `python3 GIFT64/Codes/ns_trial/ns_trial.py 7r_byte` |
 | Section 3.2 effective-mask test results (per cipher) | `<cipher>/Results/paper/key_recovery_validation/*_effective_masks_*.txt` | `./reproduce.sh --surviving-analysis` |
 | Section 3.3 $N_{\overline{mk}}^\infty$ test | `GIFT128/Results/paper/key_recovery_validation/{5,6}R_S{1,2}_surviving_*.txt`; `GIFT64/Results/paper/key_recovery_validation/{4,5}r_S{1..4}_surviving_*.txt` | `./reproduce.sh --surviving-analysis` |
 

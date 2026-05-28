@@ -7,7 +7,7 @@
 #   make cipher-ref              build standalone reference cipher binaries (optional)
 #   make BAKSHEESH               build one cipher's attacks
 #                                (also: DEFAULT, GIFT128, GIFT64)
-#   make trial [ARGS="..."]      python scripts/run_attack_evaluation.py
+#   make trial [ARGS="..."]      $(PYTHON) scripts/run_attack_evaluation.py
 #   make trial-quick             trial with --quick
 #   make analyze                 cross-cipher summary table (paper data)
 #   make analyze-reproduce       analyze --reproduce (locally-generated CSVs)
@@ -36,6 +36,10 @@ CFLAGS  ?= -O2 -Wall -Wno-unused-result -Wno-misleading-indentation
 LDFLAGS ?= -lm
 ARGS    ?=
 
+# Python interpreter: prefer python3, fall back to python (stock Ubuntu ships
+# only python3; some setups only have python).  Override with `make PYTHON=...`.
+PYTHON  ?= $(shell command -v python3 2>/dev/null || command -v python 2>/dev/null || echo python3)
+
 export CC CFLAGS LDFLAGS
 
 .PHONY: all build validation cipher-ref $(CIPHERS) \
@@ -57,16 +61,16 @@ $(CIPHERS):
 	@for d in $@/Codes/key_recovery_attack/*/; do "$(MAKE)" -C "$$d" || exit 1; done
 
 trial: build
-	python scripts/run_attack_evaluation.py $(ARGS)
+	$(PYTHON) scripts/run_attack_evaluation.py $(ARGS)
 
 trial-quick: build
-	python scripts/run_attack_evaluation.py --quick $(ARGS)
+	$(PYTHON) scripts/run_attack_evaluation.py --quick $(ARGS)
 
 analyze:
-	python scripts/analyze_attack_evaluation.py $(ARGS)
+	$(PYTHON) scripts/analyze_attack_evaluation.py $(ARGS)
 
 analyze-reproduce:
-	python scripts/analyze_attack_evaluation.py --reproduce $(ARGS)
+	$(PYTHON) scripts/analyze_attack_evaluation.py --reproduce $(ARGS)
 
 reproduce:
 	./reproduce.sh $(ARGS)
