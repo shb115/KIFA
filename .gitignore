@@ -16,6 +16,13 @@
 !**/Codes/key_recovery_validation/*.h
 !**/Codes/key_recovery_validation/Makefile
 
+# Standalone reference ciphers: keep source + Makefile, ignore built binaries.
+**/Codes/cipher_ref/*
+!**/Codes/cipher_ref/
+!**/Codes/cipher_ref/*.c
+!**/Codes/cipher_ref/*.h
+!**/Codes/cipher_ref/Makefile
+
 # Reproduce-side outputs (timestamped snapshots, ns_trial runs,
 # run_attack_evaluation.py output). Paper baseline lives under Results/paper/.
 **/Results/reproduce/
