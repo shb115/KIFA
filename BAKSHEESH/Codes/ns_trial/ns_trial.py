@@ -65,8 +65,8 @@ def trial(name: str):
     assert cfg["exe"].exists(), f"binary missing: {cfg['exe']}"
     # Each invocation writes to its own timestamped folder so previous
     # trial results (paper data shipped under Results/ns_trial/) are not
-    # overwritten.  Override via K_DIFA_RUN_ID env var to share a tag.
-    run_id = os.environ.get("K_DIFA_RUN_ID") or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    # overwritten.  Override via KIFA_RUN_ID env var to share a tag.
+    run_id = os.environ.get("KIFA_RUN_ID") or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     results_dir = CIPHER_ROOT / "Results" / "reproduce" / "ns_trial" / run_id
     results_dir.mkdir(parents=True, exist_ok=True)
     out_csv = results_dir / f"trial_{name}.csv"
