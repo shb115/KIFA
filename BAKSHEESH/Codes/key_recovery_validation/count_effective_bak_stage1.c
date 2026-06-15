@@ -265,7 +265,7 @@ int main(int argc, char **argv) {
     int eff_indices[MAX_PROPS];
 
     /* Stage 1: 7R LS at X_34 (32 props) */
-    int n1 = load_props("../k_difa_property/7r_byte_fault/properties_7r_byte_fault.txt", masks, MAX_PROPS);
+    int n1 = load_props("../kifa_property/7r_byte_fault/properties_7r_byte_fault.txt", masks, MAX_PROPS);
     printf("Stage 1 (7R LS, %d props at X_34):\n", n1);
     fflush(stdout);
     if (sanity_check(masks, n1, 1, 3)) {
@@ -280,7 +280,7 @@ int main(int argc, char **argv) {
     fflush(stdout);
 
     /* Stage 2: 6R at X_33 (126 props) */
-    int n2 = load_props("../k_difa_property/7r_byte_fault/properties_6r_byte_fault.txt", masks, MAX_PROPS);
+    int n2 = load_props("../kifa_property/7r_byte_fault/properties_6r_byte_fault.txt", masks, MAX_PROPS);
     printf("\nStage 2 (6R, %d props at X_33):\n", n2);
     fflush(stdout);
     if (sanity_check(masks, n2, 2, 3)) {

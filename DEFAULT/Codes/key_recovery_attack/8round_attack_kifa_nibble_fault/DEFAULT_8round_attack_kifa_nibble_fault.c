@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
     g_num_str        = (argc >= 2) ? atoi(argv[1]) : 16;
     unsigned seed    = (argc >= 3) ? (unsigned)strtoul(argv[2], NULL, 10) : (unsigned)time(NULL);
     if (getenv("ATTACK_SEARCH_CAP")) g_search_cap = strtoull(getenv("ATTACK_SEARCH_CAP"), NULL, 10);
-    const char* prop_file = "../../k_difa_property/7r_nibble_fault/properties_7r_nibble_fault.txt";
+    const char* prop_file = "../../kifa_property/7r_nibble_fault/properties_7r_nibble_fault.txt";
     clock_t t0 = clock();
     init_inv(); srand(seed); load_props(prop_file);
     FILE* res_f = fopen("result.txt", "w");

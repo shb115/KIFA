@@ -287,16 +287,16 @@ int main(int argc, char **argv) {
     const char *attack = argv[1];
     if (strcmp(attack, "4r") == 0) {
         fault_round = 23; struct_size = 16; n_stages = 4;
-        paths[0] = "../k_difa_property/4r_nibble_fault/properties_4r_nibble_fault.txt";
-        paths[1] = "../k_difa_property/4r_nibble_fault/properties_3r_nibble_fault.txt";
-        paths[2] = "../k_difa_property/4r_nibble_fault/properties_2r_nibble_fault.txt";
-        paths[3] = "../k_difa_property/4r_nibble_fault/properties_1r_nibble_fault.txt";
+        paths[0] = "../kifa_property/4r_nibble_fault/properties_4r_nibble_fault.txt";
+        paths[1] = "../kifa_property/4r_nibble_fault/properties_3r_nibble_fault.txt";
+        paths[2] = "../kifa_property/4r_nibble_fault/properties_2r_nibble_fault.txt";
+        paths[3] = "../kifa_property/4r_nibble_fault/properties_1r_nibble_fault.txt";
     } else if (strcmp(attack, "5r") == 0) {
         fault_round = 22; struct_size = 256; n_stages = 4;
-        paths[0] = "../k_difa_property/5r_byte_fault/properties_5r_byte_fault.txt";
-        paths[1] = "../k_difa_property/5r_byte_fault/properties_4r_byte_fault.txt";
-        paths[2] = "../k_difa_property/5r_byte_fault/properties_3r_byte_fault.txt";
-        paths[3] = "../k_difa_property/5r_byte_fault/properties_2r_byte_fault.txt";
+        paths[0] = "../kifa_property/5r_byte_fault/properties_5r_byte_fault.txt";
+        paths[1] = "../kifa_property/5r_byte_fault/properties_4r_byte_fault.txt";
+        paths[2] = "../kifa_property/5r_byte_fault/properties_3r_byte_fault.txt";
+        paths[3] = "../kifa_property/5r_byte_fault/properties_2r_byte_fault.txt";
     } else { fprintf(stderr, "attack must be 4r or 5r\n"); return 1; }
 
     printf("# GIFT-64 %s attack effective mask count (C, per-nibble V/U enum)\n", attack);

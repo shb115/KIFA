@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# K-DIFA reproduction script.
+# KIFA reproduction script.
 #
 # Builds and runs the 8 key-recovery attacks across BAKSHEESH, DEFAULT,
 # GIFT-128, and GIFT-64.  Per-attack outputs (result.txt and
@@ -65,13 +65,13 @@ done
 # Stage-2 cross-group search.
 ATTACKS=(
     "BAKSHEESH 7round_attack_difa_rent_nibble_fault BAKSHEESH_7round_attack_difa_rent_nibble_fault.c 10  4"
-    "BAKSHEESH 8round_attack_k_difa_byte_fault      BAKSHEESH_8round_attack_k_difa_byte_fault.c      8  4"
+    "BAKSHEESH 8round_attack_kifa_byte_fault      BAKSHEESH_8round_attack_kifa_byte_fault.c      8  4"
     "DEFAULT   8round_attack_difa_rent_nibble_fault DEFAULT_8round_attack_difa_rent_nibble_fault.c   10  4"
-    "DEFAULT   8round_attack_k_difa_nibble_fault    DEFAULT_8round_attack_k_difa_nibble_fault.c      10  4"
-    "GIFT128   7round_attack_k_difa_nibble_fault    GIFT128_7round_attack_k_difa_nibble_fault.c      20  5"
-    "GIFT128   8round_attack_k_difa_byte_fault      GIFT128_8round_attack_k_difa_byte_fault.c        10 10"
-    "GIFT64    6round_attack_k_difa_nibble_fault    GIFT64_6round_attack_k_difa_nibble_fault.c      128 16"
-    "GIFT64    7round_attack_k_difa_byte_fault      GIFT64_7round_attack_k_difa_byte_fault.c         32  4"
+    "DEFAULT   8round_attack_kifa_nibble_fault    DEFAULT_8round_attack_kifa_nibble_fault.c      10  4"
+    "GIFT128   7round_attack_kifa_nibble_fault    GIFT128_7round_attack_kifa_nibble_fault.c      20  5"
+    "GIFT128   8round_attack_kifa_byte_fault      GIFT128_8round_attack_kifa_byte_fault.c        10 10"
+    "GIFT64    6round_attack_kifa_nibble_fault    GIFT64_6round_attack_kifa_nibble_fault.c      128 16"
+    "GIFT64    7round_attack_kifa_byte_fault      GIFT64_7round_attack_kifa_byte_fault.c         32  4"
 )
 
 select_attacks() {
@@ -111,7 +111,7 @@ run_one() {
 }
 
 # 1) Build all selected attacks.  Balanced-property masks are provided
-#    pre-translated under <cipher>/Codes/k_difa_property/<fault>/properties_*.txt;
+#    pre-translated under <cipher>/Codes/kifa_property/<fault>/properties_*.txt;
 #    the kernel-mining pipeline that produced them is not included (see paper Section 3).
 echo "=== Building attacks ==="
 if [[ $JOBS -gt 1 ]]; then

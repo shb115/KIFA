@@ -1,4 +1,4 @@
-# K-DIFA artifact — top-level orchestrator.
+# KIFA artifact — top-level orchestrator.
 #
 # High-level targets (run from artifact root):
 #   make                         build all 8 attack binaries

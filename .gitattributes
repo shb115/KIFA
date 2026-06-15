@@ -1,4 +1,4 @@
-# K-DIFA artifact — line-ending and language tag normalization
+# KIFA artifact — line-ending and language tag normalization
 
 # Default: text files use LF, autodetect
 * text=auto eol=lf

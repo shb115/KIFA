@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""K-DIFA paper — runs each attack across (NUM_STR x seed) and records every run.
+"""KIFA paper — runs each attack across (NUM_STR x seed) and records every run.
 
 For every (cipher, attack, num_str, seed) combination, runs the attack
 binary, parses the resulting `mk_keyspace length:` line, and appends one
@@ -16,7 +16,7 @@ Usage:
   python scripts/run_attack_evaluation.py                         # default: 30 seeds, full table
   python scripts/run_attack_evaluation.py --seeds 100 --jobs 8    # heavier trial
   python scripts/run_attack_evaluation.py --cipher BAKSHEESH      # restrict to one cipher
-  python scripts/run_attack_evaluation.py --attack 8round_attack_k_difa_byte_fault
+  python scripts/run_attack_evaluation.py --attack 8round_attack_kifa_byte_fault
   python scripts/run_attack_evaluation.py --build                 # compile binaries first
 
 CSV schema:
@@ -50,16 +50,16 @@ TRIALS: dict[tuple[str, str, str], list[int]] = {
     # because the per-group keyspace can't be filtered (search becomes 2^32+ leaves).
     # Start the trial at num_str=4 to avoid uniform timeouts at num_str=2.
     ('BAKSHEESH', '7round_attack_difa_rent_nibble_fault', 'BAKSHEESH_7round_attack_difa_rent_nibble_fault'): [3, 4, 6, 8, 10, 12, 16],
-    ('BAKSHEESH', '8round_attack_k_difa_byte_fault',      'BAKSHEESH_8round_attack_k_difa_byte_fault'):      [3, 4, 6, 8, 10, 12, 16],
-    # DEFAULT (DIFA-Rent baseline + K-DIFA chained-search variant)
+    ('BAKSHEESH', '8round_attack_kifa_byte_fault',      'BAKSHEESH_8round_attack_kifa_byte_fault'):      [3, 4, 6, 8, 10, 12, 16],
+    # DEFAULT (DIFA-Rent baseline + KIFA chained-search variant)
     ('DEFAULT',   '8round_attack_difa_rent_nibble_fault', 'DEFAULT_8round_attack_difa_rent_nibble_fault'):   [4, 6, 8, 10, 12, 16],
-    ('DEFAULT',   '8round_attack_k_difa_nibble_fault',    'DEFAULT_8round_attack_k_difa_nibble_fault'):      [4, 8, 16, 32],
-    # GIFT-128 (K-DIFA 2-RKG)
-    ('GIFT128',   '7round_attack_k_difa_nibble_fault',    'GIFT128_7round_attack_k_difa_nibble_fault'):      [1, 2, 5, 10, 15, 20, 30, 50],
-    ('GIFT128',   '8round_attack_k_difa_byte_fault',      'GIFT128_8round_attack_k_difa_byte_fault'):        [1, 2, 3, 4, 5, 10, 15, 20, 30],
-    # GIFT-64 (K-DIFA 2-RKG)
-    ('GIFT64',    '6round_attack_k_difa_nibble_fault',    'GIFT64_6round_attack_k_difa_nibble_fault'):       [1, 4, 16, 64, 128, 256, 512],
-    ('GIFT64',    '7round_attack_k_difa_byte_fault',      'GIFT64_7round_attack_k_difa_byte_fault'):         [1, 4, 8, 16, 32, 64, 128],
+    ('DEFAULT',   '8round_attack_kifa_nibble_fault',    'DEFAULT_8round_attack_kifa_nibble_fault'):      [4, 8, 16, 32],
+    # GIFT-128 (KIFA 2-RKG)
+    ('GIFT128',   '7round_attack_kifa_nibble_fault',    'GIFT128_7round_attack_kifa_nibble_fault'):      [1, 2, 5, 10, 15, 20, 30, 50],
+    ('GIFT128',   '8round_attack_kifa_byte_fault',      'GIFT128_8round_attack_kifa_byte_fault'):        [1, 2, 3, 4, 5, 10, 15, 20, 30],
+    # GIFT-64 (KIFA 2-RKG)
+    ('GIFT64',    '6round_attack_kifa_nibble_fault',    'GIFT64_6round_attack_kifa_nibble_fault'):       [1, 4, 16, 64, 128, 256, 512],
+    ('GIFT64',    '7round_attack_kifa_byte_fault',      'GIFT64_7round_attack_kifa_byte_fault'):         [1, 4, 8, 16, 32, 64, 128],
 }
 
 CSV_FIELDS = ['cipher', 'attack', 'num_str', 'seed',
@@ -176,7 +176,7 @@ def main() -> int:
     ap.add_argument('--cipher', type=str, default=None,
                     help='restrict to one cipher (BAKSHEESH/DEFAULT/GIFT128/GIFT64)')
     ap.add_argument('--attack', type=str, default=None,
-                    help='restrict to one attack name (e.g. 8round_attack_k_difa_byte_fault)')
+                    help='restrict to one attack name (e.g. 8round_attack_kifa_byte_fault)')
     ap.add_argument('--quick',  action='store_true',
                     help='5 seeds × largest num_str per attack — smoke test')
     ap.add_argument('--timeout', type=int, default=PER_RUN_TIMEOUT,

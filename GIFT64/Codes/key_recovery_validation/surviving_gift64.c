@@ -309,17 +309,17 @@ int main(int argc, char **argv) {
     const char *path;
     if (strcmp(attack, "4r") == 0) {
         fault_round = 23; struct_size = 16;
-        if      (stage == 1) path = "../k_difa_property/4r_nibble_fault/properties_4r_nibble_fault.txt";
-        else if (stage == 2) path = "../k_difa_property/4r_nibble_fault/properties_3r_nibble_fault.txt";
-        else if (stage == 3) path = "../k_difa_property/4r_nibble_fault/properties_2r_nibble_fault.txt";
-        else if (stage == 4) path = "../k_difa_property/4r_nibble_fault/properties_1r_nibble_fault.txt";
+        if      (stage == 1) path = "../kifa_property/4r_nibble_fault/properties_4r_nibble_fault.txt";
+        else if (stage == 2) path = "../kifa_property/4r_nibble_fault/properties_3r_nibble_fault.txt";
+        else if (stage == 3) path = "../kifa_property/4r_nibble_fault/properties_2r_nibble_fault.txt";
+        else if (stage == 4) path = "../kifa_property/4r_nibble_fault/properties_1r_nibble_fault.txt";
         else { fprintf(stderr, "stage must be 1..4 for 4r\n"); return 1; }
     } else if (strcmp(attack, "5r") == 0) {
         fault_round = 22; struct_size = 256;
-        if      (stage == 1) path = "../k_difa_property/5r_byte_fault/properties_5r_byte_fault.txt";
-        else if (stage == 2) path = "../k_difa_property/5r_byte_fault/properties_4r_byte_fault.txt";
-        else if (stage == 3) path = "../k_difa_property/5r_byte_fault/properties_3r_byte_fault.txt";
-        else if (stage == 4) path = "../k_difa_property/5r_byte_fault/properties_2r_byte_fault.txt";
+        if      (stage == 1) path = "../kifa_property/5r_byte_fault/properties_5r_byte_fault.txt";
+        else if (stage == 2) path = "../kifa_property/5r_byte_fault/properties_4r_byte_fault.txt";
+        else if (stage == 3) path = "../kifa_property/5r_byte_fault/properties_3r_byte_fault.txt";
+        else if (stage == 4) path = "../kifa_property/5r_byte_fault/properties_2r_byte_fault.txt";
         else { fprintf(stderr, "stage must be 1..4 for 5r\n"); return 1; }
     } else { fprintf(stderr, "attack must be 4r or 5r\n"); return 1; }
 

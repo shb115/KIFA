@@ -3,7 +3,7 @@
  *
  * Primitives (S-box GS, bit permutation perm128, round constants RC_,
  * round-key addition key_add, and the 128-bit-key-state key schedule
- * update_key) are byte-identical to the cipher core used by the K-DIFA
+ * update_key) are byte-identical to the cipher core used by the KIFA
  * attacks under GIFT128/Codes/key_recovery_attack/.  This file is NOT used
  * by the attacks; it is provided so a reader can build and exercise the
  * cipher on its own (mirrors BAKSHEESH/Codes/cipher_ref/baksheesh_ref.c and

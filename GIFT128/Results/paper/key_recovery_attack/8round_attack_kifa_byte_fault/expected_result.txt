@@ -1,7 +1,7 @@
 [seed]      30
 NUM_STR:    4
-Props (6R, Stage 1): ../../k_difa_property/6r_byte_fault/properties_6r_byte_fault.txt (38 props)
-Props (5R, Stage 2): ../../k_difa_property/6r_byte_fault/properties_5r_byte_fault.txt (124 props)
+Props (6R, Stage 1): ../../kifa_property/6r_byte_fault/properties_6r_byte_fault.txt (38 props)
+Props (5R, Stage 2): ../../kifa_property/6r_byte_fault/properties_5r_byte_fault.txt (124 props)
 ### 8-round key-recovery (GIFT-128, 2-round joint key guess + 3-round Stage 2) ###
   group 0: 32 survivors  (real IN)
   group 1: 16 survivors  (real IN)

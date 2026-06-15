@@ -277,12 +277,12 @@ int main(int argc, char **argv) {
     const char *attack = argv[1];
     if (strcmp(attack, "5r") == 0) {
         fault_round = 34; struct_size = 16;
-        s1_path = "../k_difa_property/5r_nibble_fault/properties_5r_nibble_fault.txt";
-        s2_path = "../k_difa_property/5r_nibble_fault/properties_4r_nibble_fault.txt";
+        s1_path = "../kifa_property/5r_nibble_fault/properties_5r_nibble_fault.txt";
+        s2_path = "../kifa_property/5r_nibble_fault/properties_4r_nibble_fault.txt";
     } else if (strcmp(attack, "6r") == 0) {
         fault_round = 33; struct_size = 256;
-        s1_path = "../k_difa_property/6r_byte_fault/properties_6r_byte_fault.txt";
-        s2_path = "../k_difa_property/6r_byte_fault/properties_5r_byte_fault.txt";
+        s1_path = "../kifa_property/6r_byte_fault/properties_6r_byte_fault.txt";
+        s2_path = "../kifa_property/6r_byte_fault/properties_5r_byte_fault.txt";
     } else { fprintf(stderr, "attack must be 5r or 6r\n"); return 1; }
 
     printf("# GIFT-128 %s attack effective mask count (C, per-nibble V/U enum)\n", attack);

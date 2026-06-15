@@ -1,28 +1,28 @@
 /*
- * GIFT-128 8-round key-recovery attack — 2-ROUND JOINT KEY GUESS.
+ * GIFT-128 7-round key-recovery attack — 2-ROUND JOINT KEY GUESS, NIBBLE FAULT.
  *
- * The kernel miner's longest balanced mask for byte-fault GIFT-128 is 6R.
- * At FP=7 the 6R mask lives at X_{R-1} = state_39 (1-round peel; 1-round
- * key guess of K̄_{R-1}).  Here we extend FP to 8 by applying the SAME 6R
- * mask at X_{R-2} = state_38 (2-round peel; 2-round joint key guess of
- * (K̄_{R-1}, K̄_{R-2})).  The mask itself is round-position-invariant, so
- * the existing properties_6r_byte_fault.txt is reused.
+ * Nibble-fault counterpart of the byte-fault FP=8 attack in
+ * 8round_attack_kifa_byte_fault.  Under the nibble fault model the kernel miner's
+ * longest balanced mask is 5R; at FP=6 the 5R mask lives at X_{R-1}
+ * (1-round peel; 1-round key guess of K̄_{R-1}).  Here we extend to FP=7
+ * by applying the SAME 5R mask at X_{R-2} = state_38 (2-round peel;
+ * 2-round joint key guess of (K̄_{R-1}, K̄_{R-2})).  Stage 2 then verifies
+ * each surviving master-key candidate via 4R balanced masks at
+ * X_{R-3} = state_37, peeling 3 rounds with K̄_{R-3} derived from the key
+ * schedule.
  *
- * The 2-round joint guess respects GIFT-128's QR group structure: per
- * group g ∈ 0..7, the K̄_{R-1} bits at rem_nibs[g] and K̄_{R-2} bits at
- * cons_nibs[g] together determine X_{R-2}'s cons_nibs[g] nibbles.  A
- * weight-1 6R prop at cons_nibs[g][k] therefore depends on 8 bits of kl
- * (full group slice of K̄_{R-1}) plus 2 bits of kp (just the k-th nibble
- * of K̄_{R-2}) — 1024 candidates per (k, prop).  Enumeration is per-group
- * (16 K̄ bits per group, 2^16 raw candidates) with per-nibble narrowing
- * of kp inside each kl.
+ * All 5R nibble masks are weight-1 (no cross-group weight-≥2 props), so
+ * the cross-group filter is a no-op for this configuration; per-group
+ * filtering plus Stage 2 already drives the master-key candidate space
+ * to a small set.
  *
  * Setup:
- *   ATTACK_ROUNDS = 8
- *   Fault model   = byte at N^32  (8-bit fault, 256 ciphertexts/structure)
- *   Props         = 6R balance applied at X_{R-2} = state_38
+ *   ATTACK_ROUNDS = 7
+ *   Fault model   = nibble at N^33 (4-bit fault, 16 ciphertexts/structure)
+ *   Stage 1 props = 5R balance applied at X_{R-2} = state_38
+ *   Stage 2 props = 4R balance verified at X_{R-3} = state_37
  *
- * CLI:  k_difa_byte_fault [num_str [seed]]
+ * CLI:  kifa_nibble_fault [num_str [seed]]
  */
 
 #include <stdint.h>
@@ -137,17 +137,17 @@ static void encrypt_from(uint8_t s[16], uint8_t rk[40][16], int start) {
 /* =========================================================================
  * Attack parameters
  * =======================================================================*/
-#define ATTACK_ROUNDS   8
-#define FAULT_BITS      8
+#define ATTACK_ROUNDS   7
+#define FAULT_BITS      4
 #define STRUCT_SIZE     (1 << FAULT_BITS)
-#define FAULT_ROUND     (GIFT128_ROUNDS - ATTACK_ROUNDS)  /* = 32 */
+#define FAULT_ROUND     (GIFT128_ROUNDS - ATTACK_ROUNDS)  /* = 33 */
 #define R_LAST          (GIFT128_ROUNDS - 1)              /* = 39 */
 #define R_PREV          (R_LAST - 1)                      /* = 38 */
-/* 6R balanced masks are reused — round-position-invariant under byte fault. */
-#define DEFAULT_PROP_6R "../../k_difa_property/6r_byte_fault/properties_6r_byte_fault.txt"
-/* 5R balanced masks at X_{R-3}; used for Stage 2 verification via mk-driven
- * key schedule (mk_cand → K̄_{R-3} → 3-round peel). */
-#define DEFAULT_PROP_5R "../../k_difa_property/6r_byte_fault/properties_5r_byte_fault.txt"
+/* 5R nibble balanced masks are reused — round-position-invariant. */
+#define DEFAULT_PROP_S1 "../../kifa_property/5r_nibble_fault/properties_5r_nibble_fault.txt"
+/* 4R nibble balanced masks at X_{R-3}; used for Stage 2 verification via
+ * mk-driven key schedule (mk_cand → K̄_{R-3} → 3-round peel). */
+#define DEFAULT_PROP_S2 "../../kifa_property/5r_nibble_fault/properties_4r_nibble_fault.txt"
 
 /* =========================================================================
  * Property loader
@@ -155,8 +155,11 @@ static void encrypt_from(uint8_t s[16], uint8_t rk[40][16], int start) {
 #define MAX_PROPS 256
 typedef struct { int support[32]; int size; } Prop;
 
-static Prop g_props_6r[MAX_PROPS]; static int g_n_6r = 0;
-static Prop g_props_5r[MAX_PROPS]; static int g_n_5r = 0;
+/* g_props_6r and g_props_5r names are kept for code consistency with the
+ * byte-fault version; here they hold 5R and 4R nibble balanced masks
+ * respectively. */
+static Prop g_props_6r[MAX_PROPS]; static int g_n_6r = 0;   /* 5R nibble (Stage 1) */
+static Prop g_props_5r[MAX_PROPS]; static int g_n_5r = 0;   /* 4R nibble (Stage 2) */
 
 static int load_props(const char* fn, Prop* arr, int max_n) {
     FILE* f = fopen(fn, "r");
@@ -273,7 +276,7 @@ static uint8_t extract_kbar_slice(const uint8_t kbar[16], const int nibs[4]) {
  * require a 4-round-key cross-group joint guess (32 K̄ bits).  We omit them
  * here.
  * =======================================================================*/
-/* (helper props_in_group removed — not used in this 8R variant) */
+/* (helper props_in_group removed — not used in this 7R variant) */
 
 typedef struct { uint8_t kl, kp; } Surv;
 #define MAX_SURV_PER_GROUP 65536
@@ -706,8 +709,8 @@ static void recover_mk_from_rk_prev(const uint8_t rk_prev[16], uint8_t mk[16]) {
 int main(int argc, char** argv) {
     int         num_str    = (argc >= 2) ? atoi(argv[1]) : 1;
     unsigned    seed       = (argc >= 3) ? (unsigned)strtoul(argv[2], NULL, 10) : (unsigned)time(NULL);
-    const char* prop_6r_fn = DEFAULT_PROP_6R;
-    const char* prop_5r_fn = DEFAULT_PROP_5R;
+    const char* prop_s1_fn = DEFAULT_PROP_S1;
+    const char* prop_s2_fn = DEFAULT_PROP_S2;
 
     clock_t t0 = clock();
     g_num_str = num_str;
@@ -715,22 +718,22 @@ int main(int argc, char** argv) {
     init_groups();
     srand(seed);
 
-    g_n_6r = load_props(prop_6r_fn, g_props_6r, MAX_PROPS);
-    g_n_5r = load_props(prop_5r_fn, g_props_5r, MAX_PROPS);
+    g_n_6r = load_props(prop_s1_fn, g_props_6r, MAX_PROPS);
+    g_n_5r = load_props(prop_s2_fn, g_props_5r, MAX_PROPS);
 
     FILE* res_f = fopen("result.txt", "w");
     if (!res_f) { perror("result.txt"); return 1; }
 
     printf("[seed]      %u\n", seed);
     printf("NUM_STR:    %d\n", num_str);
-    printf("Props (6R, Stage 1): %s (%d props)\n", prop_6r_fn, g_n_6r);
-    printf("Props (5R, Stage 2): %s (%d props)\n", prop_5r_fn, g_n_5r);
-    printf("### %d-round key-recovery (GIFT-128, 2-round joint key guess + 3-round Stage 2) ###\n", ATTACK_ROUNDS);
+    printf("Props (5R nibble, Stage 1): %s (%d props)\n", prop_s1_fn, g_n_6r);
+    printf("Props (4R nibble, Stage 2): %s (%d props)\n", prop_s2_fn, g_n_5r);
+    printf("### %d-round key-recovery (GIFT-128, NIBBLE fault, 2-round joint key guess + 3-round Stage 2) ###\n", ATTACK_ROUNDS);
     fprintf(res_f, "[seed]      %u\n", seed);
     fprintf(res_f, "NUM_STR:    %d\n", num_str);
-    fprintf(res_f, "Props (6R, Stage 1): %s (%d props)\n", prop_6r_fn, g_n_6r);
-    fprintf(res_f, "Props (5R, Stage 2): %s (%d props)\n", prop_5r_fn, g_n_5r);
-    fprintf(res_f, "### %d-round key-recovery (GIFT-128, 2-round joint key guess + 3-round Stage 2) ###\n", ATTACK_ROUNDS);
+    fprintf(res_f, "Props (5R nibble, Stage 1): %s (%d props)\n", prop_s1_fn, g_n_6r);
+    fprintf(res_f, "Props (4R nibble, Stage 2): %s (%d props)\n", prop_s2_fn, g_n_5r);
+    fprintf(res_f, "### %d-round key-recovery (GIFT-128, NIBBLE fault, 2-round joint key guess + 3-round Stage 2) ###\n", ATTACK_ROUNDS);
 
     /* -------- Fault simulation -------- */
     uint8_t mk[16];

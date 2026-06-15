@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """NS trial for GIFT-128 2-RKG attacks (Phase A — paper data).
 
-Runs k_difa_*_fault binaries across a grid of (NS, seed) values, parses the final Nmk
+Runs kifa_*_fault binaries across a grid of (NS, seed) values, parses the final Nmk
 (Stage 2 surviving mk when Stage 2 ran, otherwise mk_keyspace), and writes a
 per-attack CSV plus aggregate summary (median Nmk + unique%).
 
@@ -27,14 +27,14 @@ KRA = CIPHER_ROOT / "Codes" / "key_recovery_attack"
 
 ATTACK_CONFIGS = {
     "7r_nibble": {
-        "exe":   KRA / "7round_attack_k_difa_nibble_fault" / "GIFT128_7round_attack_k_difa_nibble_fault",
-        "cwd":   KRA / "7round_attack_k_difa_nibble_fault",
+        "exe":   KRA / "7round_attack_kifa_nibble_fault" / "GIFT128_7round_attack_kifa_nibble_fault",
+        "cwd":   KRA / "7round_attack_kifa_nibble_fault",
         "ns":    [1, 2, 5, 10, 15, 20, 30, 50],
         "label": "GIFT-128 7R nibble (FP=7, fault X_33)",
     },
     "8r_byte": {
-        "exe":   KRA / "8round_attack_k_difa_byte_fault" / "GIFT128_8round_attack_k_difa_byte_fault",
-        "cwd":   KRA / "8round_attack_k_difa_byte_fault",
+        "exe":   KRA / "8round_attack_kifa_byte_fault" / "GIFT128_8round_attack_kifa_byte_fault",
+        "cwd":   KRA / "8round_attack_kifa_byte_fault",
         "ns":    [1, 2, 5, 10, 15, 20, 30],
         "label": "GIFT-128 8R byte (FP=8, fault X_32)",
     },
@@ -45,7 +45,7 @@ TIMEOUT_S = 3600  # 1 hour per run (matches §4.1 baseline convention)
 
 
 def parse_nmk(stdout: str):
-    """Extract final Nmk and Stage-2 status from k_difa_*_fault stdout.
+    """Extract final Nmk and Stage-2 status from kifa_*_fault stdout.
 
     Returns (nmk, s2_ran).  nmk can be an int, the sentinel string "> 2^64"
     (mk_keyspace > 2^64 at very low NS), or None if parsing failed entirely.

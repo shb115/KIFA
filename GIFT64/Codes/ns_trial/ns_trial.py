@@ -26,14 +26,14 @@ KRA = CIPHER_ROOT / "Codes" / "key_recovery_attack"
 
 ATTACK_CONFIGS = {
     "6r_nibble": {
-        "exe":   KRA / "6round_attack_k_difa_nibble_fault" / "GIFT64_6round_attack_k_difa_nibble_fault",
-        "cwd":   KRA / "6round_attack_k_difa_nibble_fault",
+        "exe":   KRA / "6round_attack_kifa_nibble_fault" / "GIFT64_6round_attack_kifa_nibble_fault",
+        "cwd":   KRA / "6round_attack_kifa_nibble_fault",
         "ns":    [1, 4, 16, 64, 128, 256, 512],
         "label": "GIFT-64 6R nibble (FP=6, fault X_22)",
     },
     "7r_byte": {
-        "exe":   KRA / "7round_attack_k_difa_byte_fault" / "GIFT64_7round_attack_k_difa_byte_fault",
-        "cwd":   KRA / "7round_attack_k_difa_byte_fault",
+        "exe":   KRA / "7round_attack_kifa_byte_fault" / "GIFT64_7round_attack_kifa_byte_fault",
+        "cwd":   KRA / "7round_attack_kifa_byte_fault",
         "ns":    [1, 4, 8, 16, 32, 64, 128],
         "label": "GIFT-64 7R byte (FP=7, fault X_21)",
     },

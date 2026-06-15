@@ -179,123 +179,123 @@ DEFAULT,8round_attack_difa_rent_nibble_fault,16,27,> 2^64,64.5,0.175,OK
 DEFAULT,8round_attack_difa_rent_nibble_fault,16,28,> 2^64,64.5,0.163,OK
 DEFAULT,8round_attack_difa_rent_nibble_fault,16,29,> 2^64,64.5,0.138,OK
 DEFAULT,8round_attack_difa_rent_nibble_fault,16,30,> 2^64,64.5,0.151,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,2,~ 2^96.0 (> 2^64),96.0,1.935,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,1,~ 2^96.0 (> 2^64),96.0,2.046,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,3,~ 2^112.0 (> 2^64),112.0,2.236,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,4,~ 2^96.0 (> 2^64),96.0,2.268,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,5,~ 2^128.0 (> 2^64),128.0,2.191,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,6,~ 2^128.0 (> 2^64),128.0,2.094,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,8,~ 2^112.0 (> 2^64),112.0,2.032,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,7,~ 2^128.0 (> 2^64),128.0,2.379,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,9,~ 2^112.0 (> 2^64),112.0,2.044,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,10,~ 2^112.0 (> 2^64),112.0,2.346,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,12,~ 2^112.0 (> 2^64),112.0,2.045,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,11,~ 2^128.0 (> 2^64),128.0,2.409,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,13,~ 2^128.0 (> 2^64),128.0,2.307,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,15,~ 2^128.0 (> 2^64),128.0,1.989,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,16,~ 2^112.0 (> 2^64),112.0,2.053,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,14,~ 2^112.0 (> 2^64),112.0,2.321,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,17,~ 2^128.0 (> 2^64),128.0,2.336,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,19,~ 2^96.0 (> 2^64),96.0,2.009,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,18,~ 2^96.0 (> 2^64),96.0,2.251,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,20,~ 2^112.0 (> 2^64),112.0,2.349,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,22,~ 2^112.0 (> 2^64),112.0,2.122,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,23,~ 2^112.0 (> 2^64),112.0,2.202,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,21,~ 2^128.0 (> 2^64),128.0,2.421,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,24,~ 2^128.0 (> 2^64),128.0,2.356,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,25,~ 2^112.0 (> 2^64),112.0,2.084,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,28,~ 2^128.0 (> 2^64),128.0,1.652,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,26,~ 2^96.0 (> 2^64),96.0,2.233,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,27,~ 2^128.0 (> 2^64),128.0,2.112,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,29,~ 2^112.0 (> 2^64),112.0,2.124,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,4,30,~ 2^112.0 (> 2^64),112.0,2.284,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,2,> 2^64,64.5,3.824,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,1,> 2^64,64.5,4.114,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,3,~ 2^80.0 (> 2^64),80.0,3.838,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,4,> 2^64,64.5,3.833,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,5,~ 2^80.0 (> 2^64),80.0,4.762,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,6,> 2^64,64.5,4.507,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,7,~ 2^80.0 (> 2^64),80.0,3.968,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,8,> 2^64,64.5,3.869,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,10,> 2^64,64.5,3.949,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,9,~ 2^96.0 (> 2^64),96.0,4.147,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,11,~ 2^80.0 (> 2^64),80.0,4.138,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,12,> 2^64,64.5,4.025,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,13,~ 2^96.0 (> 2^64),96.0,4.023,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,14,~ 2^80.0 (> 2^64),80.0,4.021,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,15,> 2^64,64.5,4.041,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,16,~ 2^80.0 (> 2^64),80.0,3.99,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,17,> 2^64,64.5,3.762,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,18,> 2^64,64.5,3.729,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,20,> 2^64,64.5,3.753,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,19,~ 2^80.0 (> 2^64),80.0,3.872,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,22,> 2^64,64.5,3.718,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,21,~ 2^80.0 (> 2^64),80.0,3.915,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,23,> 2^64,64.5,3.959,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,24,~ 2^80.0 (> 2^64),80.0,3.945,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,25,> 2^64,64.5,3.77,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,26,> 2^64,64.5,3.731,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,27,> 2^64,64.5,3.79,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,28,> 2^64,64.5,3.841,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,30,> 2^64,64.5,3.782,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,8,29,~ 2^80.0 (> 2^64),80.0,4.009,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,1,> 2^64,64.5,7.794,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,2,> 2^64,64.5,7.79,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,3,> 2^64,64.5,7.875,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,4,> 2^64,64.5,7.83,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,6,> 2^64,64.5,7.95,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,5,> 2^64,64.5,8.115,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,7,> 2^64,64.5,8.203,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,8,> 2^64,64.5,8.137,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,9,> 2^64,64.5,7.838,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,10,> 2^64,64.5,7.834,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,11,> 2^64,64.5,7.718,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,12,> 2^64,64.5,7.789,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,14,> 2^64,64.5,7.286,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,13,> 2^64,64.5,7.378,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,16,> 2^64,64.5,7.234,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,15,> 2^64,64.5,7.372,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,18,> 2^64,64.5,7.171,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,17,> 2^64,64.5,7.23,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,19,> 2^64,64.5,7.172,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,20,> 2^64,64.5,7.246,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,22,> 2^64,64.5,7.648,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,21,> 2^64,64.5,7.694,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,23,> 2^64,64.5,7.745,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,24,> 2^64,64.5,7.724,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,25,> 2^64,64.5,7.481,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,26,> 2^64,64.5,7.596,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,27,> 2^64,64.5,7.472,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,28,> 2^64,64.5,7.46,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,29,> 2^64,64.5,7.343,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,16,30,> 2^64,64.5,7.216,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,2,> 2^64,64.5,14.106,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,1,> 2^64,64.5,14.41,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,3,> 2^64,64.5,14.182,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,4,> 2^64,64.5,14.26,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,5,> 2^64,64.5,13.988,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,6,> 2^64,64.5,13.882,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,7,> 2^64,64.5,14.003,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,8,> 2^64,64.5,13.907,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,9,> 2^64,64.5,15.198,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,10,> 2^64,64.5,15.131,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,11,> 2^64,64.5,14.472,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,12,> 2^64,64.5,14.602,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,14,> 2^64,64.5,15.746,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,13,> 2^64,64.5,15.968,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,16,> 2^64,64.5,16.59,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,15,> 2^64,64.5,17.47,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,17,> 2^64,64.5,16.13,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,18,> 2^64,64.5,16.032,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,19,> 2^64,64.5,14.914,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,20,> 2^64,64.5,14.747,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,21,> 2^64,64.5,14.052,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,22,> 2^64,64.5,14.05,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,23,> 2^64,64.5,14.302,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,24,> 2^64,64.5,14.144,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,25,> 2^64,64.5,14.011,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,26,> 2^64,64.5,14.049,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,27,> 2^64,64.5,14.686,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,28,> 2^64,64.5,14.962,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,30,> 2^64,64.5,15.685,OK
-DEFAULT,8round_attack_k_difa_nibble_fault,32,29,> 2^64,64.5,15.899,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,2,~ 2^96.0 (> 2^64),96.0,1.935,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,1,~ 2^96.0 (> 2^64),96.0,2.046,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,3,~ 2^112.0 (> 2^64),112.0,2.236,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,4,~ 2^96.0 (> 2^64),96.0,2.268,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,5,~ 2^128.0 (> 2^64),128.0,2.191,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,6,~ 2^128.0 (> 2^64),128.0,2.094,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,8,~ 2^112.0 (> 2^64),112.0,2.032,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,7,~ 2^128.0 (> 2^64),128.0,2.379,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,9,~ 2^112.0 (> 2^64),112.0,2.044,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,10,~ 2^112.0 (> 2^64),112.0,2.346,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,12,~ 2^112.0 (> 2^64),112.0,2.045,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,11,~ 2^128.0 (> 2^64),128.0,2.409,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,13,~ 2^128.0 (> 2^64),128.0,2.307,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,15,~ 2^128.0 (> 2^64),128.0,1.989,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,16,~ 2^112.0 (> 2^64),112.0,2.053,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,14,~ 2^112.0 (> 2^64),112.0,2.321,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,17,~ 2^128.0 (> 2^64),128.0,2.336,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,19,~ 2^96.0 (> 2^64),96.0,2.009,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,18,~ 2^96.0 (> 2^64),96.0,2.251,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,20,~ 2^112.0 (> 2^64),112.0,2.349,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,22,~ 2^112.0 (> 2^64),112.0,2.122,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,23,~ 2^112.0 (> 2^64),112.0,2.202,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,21,~ 2^128.0 (> 2^64),128.0,2.421,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,24,~ 2^128.0 (> 2^64),128.0,2.356,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,25,~ 2^112.0 (> 2^64),112.0,2.084,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,28,~ 2^128.0 (> 2^64),128.0,1.652,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,26,~ 2^96.0 (> 2^64),96.0,2.233,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,27,~ 2^128.0 (> 2^64),128.0,2.112,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,29,~ 2^112.0 (> 2^64),112.0,2.124,OK
+DEFAULT,8round_attack_kifa_nibble_fault,4,30,~ 2^112.0 (> 2^64),112.0,2.284,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,2,> 2^64,64.5,3.824,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,1,> 2^64,64.5,4.114,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,3,~ 2^80.0 (> 2^64),80.0,3.838,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,4,> 2^64,64.5,3.833,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,5,~ 2^80.0 (> 2^64),80.0,4.762,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,6,> 2^64,64.5,4.507,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,7,~ 2^80.0 (> 2^64),80.0,3.968,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,8,> 2^64,64.5,3.869,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,10,> 2^64,64.5,3.949,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,9,~ 2^96.0 (> 2^64),96.0,4.147,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,11,~ 2^80.0 (> 2^64),80.0,4.138,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,12,> 2^64,64.5,4.025,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,13,~ 2^96.0 (> 2^64),96.0,4.023,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,14,~ 2^80.0 (> 2^64),80.0,4.021,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,15,> 2^64,64.5,4.041,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,16,~ 2^80.0 (> 2^64),80.0,3.99,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,17,> 2^64,64.5,3.762,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,18,> 2^64,64.5,3.729,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,20,> 2^64,64.5,3.753,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,19,~ 2^80.0 (> 2^64),80.0,3.872,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,22,> 2^64,64.5,3.718,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,21,~ 2^80.0 (> 2^64),80.0,3.915,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,23,> 2^64,64.5,3.959,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,24,~ 2^80.0 (> 2^64),80.0,3.945,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,25,> 2^64,64.5,3.77,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,26,> 2^64,64.5,3.731,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,27,> 2^64,64.5,3.79,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,28,> 2^64,64.5,3.841,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,30,> 2^64,64.5,3.782,OK
+DEFAULT,8round_attack_kifa_nibble_fault,8,29,~ 2^80.0 (> 2^64),80.0,4.009,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,1,> 2^64,64.5,7.794,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,2,> 2^64,64.5,7.79,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,3,> 2^64,64.5,7.875,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,4,> 2^64,64.5,7.83,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,6,> 2^64,64.5,7.95,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,5,> 2^64,64.5,8.115,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,7,> 2^64,64.5,8.203,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,8,> 2^64,64.5,8.137,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,9,> 2^64,64.5,7.838,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,10,> 2^64,64.5,7.834,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,11,> 2^64,64.5,7.718,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,12,> 2^64,64.5,7.789,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,14,> 2^64,64.5,7.286,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,13,> 2^64,64.5,7.378,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,16,> 2^64,64.5,7.234,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,15,> 2^64,64.5,7.372,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,18,> 2^64,64.5,7.171,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,17,> 2^64,64.5,7.23,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,19,> 2^64,64.5,7.172,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,20,> 2^64,64.5,7.246,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,22,> 2^64,64.5,7.648,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,21,> 2^64,64.5,7.694,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,23,> 2^64,64.5,7.745,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,24,> 2^64,64.5,7.724,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,25,> 2^64,64.5,7.481,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,26,> 2^64,64.5,7.596,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,27,> 2^64,64.5,7.472,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,28,> 2^64,64.5,7.46,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,29,> 2^64,64.5,7.343,OK
+DEFAULT,8round_attack_kifa_nibble_fault,16,30,> 2^64,64.5,7.216,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,2,> 2^64,64.5,14.106,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,1,> 2^64,64.5,14.41,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,3,> 2^64,64.5,14.182,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,4,> 2^64,64.5,14.26,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,5,> 2^64,64.5,13.988,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,6,> 2^64,64.5,13.882,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,7,> 2^64,64.5,14.003,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,8,> 2^64,64.5,13.907,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,9,> 2^64,64.5,15.198,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,10,> 2^64,64.5,15.131,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,11,> 2^64,64.5,14.472,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,12,> 2^64,64.5,14.602,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,14,> 2^64,64.5,15.746,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,13,> 2^64,64.5,15.968,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,16,> 2^64,64.5,16.59,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,15,> 2^64,64.5,17.47,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,17,> 2^64,64.5,16.13,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,18,> 2^64,64.5,16.032,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,19,> 2^64,64.5,14.914,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,20,> 2^64,64.5,14.747,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,21,> 2^64,64.5,14.052,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,22,> 2^64,64.5,14.05,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,23,> 2^64,64.5,14.302,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,24,> 2^64,64.5,14.144,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,25,> 2^64,64.5,14.011,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,26,> 2^64,64.5,14.049,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,27,> 2^64,64.5,14.686,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,28,> 2^64,64.5,14.962,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,30,> 2^64,64.5,15.685,OK
+DEFAULT,8round_attack_kifa_nibble_fault,32,29,> 2^64,64.5,15.899,OK

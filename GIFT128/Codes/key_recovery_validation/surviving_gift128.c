@@ -371,13 +371,13 @@ int main(int argc, char **argv) {
     const char *path;
     if (strcmp(attack, "5r") == 0) {
         fault_round = 34; struct_size = 16;
-        if (stage == 1) path = "../k_difa_property/5r_nibble_fault/properties_5r_nibble_fault.txt";
-        else if (stage == 2) path = "../k_difa_property/5r_nibble_fault/properties_4r_nibble_fault.txt";
+        if (stage == 1) path = "../kifa_property/5r_nibble_fault/properties_5r_nibble_fault.txt";
+        else if (stage == 2) path = "../kifa_property/5r_nibble_fault/properties_4r_nibble_fault.txt";
         else { fprintf(stderr, "stage must be 1 or 2 for 6r\n"); return 1; }
     } else if (strcmp(attack, "6r") == 0) {
         fault_round = 33; struct_size = 256;
-        if (stage == 1) path = "../k_difa_property/6r_byte_fault/properties_6r_byte_fault.txt";
-        else if (stage == 2) path = "../k_difa_property/6r_byte_fault/properties_5r_byte_fault.txt";
+        if (stage == 1) path = "../kifa_property/6r_byte_fault/properties_6r_byte_fault.txt";
+        else if (stage == 2) path = "../kifa_property/6r_byte_fault/properties_5r_byte_fault.txt";
         else { fprintf(stderr, "stage must be 1 or 2 for 7r\n"); return 1; }
     } else { fprintf(stderr, "attack must be 5r or 6r\n"); return 1; }
 

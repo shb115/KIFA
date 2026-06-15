@@ -1,6 +1,6 @@
 /*
- * BAKSHEESH 8-round attack (K-DIFA) — reads the kernel-mined balanced
- * properties under BAKSHEESH/Codes/k_difa_property/7r_byte_fault/.
+ * BAKSHEESH 8-round attack (KIFA) — reads the kernel-mined balanced
+ * properties under BAKSHEESH/Codes/kifa_property/7r_byte_fault/.
  *
  *   Stage 1 :  properties_7r_byte_fault.txt  (32 props at N^34, post-P)
  *              = 7R distinguisher (6R BIZ + LS extension), 2-nibble fault.
@@ -23,7 +23,7 @@
  * dropped (and reported) so the attack remains sound even if the
  * discovery CSV has artifacts.
  *
- * CLI:  k_difa_byte_fault [num_str [seed]]
+ * CLI:  kifa_byte_fault [num_str [seed]]
  */
 
 #include <stdint.h>
@@ -128,8 +128,8 @@ static void inv_slayer(uint8_t s[16]) {
 #define FAULT_BITS      8
 #define STRUCT_SIZE     (1 << FAULT_BITS)
 #define FAULT_ROUND     (35 - ATTACK_ROUNDS)   /* = 27 */
-#define DEFAULT_PROP1   "../../k_difa_property/7r_byte_fault/properties_7r_byte_fault.txt"
-#define DEFAULT_PROP2   "../../k_difa_property/7r_byte_fault/properties_6r_byte_fault.txt"
+#define DEFAULT_PROP1   "../../kifa_property/7r_byte_fault/properties_7r_byte_fault.txt"
+#define DEFAULT_PROP2   "../../kifa_property/7r_byte_fault/properties_6r_byte_fault.txt"
 
 /* =========================================================================
  * Property loader
@@ -544,8 +544,8 @@ int main(int argc, char** argv) {
     fprintf(res_f, "NUM_STR:    %d\n", num_str);
     fprintf(res_f, "Stage1_n34: %s (%d props)\n", prop1, g_num_props);
     fprintf(res_f, "Stage2_n33: %s (%d props)\n", prop2, g_num_props2);
-    printf("### %d-round key-recovery (K-DIFA) ###\n", ATTACK_ROUNDS);
-    fprintf(res_f, "### %d-round key-recovery (K-DIFA) ###\n", ATTACK_ROUNDS);
+    printf("### %d-round key-recovery (KIFA) ###\n", ATTACK_ROUNDS);
+    fprintf(res_f, "### %d-round key-recovery (KIFA) ###\n", ATTACK_ROUNDS);
 
     /* --- Fault simulation --- */
     uint8_t mk[16];

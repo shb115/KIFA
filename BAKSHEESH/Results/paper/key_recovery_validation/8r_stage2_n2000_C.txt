@@ -2,7 +2,7 @@
 # Convention: enumerate K-bar_33 = inv_P(K_33) at mask's weighted X_33 nibbles
 # K-bar nibble m directly affects X_33 nibble m via inv_S
 # Effective iff at least one WRONG candidate gives parity != base_par
-# Structurally usable: k_difa_byte_fault.c build_stage2_ctx
+# Structurally usable: kifa_byte_fault.c build_stage2_ctx
 # n_seeds = 2000
 
 Total Stage 2 masks: 126

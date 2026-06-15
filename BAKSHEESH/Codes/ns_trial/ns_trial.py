@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""NS trial for BAK 8R K-DIFA attack (Phase A — paper data).
+r"""NS trial for BAK 8R KIFA attack (Phase A — paper data).
 
 Output parsing: Nmk from `mk_keyspace length: N` line (single number).
 
@@ -23,10 +23,10 @@ KRA = CIPHER_ROOT / "Codes" / "key_recovery_attack"
 
 ATTACK_CONFIGS = {
     "8r": {
-        "exe":   KRA / "8round_attack_k_difa_byte_fault" / "BAKSHEESH_8round_attack_k_difa_byte_fault",
-        "cwd":   KRA / "8round_attack_k_difa_byte_fault",
+        "exe":   KRA / "8round_attack_kifa_byte_fault" / "BAKSHEESH_8round_attack_kifa_byte_fault",
+        "cwd":   KRA / "8round_attack_kifa_byte_fault",
         "ns":    [1, 2, 3, 4, 6, 10],
-        "label": "BAK 8R K-DIFA (FP=8, fault X_27)",
+        "label": "BAK 8R KIFA (FP=8, fault X_27)",
     },
 }
 

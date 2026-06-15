@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""K-DIFA paper — concat per-cipher attack_evaluation.csv files and print a
+"""KIFA paper — concat per-cipher attack_evaluation.csv files and print a
 cross-cipher summary table.
 
 Reads each cipher's `<cipher>/Results/paper/attack_evaluation.csv` (original

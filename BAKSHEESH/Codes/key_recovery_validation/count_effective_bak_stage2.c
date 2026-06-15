@@ -8,7 +8,7 @@
  *   Mask is effective iff at least one wrong candidate gives parity != base_par.
  *
  * Verifies paper §4.1 Stage 2 substage counts: N_A = 21/28, N_B = 22/30, N_merge = 94/126.
- * Structurally usable in the recovery procedure: k_difa_byte_fault.c build_stage2_ctx.
+ * Structurally usable in the recovery procedure: kifa_byte_fault.c build_stage2_ctx.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -161,7 +161,7 @@ static uint8_t get_K_nibble(const uint8_t k[16], int nibble) {
     return (nibble & 1) ? (uint8_t)((k[byte] >> 4) & 0xf) : (uint8_t)(k[byte] & 0xf);
 }
 
-/* Structural classifier (matches k_difa_byte_fault.c build_stage2_ctx) */
+/* Structural classifier (matches kifa_byte_fault.c build_stage2_ctx) */
 static void shift_left_1(uint8_t out[16], const uint8_t in[16]) {
     uint8_t carry = (uint8_t)((in[15] >> 7) & 1);
     for (int i = 0; i < 16; i++) {
@@ -309,12 +309,12 @@ int main(int argc, char **argv) {
     printf("# Convention: enumerate K-bar_33 = inv_P(K_33) at mask's weighted X_33 nibbles\n");
     printf("# K-bar nibble m directly affects X_33 nibble m via inv_S\n");
     printf("# Effective iff at least one WRONG candidate gives parity != base_par\n");
-    printf("# Structurally usable: k_difa_byte_fault.c build_stage2_ctx\n");
+    printf("# Structurally usable: kifa_byte_fault.c build_stage2_ctx\n");
     printf("# n_seeds = %d\n\n", n_seeds);
 
     Prop masks[MAX_PROPS];
     int eff_indices[MAX_PROPS];
-    int n2 = load_props("../k_difa_property/7r_byte_fault/properties_6r_byte_fault.txt", masks, MAX_PROPS);
+    int n2 = load_props("../kifa_property/7r_byte_fault/properties_6r_byte_fault.txt", masks, MAX_PROPS);
     printf("Total Stage 2 masks: %d\n\n", n2);
     if (!sanity_check(masks, n2, 2, 3)) { printf("SANITY FAIL\n"); return 1; }
 

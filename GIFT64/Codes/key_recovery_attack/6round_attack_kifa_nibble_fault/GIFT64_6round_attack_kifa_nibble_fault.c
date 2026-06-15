@@ -1,27 +1,40 @@
 /*
- * GIFT-64 7-round key-recovery attack — same UNIFIED 4-stage cascade as 6R,
- * shifted one round deeper.
+ * GIFT-64 5-round key-recovery attack — UNIFIED equivalent-K̄ pattern.
  *
- * 5R/4R/3R/2R balanced props are reused at successively deeper states (now
- * state_25/24/23/22 instead of state_26/25/24/23).  All four round keys
- * K̄_{R-1..R-4} are still recovered jointly; the +1 FP comes from one more
- * round of fault propagation (FAULT_ROUND = 21 instead of 22).
+ * Same structure as GIFT-128 attacks, but adapted for GIFT-64 specifics:
+ *   - 64-bit state (8 bytes)
+ *   - P64 bit permutation (vs P128)
+ *   - K_add at bit positions {4i+0, 4i+1} (vs {4i+1, 4i+2} in GIFT-128)
+ *   - Round key = 32 bits (V=k_0, U=k_1)  (vs 64 bits in GIFT-128)
+ *   - Master key recovery needs 4 round keys (vs 2 in GIFT-128)
  *
- * Stage / prop mapping:
- *
+ * Stages (5R attack peels 4 rounds: R_27, R_26, R_25, R_24)
+ * ----------------------------------------------------------
  *   Stage 1+2 joint per group (16-bit search, 256 × 256):
- *       5R props at REM-g group of state_25 (depth 4)  — Stage 1
- *     + 4R props at CONS-g group of state_24 (depth 8) — Stage 2
+ *       4R props at REM-g group of state_26 (depth 4) — Stage 1
+ *     + 3R props at CONS-g group of state_25 (depth 8) — Stage 2
+ *     → per-group (kl, kp) survivors of (K̄[R_LAST], K̄[R_PREV])
+ *
+ *   Combine A: cross-product over groups → full K̄[R_LAST] + K̄[R_PREV]
  *
  *   Stage 3+4 joint per group (per Combine-A candidate):
- *       3R props at REM-g group of state_23 (depth 12) — Stage 3
- *     + 2R props at CONS-g group of state_22 (depth 16) — Stage 4
+ *       Compute state_25 fully using K̄[R_LAST], K̄[R_PREV].
+ *       2R props at REM-g group of state_24 (depth 12) — Stage 3
+ *     + 1R props at CONS-g group of state_23 (depth 16) — Stage 4
+ *     → per-group (kl3, kl4) survivors of (K̄[R_PREV2], K̄[R_PREV3])
  *
- *   Combine A × Combine B → 4 round keys → master key via reverse update_key.
+ *   Combine B: cross-product over groups → full K̄[R_PREV2] + K̄[R_PREV3]
  *
- * CLI:  k_difa_byte_fault [num_str [seed]]
- * Property files default to ../../k_difa_property/
- *                            5r_byte_fault/properties_{2..5}r_byte_fault.txt
+ *   Master key recovery: build full key state at R_PREV3 from 4 round keys
+ *   then reverse update_key R_PREV3 times.
+ *
+ * NOTE: the 4R distinguishers may not propagate strongly, so the
+ * master-key keyspace can remain large.  The attack still succeeds in the
+ * sense that the real master key lies within the produced candidate set.
+ *
+ * CLI:  kifa_nibble_fault [num_str [seed]]
+ * Property files default to ../../kifa_property/
+ *                            4r_nibble_fault/properties_{1..4}r_nibble_fault.txt
  */
 
 #include <stdint.h>
@@ -141,19 +154,18 @@ static void encrypt_from(uint8_t s[8], uint8_t rk[GIFT64_ROUNDS][16], int start)
 /* =========================================================================
  * Attack parameters
  * =======================================================================*/
-#define ATTACK_ROUNDS   7
-#define FAULT_BITS      8                  /* byte fault */
+#define ATTACK_ROUNDS   6
+#define FAULT_BITS      4
 #define STRUCT_SIZE     (1 << FAULT_BITS)
-#define FAULT_ROUND     (GIFT64_ROUNDS - ATTACK_ROUNDS)   /* = 21 */
+#define FAULT_ROUND     (GIFT64_ROUNDS - ATTACK_ROUNDS)   /* = 22 */
 #define R_LAST          (GIFT64_ROUNDS - 1)               /* = 27 */
 #define R_PREV          (R_LAST - 1)                      /* = 26 */
 #define R_PREV2         (R_LAST - 2)                      /* = 25 */
 #define R_PREV3         (R_LAST - 3)                      /* = 24 */
-/* For 6R attack with 4 stages, Stage k (k=1..4) uses (6-k)R prop at depth 4k. */
-#define DEFAULT_PROP_5R "../../k_difa_property/5r_byte_fault/properties_5r_byte_fault.txt"  /* Stage 1, depth 4  */
-#define DEFAULT_PROP_4R "../../k_difa_property/5r_byte_fault/properties_4r_byte_fault.txt"  /* Stage 2, depth 8  */
-#define DEFAULT_PROP_3R "../../k_difa_property/5r_byte_fault/properties_3r_byte_fault.txt"  /* Stage 3, depth 12 */
-#define DEFAULT_PROP_2R "../../k_difa_property/5r_byte_fault/properties_2r_byte_fault.txt"  /* Stage 4, depth 16 */
+#define DEFAULT_PROP_4R "../../kifa_property/4r_nibble_fault/properties_4r_nibble_fault.txt"
+#define DEFAULT_PROP_3R "../../kifa_property/4r_nibble_fault/properties_3r_nibble_fault.txt"
+#define DEFAULT_PROP_2R "../../kifa_property/4r_nibble_fault/properties_2r_nibble_fault.txt"
+#define DEFAULT_PROP_1R "../../kifa_property/4r_nibble_fault/properties_1r_nibble_fault.txt"
 
 /* =========================================================================
  * Property loader
@@ -161,10 +173,10 @@ static void encrypt_from(uint8_t s[8], uint8_t rk[GIFT64_ROUNDS][16], int start)
 #define MAX_PROPS 256
 typedef struct { int support[16]; int size; } Prop;
 
-static Prop g_props_s1[MAX_PROPS]; static int g_n_s1 = 0;  /* Stage 1 (depth 4) = 5R byte */
-static Prop g_props_s2[MAX_PROPS]; static int g_n_s2 = 0;  /* Stage 2 (depth 8) = 4R byte */
-static Prop g_props_s3[MAX_PROPS]; static int g_n_s3 = 0;  /* Stage 3 (depth 12) = 3R byte */
-static Prop g_props_s4[MAX_PROPS]; static int g_n_s4 = 0;  /* Stage 4 (depth 16) = 2R byte */
+static Prop g_props_4r[MAX_PROPS]; static int g_n_4r = 0;  /* Stage 1 (depth 4) */
+static Prop g_props_3r[MAX_PROPS]; static int g_n_3r = 0;  /* Stage 2 (depth 8) */
+static Prop g_props_2r[MAX_PROPS]; static int g_n_2r = 0;  /* Stage 3 (depth 12) */
+static Prop g_props_1r[MAX_PROPS]; static int g_n_1r = 0;  /* Stage 4 (depth 16) */
 
 static int load_props(const char* fn, Prop* arr, int max_n) {
     FILE* f = fopen(fn, "r");
@@ -403,9 +415,6 @@ static int joint_stage_group(int g,
             }
         }
         if (!s1_pass) continue;
-        if (!s1_pass) {
-            /* In measurement mode, still test S2 props for this kl to log effective. */
-        }
 
         /* Stage 2 per-nibble narrowing: each K̄[R_HI - 1] nibble in CONS-g group
          * is narrowed independently using only Stage-2 props supported at that
@@ -604,11 +613,8 @@ int main(int argc, char** argv) {
     int       num_str   = 1;
     unsigned  seed      = (unsigned)time(NULL);
     int       ns_set    = 0, seed_set = 0;
-    int       skip_4r   = 0;  /* --skip-4r: disable Phase 2 S1 (4R props) for verification */
     for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--skip-4r") == 0) {
-            skip_4r = 1;
-        } else if (!ns_set) {
+        if (!ns_set) {
             num_str = atoi(argv[i]);
             ns_set = 1;
         } else if (!seed_set) {
@@ -624,24 +630,23 @@ int main(int argc, char** argv) {
     init_groups();
     srand(seed);
 
-    g_n_s1 = load_props(DEFAULT_PROP_5R, g_props_s1, MAX_PROPS);
-    g_n_s2 = load_props(DEFAULT_PROP_4R, g_props_s2, MAX_PROPS);
-    if (skip_4r) { g_n_s2 = 0; printf("[--skip-4r] Phase 2 S1 disabled (4R props skipped)\n"); }
-    g_n_s3 = load_props(DEFAULT_PROP_3R, g_props_s3, MAX_PROPS);
-    g_n_s4 = load_props(DEFAULT_PROP_2R, g_props_s4, MAX_PROPS);
+    g_n_4r = load_props(DEFAULT_PROP_4R, g_props_4r, MAX_PROPS);
+    g_n_3r = load_props(DEFAULT_PROP_3R, g_props_3r, MAX_PROPS);
+    g_n_2r = load_props(DEFAULT_PROP_2R, g_props_2r, MAX_PROPS);
+    g_n_1r = load_props(DEFAULT_PROP_1R, g_props_1r, MAX_PROPS);
 
     FILE* res_f = fopen("result.txt", "w");
     if (!res_f) { perror("result.txt"); return 1; }
 
     printf("[seed]      %u\n", seed);
     printf("NUM_STR:    %d\n", num_str);
-    printf("Props_5R (Stage 1, depth 4):  %d\n", g_n_s1);
-    printf("Props_4R (Stage 2, depth 8):  %d\n", g_n_s2);
-    printf("Props_3R (Stage 3, depth 12): %d\n", g_n_s3);
-    printf("Props_2R (Stage 4, depth 16): %d\n", g_n_s4);
+    printf("Props_4R (Stage 1, depth 4):  %d\n", g_n_4r);
+    printf("Props_3R (Stage 2, depth 8):  %d\n", g_n_3r);
+    printf("Props_2R (Stage 3, depth 12): %d\n", g_n_2r);
+    printf("Props_1R (Stage 4, depth 16): %d\n", g_n_1r);
     printf("### %d-round key-recovery (GIFT-64, UNIFIED equivalent-K̄ pattern) ###\n", ATTACK_ROUNDS);
     fprintf(res_f, "[seed] %u  NUM_STR %d\n", seed, num_str);
-    fprintf(res_f, "Props 5R/4R/3R/2R = %d/%d/%d/%d\n", g_n_s1, g_n_s2, g_n_s3, g_n_s4);
+    fprintf(res_f, "Props 4R/3R/2R/1R = %d/%d/%d/%d\n", g_n_4r, g_n_3r, g_n_2r, g_n_1r);
 
     /* -------- Fault simulation -------- */
     uint8_t mk[16];
@@ -665,8 +670,7 @@ int main(int argc, char** argv) {
         for (int i = 0; i < STRUCT_SIZE; i++) {
             uint8_t s_f[8];
             memcpy(s_f, st, 8);
-            if (FAULT_BITS <= 4) s_f[0] = (uint8_t)((s_f[0] & 0xf0) | (i & 0xf));   /* nibble fault */
-            else                  s_f[0] = (uint8_t)i;                                /* byte fault   */
+            s_f[0] = (uint8_t)((s_f[0] & 0xf0) | (i & 0xf));   /* nibble-0 fault */
             encrypt_from(s_f, rk, FAULT_ROUND);
             rc_add(s_f, R_LAST);
             inv_player(s_f);
@@ -676,20 +680,20 @@ int main(int argc, char** argv) {
 
     /* ====================================================================
      * r1_keyspace = Stage 1+2 joint per group
+     *   recover K̄[R_LAST] (REM-g group) + K̄[R_PREV] (CONS-g group).
      * ==================================================================*/
     static Surv s12_surv[NUM_GROUPS][MAX_SURV_PER_GROUP];
     int s12_n[NUM_GROUPS];
     int s12_real_all = 1;
 
-    /* Measurement: Phase 1 uses 5R props only as S2. */
     for (int g = 0; g < NUM_GROUPS; g++) {
         uint8_t real_kl = extract_kbar_slice(g_real_key_eq[0], rem_nibs[g]);
         uint8_t real_kp = extract_kbar_slice(g_real_key_eq[1], cons_nibs[g]);
         int real_in = 0;
-        /* 7R Stage 1' (joint K̄_{R-1, R-2}): only 5R balanced @ X_{R-2} as S2.
-         * No S1 (4R or shallower would not be balanced at X_{R-1} for 7R fault). */
+        /* 6R nibble Stage 1' (joint K̄_{R-1, R-2}): only 4R nibble balanced @ X_{R-2}
+         * as S2 (nibble fault has no 5R balanced).  No S1. */
         int n = joint_stage_group(g, g_peeled, inv_p_rc_prev[g],
-                                   NULL, 0, g_props_s1, g_n_s1,
+                                   NULL, 0, g_props_4r, g_n_4r,
                                    &real_kl, &real_kp,
                                    s12_surv[g], &real_in);
         s12_n[g] = n;
@@ -750,17 +754,16 @@ int main(int argc, char** argv) {
         s34_skipped = 0;
         s34_real_all = 1;
 
-        /* Measurement: Phase 2 uses 4R props as S1, 3R props as S2. */
         for (int g = 0; g < NUM_GROUPS; g++) {
             uint8_t real_kl3 = extract_kbar_slice(g_real_key_eq[2], rem_nibs[g]);
             uint8_t real_kl4 = extract_kbar_slice(g_real_key_eq[3], cons_nibs[g]);
             int real_in = 0;
-            /* 7R Stage 2'+3' (joint K̄_{R-3, R-4}): 4R balanced @ X_{R-3} as S1,
-             * 3R balanced @ X_{R-4} as S2.  One round longer than paper 6R Stage 3+4
-             * (which used 3R/2R) — the additional balanced strength is what user
-             * predicts will narrow K̄_{R-3} below the paper 6R 2^64 lower bound. */
+            /* 6R nibble Stage 2'+3' (joint K̄_{R-3, R-4}): 3R nibble as S1, 2R as S2.
+             * Saturates at 3328 per group regardless of which two balanced sets
+             * are used (3R+2R, 2R+1R, or 1R alone all yield 3328) — structural
+             * lower bound from GIFT-64's sparse key + balanced-prop structure. */
             int n = joint_stage_group(g, stage34_in, inv_p_rc_prev3[g],
-                                       g_props_s2, g_n_s2, g_props_s3, g_n_s3,
+                                       g_props_3r, g_n_3r, g_props_2r, g_n_2r,
                                        &real_kl3, &real_kl4,
                                        s34_surv[g], &real_in);
             s34_n[g] = n;
@@ -830,6 +833,125 @@ int main(int argc, char** argv) {
         printf("(SKIPPED — Stage 3+4 disabled via GIFT_SKIP_STAGE34)\n");
         fprintf(res_f, "\n### r2_keyspace ###\n");
         fprintf(res_f, "(SKIPPED)\n");
+    }
+
+    /* =====================================================================
+     * Cascade 1-RKG analysis: Stage 2' (K̄_{R-3} alone narrow per nibble) +
+     * Stage 3' (K̄_{R-4} alone narrow per nibble).  Uses real K̄_{R-1, R-2}
+     * (and real K̄_{R-3} for Stage 3') as sanity check — measures the
+     * narrowing capability of cascade approach vs joint K̄_{R-3, R-4}.
+     * =====================================================================*/
+    if (!s34_skipped) {
+        /* Stage 2': K̄_{R-3} alone narrow.  Use stage34_in (already computed).
+         * joint_stage_group with S1=3R balanced, S2=NULL → narrows kl=K̄_{R-3}. */
+        printf("\n### Cascade 1-RKG analysis ###\n");
+        fprintf(res_f, "\n### Cascade 1-RKG analysis ###\n");
+
+        printf("\nStage 2' (K̄_{R-3} alone narrow, S1=3R, S2=NULL):\n");
+        fprintf(res_f, "\nStage 2' (K̄_{R-3} alone narrow, S1=3R, S2=NULL):\n");
+        static Surv cas2_surv[NUM_GROUPS][MAX_SURV_PER_GROUP];
+        for (int g = 0; g < NUM_GROUPS; g++) {
+            uint8_t real_kl3 = extract_kbar_slice(g_real_key_eq[2], rem_nibs[g]);
+            uint8_t real_kp_dummy = 0;
+            int real_in_dummy = 0;
+            int n = joint_stage_group(g, stage34_in, inv_p_rc_prev3[g],
+                                       g_props_3r, g_n_3r, NULL, 0,
+                                       &real_kl3, &real_kp_dummy,
+                                       cas2_surv[g], &real_in_dummy);
+            /* Per-nibble breakdown of K̄_{R-3} kl. */
+            int kl_nib_seen[NIBS_PER_GROUP][4] = {{0}};
+            for (int i = 0; i < n; i++) {
+                for (int k = 0; k < NIBS_PER_GROUP; k++) {
+                    uint8_t vu = (uint8_t)((slice_v(cas2_surv[g][i].kl, k) << 0)
+                                         | (slice_u(cas2_surv[g][i].kl, k) << 1));
+                    kl_nib_seen[k][vu & 3] = 1;
+                }
+            }
+            printf("  group %d (n=%d): K̄_{R-3}[nibs %d %d %d %d]:",
+                   g, n, rem_nibs[g][0], rem_nibs[g][1], rem_nibs[g][2], rem_nibs[g][3]);
+            fprintf(res_f, "  group %d (n=%d): K̄_{R-3}[nibs %d %d %d %d]:",
+                    g, n, rem_nibs[g][0], rem_nibs[g][1], rem_nibs[g][2], rem_nibs[g][3]);
+            for (int k = 0; k < NIBS_PER_GROUP; k++) {
+                int cnt = kl_nib_seen[k][0] + kl_nib_seen[k][1] + kl_nib_seen[k][2] + kl_nib_seen[k][3];
+                printf(" %d", cnt);
+                fprintf(res_f, " %d", cnt);
+            }
+            printf("\n"); fprintf(res_f, "\n");
+        }
+
+        /* Stage 3': K̄_{R-4} alone narrow.  Need stage45_in = K̄_{R-4} ⊕ S(X_{R-5})
+         * using real K̄_{R-3}.  Compute it inline. */
+        uint8_t kbar_RP2[8] = {0};
+        for (int g = 0; g < NUM_GROUPS; g++) {
+            place_kbar_slice(kbar_RP2, extract_kbar_slice(g_real_key_eq[2], rem_nibs[g]), rem_nibs[g]);
+        }
+        uint8_t* state24_buf = (uint8_t*)malloc((size_t)num_str * STRUCT_SIZE * 8);
+        uint8_t* stage45_in  = (uint8_t*)malloc((size_t)num_str * STRUCT_SIZE * 8);
+        if (!state24_buf || !stage45_in) { perror("malloc stage45"); }
+        else {
+            /* state_24 = inv_S(stage34_in ⊕ K̄_{R-3}) per nibble. */
+            for (int s = 0; s < num_str; s++) {
+                for (int j = 0; j < STRUCT_SIZE; j++) {
+                    const uint8_t* in = stage34_in + (s * STRUCT_SIZE + j) * 8;
+                    uint8_t a[8];
+                    for (int i = 0; i < 8; i++) a[i] = (uint8_t)(in[i] ^ kbar_RP2[i]);
+                    uint8_t st24[8] = {0};
+                    for (int n = 0; n < 16; n++) {
+                        uint8_t nib = (n & 1) ? (uint8_t)(a[n >> 1] >> 4) : (uint8_t)(a[n >> 1] & 0xf);
+                        uint8_t inv = inv_GS[nib & 0xf];
+                        if (n & 1) st24[n >> 1] |= (uint8_t)(inv << 4);
+                        else       st24[n >> 1] |= inv;
+                    }
+                    memcpy(state24_buf + (s * STRUCT_SIZE + j) * 8, st24, 8);
+                }
+            }
+            /* stage45_in = inv_P(state_24 ⊕ RC[R_PREV3]) = K̄_{R-4} ⊕ S(X_{R-5}). */
+            uint8_t rc_prev3[8] = {0}; rc_add(rc_prev3, R_PREV3);
+            for (int s = 0; s < num_str; s++) {
+                for (int j = 0; j < STRUCT_SIZE; j++) {
+                    uint8_t a[8];
+                    memcpy(a, state24_buf + (s * STRUCT_SIZE + j) * 8, 8);
+                    for (int i = 0; i < 8; i++) a[i] ^= rc_prev3[i];
+                    inv_player(a);
+                    memcpy(stage45_in + (s * STRUCT_SIZE + j) * 8, a, 8);
+                }
+            }
+
+            printf("\nStage 3' (K̄_{R-4} alone narrow, S1=2R, S2=NULL):\n");
+            fprintf(res_f, "\nStage 3' (K̄_{R-4} alone narrow, S1=2R, S2=NULL):\n");
+            static Surv cas3_surv[NUM_GROUPS][MAX_SURV_PER_GROUP];
+            for (int g = 0; g < NUM_GROUPS; g++) {
+                uint8_t real_kl4 = extract_kbar_slice(g_real_key_eq[3], rem_nibs[g]);
+                uint8_t real_kp_dummy = 0;
+                int real_in_dummy = 0;
+                /* inv_p_rc index doesn't matter since S2=NULL — pass inv_p_rc_prev3 as placeholder. */
+                int n = joint_stage_group(g, stage45_in, inv_p_rc_prev3[g],
+                                           g_props_2r, g_n_2r, NULL, 0,
+                                           &real_kl4, &real_kp_dummy,
+                                           cas3_surv[g], &real_in_dummy);
+                /* Per-nibble breakdown of K̄_{R-4} kl. */
+                int kl_nib_seen[NIBS_PER_GROUP][4] = {{0}};
+                for (int i = 0; i < n; i++) {
+                    for (int k = 0; k < NIBS_PER_GROUP; k++) {
+                        uint8_t vu = (uint8_t)((slice_v(cas3_surv[g][i].kl, k) << 0)
+                                             | (slice_u(cas3_surv[g][i].kl, k) << 1));
+                        kl_nib_seen[k][vu & 3] = 1;
+                    }
+                }
+                printf("  group %d (n=%d): K̄_{R-4}[nibs %d %d %d %d]:",
+                       g, n, rem_nibs[g][0], rem_nibs[g][1], rem_nibs[g][2], rem_nibs[g][3]);
+                fprintf(res_f, "  group %d (n=%d): K̄_{R-4}[nibs %d %d %d %d]:",
+                        g, n, rem_nibs[g][0], rem_nibs[g][1], rem_nibs[g][2], rem_nibs[g][3]);
+                for (int k = 0; k < NIBS_PER_GROUP; k++) {
+                    int cnt = kl_nib_seen[k][0] + kl_nib_seen[k][1] + kl_nib_seen[k][2] + kl_nib_seen[k][3];
+                    printf(" %d", cnt);
+                    fprintf(res_f, " %d", cnt);
+                }
+                printf("\n"); fprintf(res_f, "\n");
+            }
+            free(state24_buf);
+            free(stage45_in);
+        }
     }
 
     /* ----- mk_keyspace -----
