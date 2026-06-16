@@ -7,7 +7,7 @@ mk in r1_keyspace
 r1_keyspace length: 1 1 1 1
 
 ### r2_keyspace ###
-mk in r2_keyspace (computed using real Stage-1+2 K̄)
+mk in r2_keyspace (computed using recovered Stage-1+2 key (Phase 1 unique))
 r2_keyspace length: 3328 3328 3328 3840
 
 ### Cascade 1-RKG analysis ###

@@ -710,10 +710,11 @@ int main(int argc, char** argv) {
     fprintf(res_f, "\n");
 
     /* ====================================================================
-     * STAGE 3+4 joint per group, using REAL (K̄[R_LAST], K̄[R_PREV])
+     * STAGE 3+4 joint per group, peeled with the recovered Phase-1 key (K̄[R_LAST], K̄[R_PREV])
      *
      * Per Combine-A candidate Stage 3+4 would explode the runtime; instead
-     * we plug in the real Stage-1+2 key as a sanity-check showing whether
+     * we peel with the recovered Phase-1 survivor (the real candidate when Phase 1
+     * is not unique, flagged as an estimate) -- a check showing whether
      * the deeper distinguishers (3R, 2R props) provide any further filter
      * on (K̄[R_PREV2], K̄[R_PREV3]).  Empirically for GIFT-64 + single-
      * nibble fault, the deeper props are trivially balanced (independent
@@ -738,10 +739,18 @@ int main(int argc, char** argv) {
     const char* skip_env = getenv("GIFT_SKIP_STAGE34");
     int skip_stage34 = (skip_env && atoi(skip_env) != 0);
     if (!skip_stage34) {
+        int phase1_unique = (n_combine_A == 1);
         uint8_t kbar_RL[8] = {0}, kbar_RP[8] = {0};
         for (int g = 0; g < NUM_GROUPS; g++) {
-            place_kbar_slice(kbar_RL, extract_kbar_slice(g_real_key_eq[0], rem_nibs[g]), rem_nibs[g]);
-            place_kbar_slice(kbar_RP, extract_kbar_slice(g_real_key_eq[1], cons_nibs[g]), cons_nibs[g]);
+            /* Phase 1 unique -> recovered survivor (genuine end-to-end); else the
+             * real Phase-1 candidate (it is among the recovered set) as a
+             * pre-convergence estimate, flagged in the r2_keyspace line below. */
+            uint8_t kl = phase1_unique ? s12_surv[g][0].kl
+                                       : extract_kbar_slice(g_real_key_eq[0], rem_nibs[g]);
+            uint8_t kp = phase1_unique ? s12_surv[g][0].kp
+                                       : extract_kbar_slice(g_real_key_eq[1], cons_nibs[g]);
+            place_kbar_slice(kbar_RL, kl, rem_nibs[g]);
+            place_kbar_slice(kbar_RP, kp, cons_nibs[g]);
         }
         compute_state25_buf(kbar_RL, kbar_RP, state25_full);
         prep_stage34_input(state25_full, stage34_in);
@@ -771,14 +780,18 @@ int main(int argc, char** argv) {
         for (int g = 0; g < NUM_GROUPS; g++)
             n_combine_B *= (unsigned __int128)s34_n[g];
         printf("\n### r2_keyspace ###\n");
-        printf("%s (computed using real Stage-1+2 K̄)\n",
-               s34_real_all ? "mk in r2_keyspace" : "mk not in r2_keyspace");
+        printf("%s (computed using %s)\n",
+               s34_real_all ? "mk in r2_keyspace" : "mk not in r2_keyspace",
+               phase1_unique ? "recovered Stage-1+2 key (Phase 1 unique)"
+                             : "real Stage-1+2 candidate (Phase 1 not unique; estimate)");
         printf("r2_keyspace length:");
         for (int g = 0; g < NUM_GROUPS; g++) printf(" %d", s34_n[g]);
         printf("\n");
         fprintf(res_f, "\n### r2_keyspace ###\n");
-        fprintf(res_f, "%s (computed using real Stage-1+2 K̄)\n",
-               s34_real_all ? "mk in r2_keyspace" : "mk not in r2_keyspace");
+        fprintf(res_f, "%s (computed using %s)\n",
+               s34_real_all ? "mk in r2_keyspace" : "mk not in r2_keyspace",
+               phase1_unique ? "recovered Stage-1+2 key (Phase 1 unique)"
+                             : "real Stage-1+2 candidate (Phase 1 not unique; estimate)");
         fprintf(res_f, "r2_keyspace length:");
         for (int g = 0; g < NUM_GROUPS; g++) fprintf(res_f, " %d", s34_n[g]);
         fprintf(res_f, "\n");
