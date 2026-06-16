@@ -1,5 +1,5 @@
 /*
- * GIFT-64 5-round key-recovery attack — UNIFIED equivalent-K̄ pattern.
+ * GIFT-64 6-round key-recovery attack — UNIFIED equivalent-K̄ pattern.
  *
  * Same structure as GIFT-128 attacks, but adapted for GIFT-64 specifics:
  *   - 64-bit state (8 bytes)
@@ -8,19 +8,17 @@
  *   - Round key = 32 bits (V=k_0, U=k_1)  (vs 64 bits in GIFT-128)
  *   - Master key recovery needs 4 round keys (vs 2 in GIFT-128)
  *
- * Stages (5R attack peels 4 rounds: R_27, R_26, R_25, R_24)
+ * Stages (6R attack peels 4 rounds: R_27, R_26, R_25, R_24)
  * ----------------------------------------------------------
  *   Stage 1+2 joint per group (16-bit search, 256 × 256):
- *       4R props at REM-g group of state_26 (depth 4) — Stage 1
- *     + 3R props at CONS-g group of state_25 (depth 8) — Stage 2
+ *       4R props at REM-g group of state_26 (depth 4) as S2; no S1 (no 5R balanced)
  *     → per-group (kl, kp) survivors of (K̄[R_LAST], K̄[R_PREV])
  *
  *   Combine A: cross-product over groups → full K̄[R_LAST] + K̄[R_PREV]
  *
  *   Stage 3+4 joint per group (per Combine-A candidate):
  *       Compute state_25 fully using K̄[R_LAST], K̄[R_PREV].
- *       2R props at REM-g group of state_24 (depth 12) — Stage 3
- *     + 1R props at CONS-g group of state_23 (depth 16) — Stage 4
+ *       3R props at state_25 (depth 8, S1) + 2R props at state_24 (depth 12, S2)
  *     → per-group (kl3, kl4) survivors of (K̄[R_PREV2], K̄[R_PREV3])
  *
  *   Combine B: cross-product over groups → full K̄[R_PREV2] + K̄[R_PREV3]
@@ -165,7 +163,6 @@ static void encrypt_from(uint8_t s[8], uint8_t rk[GIFT64_ROUNDS][16], int start)
 #define DEFAULT_PROP_4R "../../kifa_property/4r_nibble_fault/properties_4r_nibble_fault.txt"
 #define DEFAULT_PROP_3R "../../kifa_property/4r_nibble_fault/properties_3r_nibble_fault.txt"
 #define DEFAULT_PROP_2R "../../kifa_property/4r_nibble_fault/properties_2r_nibble_fault.txt"
-#define DEFAULT_PROP_1R "../../kifa_property/4r_nibble_fault/properties_1r_nibble_fault.txt"
 
 /* =========================================================================
  * Property loader
@@ -176,7 +173,6 @@ typedef struct { int support[16]; int size; } Prop;
 static Prop g_props_4r[MAX_PROPS]; static int g_n_4r = 0;  /* Stage 1 (depth 4) */
 static Prop g_props_3r[MAX_PROPS]; static int g_n_3r = 0;  /* Stage 2 (depth 8) */
 static Prop g_props_2r[MAX_PROPS]; static int g_n_2r = 0;  /* Stage 3 (depth 12) */
-static Prop g_props_1r[MAX_PROPS]; static int g_n_1r = 0;  /* Stage 4 (depth 16) */
 
 static int load_props(const char* fn, Prop* arr, int max_n) {
     FILE* f = fopen(fn, "r");
@@ -633,20 +629,18 @@ int main(int argc, char** argv) {
     g_n_4r = load_props(DEFAULT_PROP_4R, g_props_4r, MAX_PROPS);
     g_n_3r = load_props(DEFAULT_PROP_3R, g_props_3r, MAX_PROPS);
     g_n_2r = load_props(DEFAULT_PROP_2R, g_props_2r, MAX_PROPS);
-    g_n_1r = load_props(DEFAULT_PROP_1R, g_props_1r, MAX_PROPS);
 
     FILE* res_f = fopen("result.txt", "w");
     if (!res_f) { perror("result.txt"); return 1; }
 
     printf("[seed]      %u\n", seed);
     printf("NUM_STR:    %d\n", num_str);
-    printf("Props_4R (Stage 1, depth 4):  %d\n", g_n_4r);
-    printf("Props_3R (Stage 2, depth 8):  %d\n", g_n_3r);
-    printf("Props_2R (Stage 3, depth 12): %d\n", g_n_2r);
-    printf("Props_1R (Stage 4, depth 16): %d\n", g_n_1r);
+    printf("Props_4R (depth 4):  %d\n", g_n_4r);
+    printf("Props_3R (depth 8):  %d\n", g_n_3r);
+    printf("Props_2R (depth 12): %d\n", g_n_2r);
     printf("### %d-round key-recovery (GIFT-64, UNIFIED equivalent-K̄ pattern) ###\n", ATTACK_ROUNDS);
     fprintf(res_f, "[seed] %u  NUM_STR %d\n", seed, num_str);
-    fprintf(res_f, "Props 4R/3R/2R/1R = %d/%d/%d/%d\n", g_n_4r, g_n_3r, g_n_2r, g_n_1r);
+    fprintf(res_f, "Props 4R/3R/2R = %d/%d/%d\n", g_n_4r, g_n_3r, g_n_2r);
 
     /* -------- Fault simulation -------- */
     uint8_t mk[16];
@@ -719,7 +713,7 @@ int main(int argc, char** argv) {
      *
      * Per Combine-A candidate Stage 3+4 would explode the runtime; instead
      * we plug in the real Stage-1+2 key as a sanity-check showing whether
-     * the deeper distinguishers (2R, 1R props) provide any further filter
+     * the deeper distinguishers (3R, 2R props) provide any further filter
      * on (K̄[R_PREV2], K̄[R_PREV3]).  Empirically for GIFT-64 + single-
      * nibble fault, the deeper props are trivially balanced (independent
      * of K̄ guess) due to even-multiplicity fault distribution after
@@ -760,7 +754,7 @@ int main(int argc, char** argv) {
             int real_in = 0;
             /* 6R nibble Stage 2'+3' (joint K̄_{R-3, R-4}): 3R nibble as S1, 2R as S2.
              * Saturates at 3328 per group regardless of which two balanced sets
-             * are used (3R+2R, 2R+1R, or 1R alone all yield 3328) — structural
+             * are used (3R+2R yields 3328) — structural
              * lower bound from GIFT-64's sparse key + balanced-prop structure. */
             int n = joint_stage_group(g, stage34_in, inv_p_rc_prev3[g],
                                        g_props_3r, g_n_3r, g_props_2r, g_n_2r,

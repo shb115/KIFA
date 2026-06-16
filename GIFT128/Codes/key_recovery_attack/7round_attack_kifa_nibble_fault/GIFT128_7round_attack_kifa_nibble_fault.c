@@ -572,10 +572,10 @@ static int cross_group_filter_gift128(void) {
 }
 
 /* =========================================================================
- * Stage 2: 5R balanced verification at X_{R-3}
+ * Stage 2: 4R balanced verification at X_{R-3}
  *
  * After per-group + cross-group filter narrows the master-key candidate
- * space to ~2^12, we verify each candidate via 5R balanced props at
+ * space to ~2^12, we verify each candidate via 4R balanced props at
  * X_{R-3}.  The candidate's mk drives the key schedule, so K̄_{R-3} is
  * fully determined; we peel 3 rounds (apply K̄_{R-1}, then inv_P + RC +
  * K̄_{R-2} + inv_S, then inv_P + RC + K̄_{R-3} + inv_S) to get X_{R-3} per
@@ -622,7 +622,7 @@ static void peel_to_xrm3(uint8_t state[16],
     peel_kbar_inv_s(state, kbar_pp);
 }
 
-/* Stage 2 verification.  Returns 1 if candidate mk passes all 5R balanced
+/* Stage 2 verification.  Returns 1 if candidate mk passes all 4R balanced
  * props, 0 otherwise. */
 static int stage2_verify_mk(const uint8_t mk_cand[16]) {
     uint8_t rk_local[GIFT128_ROUNDS][16];
@@ -645,7 +645,7 @@ static int stage2_verify_mk(const uint8_t mk_cand[16]) {
         }
     }
 
-    /* Check each 5R prop. */
+    /* Check each 4R prop. */
     for (int p = 0; p < g_n_5r; p++) {
         const Prop* prop = &g_props_5r[p];
         for (int s = 0; s < g_num_str; s++) {
@@ -875,7 +875,7 @@ int main(int argc, char** argv) {
             int is_real = (memcmp(mk_cand, g_real_mk, 16) == 0);
             if (is_real) stage1_real_in = 1;
 
-            /* Stage 2: 5R balanced verification at X_{R-3}. */
+            /* Stage 2: 4R balanced verification at X_{R-3}. */
             int s2_pass = stage2_verify_mk(mk_cand);
             if (s2_pass) {
                 stage2_pass_count++;
@@ -901,8 +901,8 @@ int main(int argc, char** argv) {
                stage1_enum, stage1_real_in ? "IN" : "OUT");
         fprintf(res_f, "Stage 1 enumeration: %llu candidates  (real mk %s)\n",
                 stage1_enum, stage1_real_in ? "IN" : "OUT");
-        printf("\n### Stage 2 (5R balanced at X_{R-3}) ###\n");
-        fprintf(res_f, "\n### Stage 2 (5R balanced at X_{R-3}) ###\n");
+        printf("\n### Stage 2 (4R balanced at X_{R-3}) ###\n");
+        fprintf(res_f, "\n### Stage 2 (4R balanced at X_{R-3}) ###\n");
         printf("Stage 2 surviving mk: %d  (real mk %s)\n",
                stage2_pass_count, stage2_real_pass ? "PASS" : "FAIL");
         fprintf(res_f, "Stage 2 surviving mk: %d  (real mk %s)\n",
