@@ -3,8 +3,8 @@
  * properties under BAKSHEESH/Codes/kifa_property/7r_byte_fault/.
  *
  *   Stage 1 :  properties_7r_byte_fault.txt  (32 props at N^34, post-P)
- *              = 7R distinguisher (6R BIZ + LS extension), 2-nibble fault.
- *   Stage 2 :  properties_6r_byte_fault.txt (126 props at N^33, 2-nibble fault)
+ *              = 7R distinguisher (6R BIZ + LS extension), byte fault.
+ *   Stage 2 :  properties_6r_byte_fault.txt (126 props at N^33, byte fault)
  *              = 6R BIZ.  May have discovery artifacts for fault positions
  *              differing from the validation run — self-check filters them.
  *
