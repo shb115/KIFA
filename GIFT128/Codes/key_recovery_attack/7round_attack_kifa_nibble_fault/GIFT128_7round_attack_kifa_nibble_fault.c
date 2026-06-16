@@ -12,7 +12,10 @@
  * schedule.
  *
  * All 5R nibble masks are weight-1 (no cross-group weight-≥2 props), so
- * the cross-group filter is a no-op for this configuration; per-group
+ * the cross-group filter below (carried over from the byte-fault
+ * attack, whose 6R set has 2 weight-2 cross-group props) is inert here: it
+ * builds the full g1*g3*g7 product, capped at MAX_JOINT_TRIPLES (binds only
+ * at ns=1, where Nmk is astronomically large anyway); per-group
  * filtering plus Stage 2 already drives the master-key candidate space
  * to a small set.
  *
@@ -268,10 +271,10 @@ static uint8_t extract_kbar_slice(const uint8_t kbar[16], const int nibs[4]) {
  * For each group g, enumerate all 256 kl candidates (K̄_{R_LAST} group slice).
  * For each kl, compute X_{R_LAST} group slice (4 nibbles) for all faults,
  * then peel one more round to X_{R_PREV} per cons_nibs[g][k] nibble while
- * narrowing kp (K̄_{R_PREV} group slice) per-nibble using weight-1 6R props
+ * narrowing kp (K̄_{R_PREV} group slice) per-nibble using weight-1 5R props
  * at that nibble.  Combine surviving per-nibble kp into joint kp candidates.
  *
- * Weight-≥2 6R props (e.g., supports {24,57}, {25,120}) span multiple QR
+ * Weight-≥2 props {24,57},{25,120} (byte-fault 6R set only; absent from the 5R nibble set) span multiple QR
  * groups and are not exploitable by per-group filtering alone — they would
  * require a 4-round-key cross-group joint guess (32 K̄ bits).  We omit them
  * here.
@@ -284,7 +287,7 @@ static Surv g_surv[8][MAX_SURV_PER_GROUP];
 static int  g_n_surv[8];
 
 static int stage_2rkg_group(int g, int* p_real_in) {
-    /* Identify weight-1 6R props per cons_nibs[g][k] nibble. */
+    /* Identify weight-1 5R props per cons_nibs[g][k] nibble. */
     int props_at_nib[4][MAX_PROPS];
     int n_props_at_nib[4] = {0, 0, 0, 0};
     for (int k = 0; k < 4; k++) {
@@ -321,7 +324,7 @@ static int stage_2rkg_group(int g, int* p_real_in) {
             }
         }
 
-        /* Per-nibble narrowing of kp (K̄_{R_PREV} slice) using weight-1 6R props.
+        /* Per-nibble narrowing of kp (K̄_{R_PREV} slice) using weight-1 5R props.
          * Each cons_nibs[g][k] nibble of X_{R_PREV} = state_38 depends on
          * 4 bits of state_39 drawn from rem_nibs[g] (already computed in
          * s39_nib) plus the 2 K̄ bits at cons_nibs[g][k] (V̄, Ū). */
@@ -398,9 +401,9 @@ static int stage_2rkg_group(int g, int* p_real_in) {
 }
 
 /* =========================================================================
- * Cross-group filter using weight-≥2 6R props
+ * Cross-group filter using weight-≥2 props (byte-fault carryover)
  *
- * Some weight-2 6R props span two QR groups (their support bits live at
+ * Some weight-2 props (byte-fault 6R set) span two QR groups (their support bits live at
  * cons_nibs[g_a] and cons_nibs[g_b] with g_a ≠ g_b).  Per-group filtering
  * cannot exploit them.  Here we compute, for each surv (kl, kp) at the
  * relevant group, the per-fault-structure XOR sum of the support bit, and
@@ -408,7 +411,7 @@ static int stage_2rkg_group(int g, int* p_real_in) {
  *     (∑_j X_{R-2}[sup_a]@j) ⊕ (∑_j X_{R-2}[sup_b]@j) = 0  for all s
  * to filter joint pairs.
  *
- * For GIFT-128 there are exactly 2 cross-group weight-2 props in the 6R
+ * For GIFT-128 the 2 weight-2 cross-group props below live only in the byte-fault 6R
  * file, and both share group 1:
  *     Prop A: support=[24, 57]  → groups (1, 3)
  *     Prop B: support=[25, 120] → groups (1, 7)
@@ -780,12 +783,12 @@ int main(int argc, char** argv) {
         fprintf(res_f, "  group %d: %d survivors  (real %s)\n", g, n, real_in ? "IN" : "OUT");
     }
 
-    printf("\n### r1_keyspace (per-group, weight-1 6R only) ###\n");
+    printf("\n### r1_keyspace (per-group, weight-1 5R only) ###\n");
     printf("%s\n", real_in_all ? "mk in r1_keyspace" : "mk not in r1_keyspace");
     printf("r1_keyspace length:");
     for (int g = 0; g < 8; g++) printf(" %d", g_n_surv[g]);
     printf("\n");
-    fprintf(res_f, "\n### r1_keyspace (per-group, weight-1 6R only) ###\n");
+    fprintf(res_f, "\n### r1_keyspace (per-group, weight-1 5R only) ###\n");
     fprintf(res_f, "%s\n", real_in_all ? "mk in r1_keyspace" : "mk not in r1_keyspace");
     fprintf(res_f, "r1_keyspace length:");
     for (int g = 0; g < 8; g++) fprintf(res_f, " %d", g_n_surv[g]);
@@ -798,7 +801,7 @@ int main(int argc, char** argv) {
         fprintf(res_f, "pre-cross mk_keyspace: %llu\n", mk_total_pre);
     }
 
-    /* -------- Cross-group filter (weight-2 6R props) -------- */
+    /* -------- Cross-group filter (inert for nibble: 5R set all weight-1; builds full g1*g3*g7 capped at MAX_JOINT_TRIPLES) -------- */
     int n_triples = cross_group_filter_gift128();
     printf("\n### r2_keyspace (cross-group joint over groups 1, 3, 7) ###\n");
     fprintf(res_f, "\n### r2_keyspace (cross-group joint over groups 1, 3, 7) ###\n");

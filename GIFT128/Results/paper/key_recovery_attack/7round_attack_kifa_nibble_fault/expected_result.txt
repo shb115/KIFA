@@ -12,7 +12,7 @@ Props (4R nibble, Stage 2): ../../kifa_property/5r_nibble_fault/properties_4r_ni
   group 6: 750 survivors  (real IN)
   group 7: 65536 survivors  (real IN)
 
-### r1_keyspace (per-group, weight-1 6R only) ###
+### r1_keyspace (per-group, weight-1 5R only) ###
 mk in r1_keyspace
 r1_keyspace length: 511 1321 1248 65536 1280 3264 750 65536
 pre-cross mk_keyspace: > 2^64
