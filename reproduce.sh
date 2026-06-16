@@ -182,5 +182,5 @@ if [[ $SURVIVING_ANALYSIS -eq 1 ]]; then
 
     cd "$ROOT"
     echo
-    echo "Surviving-keyspace analysis done.  Compare to {BAKSHEESH,GIFT128,GIFT64}/Results/key_recovery_validation/."
+    echo "Surviving-keyspace analysis done.  Compare to {BAKSHEESH,GIFT128,GIFT64}/Results/paper/key_recovery_validation/."
 fi
