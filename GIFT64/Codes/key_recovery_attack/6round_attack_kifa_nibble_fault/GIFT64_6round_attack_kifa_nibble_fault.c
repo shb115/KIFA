@@ -32,7 +32,7 @@
  *
  * CLI:  kifa_nibble_fault [num_str [seed]]
  * Property files default to ../../kifa_property/
- *                            4r_nibble_fault/properties_{1..4}r_nibble_fault.txt
+ *                            4r_nibble_fault/properties_{2..4}r_nibble_fault.txt
  */
 
 #include <stdint.h>
@@ -210,7 +210,7 @@ static int load_props(const char* fn, Prop* arr, int max_n) {
 
 static int rem_nibs[NUM_GROUPS][NIBS_PER_GROUP];
 static int cons_nibs[NUM_GROUPS][NIBS_PER_GROUP];
-static int inv_p_src[NUM_GROUPS][16];      /* state_38 bit position feeding CONS-g bit i */
+static int inv_p_src[NUM_GROUPS][16];      /* state_26 bit position feeding CONS-g bit i */
 static uint8_t inv_p_rc_prev[NUM_GROUPS][16];   /* RC[R_PREV] at those positions */
 static uint8_t inv_p_rc_prev3[NUM_GROUPS][16];  /* RC[R_PREV3] at those positions */
 

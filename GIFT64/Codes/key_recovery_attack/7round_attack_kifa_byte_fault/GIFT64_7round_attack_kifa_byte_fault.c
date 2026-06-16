@@ -200,7 +200,7 @@ static int load_props(const char* fn, Prop* arr, int max_n) {
 
 static int rem_nibs[NUM_GROUPS][NIBS_PER_GROUP];
 static int cons_nibs[NUM_GROUPS][NIBS_PER_GROUP];
-static int inv_p_src[NUM_GROUPS][16];      /* state_38 bit position feeding CONS-g bit i */
+static int inv_p_src[NUM_GROUPS][16];      /* state_26 bit position feeding CONS-g bit i */
 static uint8_t inv_p_rc_prev[NUM_GROUPS][16];   /* RC[R_PREV] at those positions */
 static uint8_t inv_p_rc_prev3[NUM_GROUPS][16];  /* RC[R_PREV3] at those positions */
 
@@ -401,9 +401,6 @@ static int joint_stage_group(int g,
             }
         }
         if (!s1_pass) continue;
-        if (!s1_pass) {
-            /* In measurement mode, still test S2 props for this kl to log effective. */
-        }
 
         /* Stage 2 per-nibble narrowing: each K̄[R_HI - 1] nibble in CONS-g group
          * is narrowed independently using only Stage-2 props supported at that

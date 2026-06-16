@@ -593,7 +593,6 @@ int main(int argc, char** argv) {
     fprintf(res_f, "\n### r1_keyspace ###\n");
     fprintf(ana_f, "=== Paper Algorithm 1 — per Remainder group ===\n\n");
 
-    int r1_found[NUM_GROUPS];
     int r1_all_in = 1;
     for (int r = 0; r < NUM_GROUPS; r++) {
         n_alive[r] = 0;
@@ -611,7 +610,6 @@ int main(int argc, char** argv) {
         g_real_found = 0;
         g_cur_group  = r;
         search(order, set_props, spc, 0, NIBS_PER_GROUP);
-        r1_found[r] = g_real_found;
         if (!g_real_found) r1_all_in = 0;
     }
     g_cur_group = -1;
@@ -669,10 +667,6 @@ int main(int argc, char** argv) {
     printf("mk_keyspace length: %d\n", nf);
     fprintf(res_f, "%s\n", real_in_final ? "mk in mk_keyspace" : "mk not in mk_keyspace");
     fprintf(res_f, "mk_keyspace length: %d\n", nf);
-
-    /* Suppress unused-variable warning for r1_found (kept for future
-     * per-group aggregate reports). */
-    (void)r1_found;
 
     double elapsed = (double)(clock() - t0) / CLOCKS_PER_SEC;
     printf("\nTime: %.4fs\n", elapsed);

@@ -26,4 +26,3 @@ mk_keyspace length: > 2^64
 (mk_keyspace > 2^22 or no joint triples: skipping enumeration)
 
 Time: 8756.7440s
-Time: 0.0380s
