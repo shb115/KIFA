@@ -433,7 +433,7 @@ also measured directly by the surviving-keyspace tools below
 | Paper Section 4.3 trial | `python3 scripts/run_attack_evaluation.py --cipher GIFT64` | NumStr ranges |
 
 **Paper Table 3 source**: `GIFT64/Results/paper/attack_evaluation.csv` and
-`GIFT64/Results/ns_trial/{trial,summary}_{6r_nibble,7r_byte}.csv`.
+`GIFT64/Results/paper/ns_trial/{trial,summary}_{6r_nibble,7r_byte}.csv`.
 
 **Surviving-keyspace analysis** (paper Section 3.3):
 ```bash
@@ -481,13 +481,13 @@ implemented here.
 
 | Paper claim | Artifact source | Reproduce command |
 | --- | --- | --- |
-| Table 1 (comparison): KIFA $N_{\overline{mk}}$ + FP for each cipher | (this README, *Highlights table*) | aggregated from per-cipher `Results/paper/attack_evaluation.csv` |
+| Table 1 (comparison): KIFA $N_{\overline{mk}}$ + FP for each cipher | (this README, comparison table at the top) | aggregated from per-cipher `Results/paper/attack_evaluation.csv` |
 | Section 4.1 BAK 8R: NumStr=3 → 56.7%, NumStr=4 → 76.7%, NumStr=6 → 100% | `BAKSHEESH/Results/paper/attack_evaluation.csv` filtered by `attack=8round_attack_kifa_byte_fault` | `python3 scripts/run_attack_evaluation.py --cipher BAKSHEESH` |
 | Section 4.2 GIFT-128 7R nibble: NumStr=5 → $N_{\overline{mk}} \approx 2^{29}$, NumStr=10 → 73.3%, NumStr=20 → 100% | `GIFT128/Results/paper/attack_evaluation.csv` filtered by `attack=7round_attack_kifa_nibble_fault` | `python3 scripts/run_attack_evaluation.py --cipher GIFT128` |
 | Section 4.2 GIFT-128 8R byte: NumStr=3 → $N_{\overline{mk}} \approx 2^{30}$, NumStr=4 → 80%, NumStr=10 → 100% | same, filtered by `attack=8round_attack_kifa_byte_fault` | (above) |
 | Section 4.3 GIFT-64 7R byte: NumStr=32 → $N_{\overline{mk}}^\infty = 2^{32}$ | `GIFT64/Results/paper/ns_trial/summary_7r_byte.csv` + `GIFT64/Results/paper/attack_evaluation.csv` | `python3 GIFT64/Codes/ns_trial/ns_trial.py 7r_byte` |
-| Section 3.2 effective-mask test results (per cipher) | `<cipher>/Results/paper/key_recovery_validation/*_effective_masks_*.txt` | `./reproduce.sh --surviving-analysis` |
-| Section 3.3 $N_{\overline{mk}}^\infty$ test | `GIFT128/Results/paper/key_recovery_validation/{5,6}R_S{1,2}_surviving_*.txt`; `GIFT64/Results/paper/key_recovery_validation/{4,5}r_S{1..4}_surviving_*.txt` | `./reproduce.sh --surviving-analysis` |
+| Section 3.2 effective-mask test results | GIFT-128/GIFT-64 `<cipher>/Results/paper/key_recovery_validation/*_effective_masks_*.txt`, BAKSHEESH `8r_stage1_ls_n2000_C.txt` and `8r_stage2_n2000_C.txt`, DEFAULT none | `./reproduce.sh --surviving-analysis` |
+| Section 3.3 $N_{\overline{mk}}^\infty$ test | `GIFT128/Results/paper/key_recovery_validation/{5R_S1,5R_S2,6R_S1}_surviving_*.txt`; `GIFT64/Results/paper/key_recovery_validation/{4,5}r_S{1..4}_surviving_*.txt` | `./reproduce.sh --surviving-analysis` |
 
 ---
 

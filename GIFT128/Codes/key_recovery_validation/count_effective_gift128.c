@@ -269,7 +269,7 @@ static int sanity_check(Prop *masks, int n_masks, int stage,
 
 int main(int argc, char **argv) {
     g128_init();
-    if (argc < 2) { fprintf(stderr, "usage: %s <6r|7r> [n_seeds]\n", argv[0]); return 1; }
+    if (argc < 2) { fprintf(stderr, "usage: %s <5r|6r> [n_seeds]\n", argv[0]); return 1; }
     int n_seeds = (argc > 2) ? atoi(argv[2]) : 100;
 
     int fault_round, struct_size;

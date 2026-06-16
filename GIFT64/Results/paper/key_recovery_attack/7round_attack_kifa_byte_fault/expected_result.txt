@@ -1,5 +1,5 @@
 [seed] 1  NUM_STR 32
-Props 5R/4R/3R/2R = 30/64/64/64
+Props 5R/4R/3R = 30/64/64
 
 ### r1_keyspace ###
 mk in r1_keyspace

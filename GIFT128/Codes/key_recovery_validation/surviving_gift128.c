@@ -362,7 +362,7 @@ static int compute_joint_w_surviving(const Prop *masks, const int *eff_idx, int 
 
 int main(int argc, char **argv) {
     g128_init();
-    if (argc < 3) { fprintf(stderr, "usage: %s <6r|7r> <stage 1|2> [n_seeds]\n", argv[0]); return 1; }
+    if (argc < 3) { fprintf(stderr, "usage: %s <5r|6r> <stage 1|2> [n_seeds]\n", argv[0]); return 1; }
     const char *attack = argv[1];
     int stage = atoi(argv[2]);
     int n_seeds = (argc > 3) ? atoi(argv[3]) : 200;
@@ -373,12 +373,12 @@ int main(int argc, char **argv) {
         fault_round = 34; struct_size = 16;
         if (stage == 1) path = "../kifa_property/5r_nibble_fault/properties_5r_nibble_fault.txt";
         else if (stage == 2) path = "../kifa_property/5r_nibble_fault/properties_4r_nibble_fault.txt";
-        else { fprintf(stderr, "stage must be 1 or 2 for 6r\n"); return 1; }
+        else { fprintf(stderr, "stage must be 1 or 2 for 5r\n"); return 1; }
     } else if (strcmp(attack, "6r") == 0) {
         fault_round = 33; struct_size = 256;
         if (stage == 1) path = "../kifa_property/6r_byte_fault/properties_6r_byte_fault.txt";
         else if (stage == 2) path = "../kifa_property/6r_byte_fault/properties_5r_byte_fault.txt";
-        else { fprintf(stderr, "stage must be 1 or 2 for 7r\n"); return 1; }
+        else { fprintf(stderr, "stage must be 1 or 2 for 6r\n"); return 1; }
     } else { fprintf(stderr, "attack must be 5r or 6r\n"); return 1; }
 
     printf("# GIFT-128 %s Stage %d surviving-keyspace analysis (Kbar-nibble enumeration)\n", attack, stage);

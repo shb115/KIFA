@@ -153,7 +153,6 @@ static void encrypt_from(uint8_t s[8], uint8_t rk[GIFT64_ROUNDS][16], int start)
 #define DEFAULT_PROP_5R "../../kifa_property/5r_byte_fault/properties_5r_byte_fault.txt"  /* Stage 1, depth 4  */
 #define DEFAULT_PROP_4R "../../kifa_property/5r_byte_fault/properties_4r_byte_fault.txt"  /* Stage 2, depth 8  */
 #define DEFAULT_PROP_3R "../../kifa_property/5r_byte_fault/properties_3r_byte_fault.txt"  /* Stage 3, depth 12 */
-#define DEFAULT_PROP_2R "../../kifa_property/5r_byte_fault/properties_2r_byte_fault.txt"  /* Stage 4, depth 16 */
 
 /* =========================================================================
  * Property loader
@@ -164,7 +163,6 @@ typedef struct { int support[16]; int size; } Prop;
 static Prop g_props_s1[MAX_PROPS]; static int g_n_s1 = 0;  /* Stage 1 (depth 4) = 5R byte */
 static Prop g_props_s2[MAX_PROPS]; static int g_n_s2 = 0;  /* Stage 2 (depth 8) = 4R byte */
 static Prop g_props_s3[MAX_PROPS]; static int g_n_s3 = 0;  /* Stage 3 (depth 12) = 3R byte */
-static Prop g_props_s4[MAX_PROPS]; static int g_n_s4 = 0;  /* Stage 4 (depth 16) = 2R byte */
 
 static int load_props(const char* fn, Prop* arr, int max_n) {
     FILE* f = fopen(fn, "r");
@@ -628,7 +626,6 @@ int main(int argc, char** argv) {
     g_n_s2 = load_props(DEFAULT_PROP_4R, g_props_s2, MAX_PROPS);
     if (skip_4r) { g_n_s2 = 0; printf("[--skip-4r] Phase 2 S1 disabled (4R props skipped)\n"); }
     g_n_s3 = load_props(DEFAULT_PROP_3R, g_props_s3, MAX_PROPS);
-    g_n_s4 = load_props(DEFAULT_PROP_2R, g_props_s4, MAX_PROPS);
 
     FILE* res_f = fopen("result.txt", "w");
     if (!res_f) { perror("result.txt"); return 1; }
@@ -638,10 +635,9 @@ int main(int argc, char** argv) {
     printf("Props_5R (Stage 1, depth 4):  %d\n", g_n_s1);
     printf("Props_4R (Stage 2, depth 8):  %d\n", g_n_s2);
     printf("Props_3R (Stage 3, depth 12): %d\n", g_n_s3);
-    printf("Props_2R (Stage 4, depth 16): %d\n", g_n_s4);
     printf("### %d-round key-recovery (GIFT-64, UNIFIED equivalent-K̄ pattern) ###\n", ATTACK_ROUNDS);
     fprintf(res_f, "[seed] %u  NUM_STR %d\n", seed, num_str);
-    fprintf(res_f, "Props 5R/4R/3R/2R = %d/%d/%d/%d\n", g_n_s1, g_n_s2, g_n_s3, g_n_s4);
+    fprintf(res_f, "Props 5R/4R/3R = %d/%d/%d\n", g_n_s1, g_n_s2, g_n_s3);
 
     /* -------- Fault simulation -------- */
     uint8_t mk[16];
