@@ -1,27 +1,27 @@
 /*
- * GIFT-64 7-round key-recovery attack — same UNIFIED 4-stage cascade as 6R,
- * shifted one round deeper.
+ * GIFT-64 7-round key-recovery attack -- two-phase joint key guess,
+ * one round deeper than the 6R variant.
  *
- * 5R/4R/3R/2R balanced props are reused at successively deeper states (now
- * state_25/24/23/22 instead of state_26/25/24/23).  All four round keys
- * K̄_{R-1..R-4} are still recovered jointly; the +1 FP comes from one more
+ * 5R/4R/3R balanced props are used at successively deeper states
+ * (state_25/24/23).  All four equivalent round keys K_{R-1..R-4} are
+ * recovered jointly across two phases; the +1 FP comes from one more
  * round of fault propagation (FAULT_ROUND = 21 instead of 22).
  *
- * Stage / prop mapping:
+ * Phase / prop mapping:
  *
- *   Stage 1+2 joint per group (16-bit search, 256 × 256):
- *       5R props at REM-g group of state_25 (depth 4)  — Stage 1
- *     + 4R props at CONS-g group of state_24 (depth 8) — Stage 2
+ *   Phase 1 -- joint (K_{R-1}, K_{R-2}) per group (16-bit search, 256 x 256):
+ *       5R props at REM-g group of state_25 (depth 4)
  *
- *   Stage 3+4 joint per group (per Combine-A candidate):
- *       3R props at REM-g group of state_23 (depth 12) — Stage 3
- *     + 2R props at CONS-g group of state_22 (depth 16) — Stage 4
+ *   Phase 2 -- joint (K_{R-3}, K_{R-4}) per group (per Combine-A candidate):
+ *       4R props at CONS-g group of state_24 (depth 8)  -- effective; pins K_{R-3}
+ *     + 3R props at REM-g group of state_23 (depth 12) -- trivially balanced;
+ *                                                         leaves K_{R-4} (2^32 floor)
  *
- *   Combine A × Combine B → 4 round keys → master key via reverse update_key.
+ *   Combine A x Combine B -> 4 round keys -> master key via reverse update_key.
  *
  * CLI:  kifa_byte_fault [num_str [seed]]
  * Property files default to ../../kifa_property/
- *                            5r_byte_fault/properties_{2..5}r_byte_fault.txt
+ *                            5r_byte_fault/properties_{3..5}r_byte_fault.txt
  */
 
 #include <stdint.h>
@@ -149,7 +149,7 @@ static void encrypt_from(uint8_t s[8], uint8_t rk[GIFT64_ROUNDS][16], int start)
 #define R_PREV          (R_LAST - 1)                      /* = 26 */
 #define R_PREV2         (R_LAST - 2)                      /* = 25 */
 #define R_PREV3         (R_LAST - 3)                      /* = 24 */
-/* For 6R attack with 4 stages, Stage k (k=1..4) uses (6-k)R prop at depth 4k. */
+/* 7R attack: 3 prop slots, Stage 1..3 = 5R/4R/3R at depths 4/8/12. */
 #define DEFAULT_PROP_5R "../../kifa_property/5r_byte_fault/properties_5r_byte_fault.txt"  /* Stage 1, depth 4  */
 #define DEFAULT_PROP_4R "../../kifa_property/5r_byte_fault/properties_4r_byte_fault.txt"  /* Stage 2, depth 8  */
 #define DEFAULT_PROP_3R "../../kifa_property/5r_byte_fault/properties_3r_byte_fault.txt"  /* Stage 3, depth 12 */
@@ -707,16 +707,15 @@ int main(int argc, char** argv) {
     fprintf(res_f, "\n");
 
     /* ====================================================================
-     * STAGE 3+4 joint per group, using REAL (K̄[R_LAST], K̄[R_PREV])
+     * STAGE 3+4 joint per group, using REAL (K[R_LAST], K[R_PREV])
      *
-     * Per Combine-A candidate Stage 3+4 would explode the runtime; instead
-     * we plug in the real Stage-1+2 key as a sanity-check showing whether
-     * the deeper distinguishers (2R, 1R props) provide any further filter
-     * on (K̄[R_PREV2], K̄[R_PREV3]).  Empirically for GIFT-64 + single-
-     * nibble fault, the deeper props are trivially balanced (independent
-     * of K̄ guess) due to even-multiplicity fault distribution after
-     * inv_S — so Stage 3+4 typically leaves the full 256 × 256 per group
-     * (no extra narrowing).
+     * Per Combine-A candidate a full Stage 3+4 search would explode the
+     * runtime; instead we plug in the real Stage-1+2 key as a sanity-check
+     * showing how far the Phase-2 props narrow (K[R_PREV2], K[R_PREV3]).
+     * The 4R props (S1) are effective and pin K[R_PREV2]; the 3R props (S2)
+     * at X_{R-4} are trivially balanced (independent of the K guess) due to
+     * even-multiplicity fault distribution after inv_S, so they leave all
+     * 256 candidates for K[R_PREV3] per group -- the 2^32 N_mk floor.
      * ==================================================================*/
     uint8_t* state25_full = (uint8_t*)malloc((size_t)num_str * STRUCT_SIZE * 8);
     uint8_t* stage34_in   = (uint8_t*)malloc((size_t)num_str * STRUCT_SIZE * 8);

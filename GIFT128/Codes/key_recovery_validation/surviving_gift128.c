@@ -17,7 +17,7 @@
  * (V, U) into the K-array at the precomputed bit positions corresponding to
  * (bar_V_j, bar_U_j).
  *
- * For 7R Stage 1: also reports the joint W surviving count on Kbar-nibbles
+ * For 6r (8R-byte) Stage 1: also reports the joint W surviving count on Kbar-nibbles
  * {6, 14, 30} (= union of the two weight-2 mask supports' Kbar-nibbles),
  * 4^3 = 64 candidates.
  *
@@ -26,8 +26,8 @@
  * effective subset.
  *
  * CLI:  surviving_gift128 <attack> <stage> [n_seeds]
- *   attack = 6r or 7r
- *   stage  = 1 or 2 (for 6r); 1 only (for 7r)
+ *   attack = 5r or 6r
+ *   stage  = 1 or 2
  *
  * Output: per-Kbar-nibble surviving counts, effective-mask count, total log2.
  */
@@ -301,7 +301,7 @@ static void compute_per_nibble_surviving(const Prop *masks, const int *eff_idx, 
     }
 }
 
-/* Joint W surviving-count analysis for 7R Stage 1.
+/* Joint W surviving-count analysis for 6r (8R-byte) Stage 1.
  * KBAR_W_NIBBLES = {6, 14, 30}: union of Kbar-nibble supports for the two weight-2
  * masks Prop 36 = {24, 57} -> {6, 14} and Prop 37 = {25, 120} -> {6, 30}.
  * For each joint candidate of 4^3 = 64: try (V, U) at each W-nibble, run all
@@ -423,7 +423,7 @@ int main(int argc, char **argv) {
     }
     printf("  Total surviving keyspace log2: 2^%.2f  (%.0fs)\n\n", log2_total, secs);
 
-    /* For 7R Stage 1, also report joint W surviving count (Kbar-nibbles {6, 14, 30}) */
+    /* For 6r (8R-byte) Stage 1, also report joint W surviving count (Kbar-nibbles {6, 14, 30}) */
     if (strcmp(attack, "6r") == 0 && stage == 1) {
         printf("Joint W surviving-count analysis (Kbar-nibbles {6,14,30}, 4^3 = 64 candidates)...\n"); fflush(stdout);
         t0 = clock();

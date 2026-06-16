@@ -417,7 +417,7 @@ two-phase attack and print `mk_keyspace length:` as the **product** Combine-A
 (Phase 1) × Combine-B (Phase 2) — e.g. $\approx 2^{32}$ for 7R byte at
 NumStr $\ge 32$ (the $N_{\overline{mk}}^\infty$ floor, $256^4 = 2^{32}$).
 Phase 1 (Stage 1+2, Combine-A) is what narrows with NumStr; the Phase-2 deeper
-props (3R/2R/1R) are key-independent (trivially balanced after `inv_S` under a
+props are key-independent (trivially balanced after `inv_S` under a
 single fault) and contribute the essentially constant $N_{\overline{mk}}^\infty$
 floor.  To characterize Phase 1 alone (faster; this is the Combine-A saturation
 the NumStr plots show), set `GIFT_SKIP_STAGE34=1` — the binary then prints only

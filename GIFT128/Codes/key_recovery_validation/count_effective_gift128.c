@@ -12,7 +12,7 @@
  * bar_U_j respectively, so the standard partial_decrypt produces the XORed-Kbar output.
  *
  * CLI:  count_effective_gift128 <attack> [n_seeds]
- *   attack: 6r or 7r
+ *   attack: 5r or 6r
  *
  * Output: stdout — Stage 1 (5R or 6R balance) + Stage 2 (4R or 5R balance).
  */
