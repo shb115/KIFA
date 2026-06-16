@@ -77,6 +77,10 @@ def run_one(exe: Path, cwd: Path, ns: int, seed: int):
 
 def trial(name: str):
     cfg = ATTACK_CONFIGS[name]
+    if not cfg["exe"].exists():
+        win = Path(str(cfg["exe"]) + ".exe")  # Windows builds carry a .exe suffix; Linux/macOS have none
+        if win.exists():
+            cfg["exe"] = win
     assert cfg["exe"].exists(), f"binary missing: {cfg['exe']}"
     # Each invocation writes to its own timestamped folder so previous
     # trial results (paper data shipped under Results/ns_trial/) are not
