@@ -1,3 +1,4 @@
+[seed]      42
 NUM_STR:    10
 Stage1_6R:  ../../difa_rent_property/6r_nibble_fault/properties_6r_nibble_fault.txt (32 props)
 Stage2_5R:  ../../difa_rent_property/6r_nibble_fault/properties_5r_nibble_fault.txt (128 props)

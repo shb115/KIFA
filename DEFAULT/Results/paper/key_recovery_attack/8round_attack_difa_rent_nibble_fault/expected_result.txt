@@ -1,3 +1,4 @@
+[seed]      1
 NUM_STR:    10
 ### 8-round key-recovery ###
 

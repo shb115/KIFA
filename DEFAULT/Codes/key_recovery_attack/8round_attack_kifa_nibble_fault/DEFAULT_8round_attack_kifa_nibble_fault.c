@@ -131,8 +131,10 @@ int main(int argc, char** argv) {
     FILE* res_f = fopen("result.txt", "w");
     FILE* ana_f = fopen("optimal_order_analysis.txt", "w");
 
+    printf("[seed]      %u\n", seed);
     printf("NUM_STR:    %d\n", g_num_str);
     printf("### 8-round key-recovery ###\n");
+    fprintf(res_f, "[seed]      %u\n", seed);
     fprintf(res_f, "NUM_STR:    %d\n", g_num_str);
     fprintf(res_f, "### 8-round key-recovery ###\n");
 

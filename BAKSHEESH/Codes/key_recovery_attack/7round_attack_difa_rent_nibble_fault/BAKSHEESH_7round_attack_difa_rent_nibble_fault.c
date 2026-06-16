@@ -546,10 +546,12 @@ int main(int argc, char** argv) {
     FILE* ana_f = fopen("optimal_order_analysis.txt", "w");
     if (!res_f || !ana_f) { perror("open output"); return 1; }
 
+    printf("[seed]      %u\n", seed);
     printf("NUM_STR:    %d\n", num_str);
     printf("Stage1_6R:  %s (%d props)\n", prop6r, g_num_props);
     printf("Stage2_5R:  %s (%d props)\n", prop5r, g_num_props2);
     printf("### 7-round key-recovery ###\n");
+    fprintf(res_f, "[seed]      %u\n", seed);
     fprintf(res_f, "NUM_STR:    %d\n", num_str);
     fprintf(res_f, "Stage1_6R:  %s (%d props)\n", prop6r, g_num_props);
     fprintf(res_f, "Stage2_5R:  %s (%d props)\n", prop5r, g_num_props2);

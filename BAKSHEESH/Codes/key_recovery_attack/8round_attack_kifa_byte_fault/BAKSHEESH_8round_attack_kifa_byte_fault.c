@@ -538,9 +538,11 @@ int main(int argc, char** argv) {
     FILE* ana_f = fopen("optimal_order_analysis.txt", "w");
     if (!res_f || !ana_f) { perror("open output"); return 1; }
 
+    printf("[seed]      %u\n", seed);
     printf("NUM_STR:    %d\n", num_str);
     printf("Stage1_n34: %s (%d props)\n", prop1, g_num_props);
     printf("Stage2_n33: %s (%d props)\n", prop2, g_num_props2);
+    fprintf(res_f, "[seed]      %u\n", seed);
     fprintf(res_f, "NUM_STR:    %d\n", num_str);
     fprintf(res_f, "Stage1_n34: %s (%d props)\n", prop1, g_num_props);
     fprintf(res_f, "Stage2_n33: %s (%d props)\n", prop2, g_num_props2);

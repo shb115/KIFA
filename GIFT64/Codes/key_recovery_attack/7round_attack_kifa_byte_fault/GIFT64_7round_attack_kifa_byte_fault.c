@@ -633,7 +633,8 @@ int main(int argc, char** argv) {
     printf("Props_4R (Stage 2, depth 8):  %d\n", g_n_s2);
     printf("Props_3R (Stage 3, depth 12): %d\n", g_n_s3);
     printf("### %d-round key-recovery (GIFT-64, UNIFIED equivalent-K̄ pattern) ###\n", ATTACK_ROUNDS);
-    fprintf(res_f, "[seed] %u  NUM_STR %d\n", seed, num_str);
+    fprintf(res_f, "[seed]      %u\n", seed);
+    fprintf(res_f, "NUM_STR:    %d\n", num_str);
     fprintf(res_f, "Props 5R/4R/3R = %d/%d/%d\n", g_n_s1, g_n_s2, g_n_s3);
 
     /* -------- Fault simulation -------- */

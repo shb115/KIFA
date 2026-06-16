@@ -59,8 +59,10 @@ int main(int argc, char** argv) {
     FILE* out = fopen("result.txt", "w");
     if(!out) { perror("fopen result.txt"); return 1; }
 
+    printf("[seed]      %u\n", seed);
     printf("NUM_STR:    %d\n", num_str);
     printf("### 8-round key-recovery ###\n");
+    fprintf(out, "[seed]      %u\n", seed);
     fprintf(out, "NUM_STR:    %d\n", num_str);
     fprintf(out, "### 8-round key-recovery ###\n");
 
