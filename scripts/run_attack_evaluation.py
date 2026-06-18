@@ -75,6 +75,7 @@ ATTACK_ENV['GIFT_SKIP_STAGE34'] = '0'
 PER_RUN_TIMEOUT = 3600   # seconds (1 hour) — generous for low-NumStr trials that need long Stage 2 search
 
 MK_RE   = re.compile(r'mk_keyspace length:\s*(.+)')
+STAGE2_RE = re.compile(r'Stage 2 surviving mk:\s*(\d+)')   # GIFT-128: Stage-2-verified final count
 LOG2_RE = re.compile(r'~\s*2\^([\d.]+)')
 LEAD_RE = re.compile(r'(\d+)')
 TIME_RE = re.compile(r'Time:\s*([\d.]+)\s*s', re.M)
@@ -82,7 +83,16 @@ TIME_RE = re.compile(r'Time:\s*([\d.]+)\s*s', re.M)
 
 # ---------------------------------------------------------------- parsing
 def parse_mk(text: str) -> tuple[str, float | None]:
-    """Returns (raw_string, log2_value).  log2=64.5 marks a keyspace > 2^64."""
+    """Returns (raw_string, log2_value).  log2=64.5 marks a keyspace > 2^64.
+
+    For GIFT-128, the Stage-2-verified 'Stage 2 surviving mk' count is the true
+    final keyspace; prefer it over the pre-verification 'mk_keyspace length'
+    (Stage-1 / Combine-A product) when present, matching ns_trial.py.
+    """
+    s2 = STAGE2_RE.search(text)
+    if s2:
+        n = int(s2.group(1))
+        return (str(n), math.log2(n) if n >= 1 else 0.0)
     m = MK_RE.search(text)
     if not m:
         return ('?', None)
