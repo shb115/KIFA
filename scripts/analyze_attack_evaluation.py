@@ -14,9 +14,11 @@ canonical way to verify the paper's numbers against the artifact's
 provided data."""
 from __future__ import annotations
 import argparse
+import math
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent  # scripts/.. -> artifact root
@@ -54,17 +56,26 @@ def summary(df: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for (cipher, attack, num_str), grp in df.groupby(['cipher', 'attack', 'num_str']):
         n   = len(grp)
-        lg  = grp['mk_log2'].dropna()
+        # Keyspace per trial: a TIMEOUT (mk_log2 is NaN) counts as a non-recovery
+        # and is mapped to +inf, so it sits above the median and is included in the
+        # denominator.  Dropping it would shrink the sample and disagree with the
+        # paper's "median over 30 trials" convention.
+        raw = grp['mk_log2'].apply(lambda x: float('inf') if pd.isna(x) else 2.0 ** x)
         t   = grp['time_sec'].dropna()
+        med = raw.median()
+        def _log2q(q):
+            with np.errstate(invalid='ignore'):  # quartile interpolation touches +inf (TIMEOUT) cells
+                v = raw.quantile(q)
+            return round(math.log2(v), 2) if math.isfinite(v) and v > 0 else None
         rows.append({
             'cipher': cipher, 'attack': attack, 'num_str': int(num_str),
             'n_seeds':         n,
-            'succ_unique_pct': round(100 * (lg < 0.5).mean(), 1) if n else 0,
-            'succ_mk_le_2_pct':round(100 * (lg <= 1.0).mean(), 1) if n else 0,
-            'succ_enum_pct':   round(100 * (lg <= 20.0).mean(), 1) if n else 0,
-            'log2_mk_median':  round(lg.median(),       2) if len(lg) else None,
-            'log2_mk_q1':      round(lg.quantile(0.25), 2) if len(lg) else None,
-            'log2_mk_q3':      round(lg.quantile(0.75), 2) if len(lg) else None,
+            'succ_unique_pct': round(100 * (raw < 2 ** 0.5).mean(), 1),
+            'succ_mk_le_2_pct':round(100 * (raw <= 2 ** 1.0).mean(), 1),
+            'succ_enum_pct':   round(100 * (raw <= 2 ** 20.0).mean(), 1),
+            'log2_mk_median':  round(math.log2(med), 2) if math.isfinite(med) and med > 0 else None,
+            'log2_mk_q1':      _log2q(0.25),
+            'log2_mk_q3':      _log2q(0.75),
             'time_median_s':   round(t.median(),        3) if len(t)  else None,
         })
     return pd.DataFrame(rows).sort_values(['cipher', 'attack', 'num_str'])

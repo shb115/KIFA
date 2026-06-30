@@ -33,7 +33,7 @@ Prop props[128];
 int num_props = 0;
 
 void load_props(const char* fn) {
-    FILE* f=fopen(fn, "r"); if(!f) return;
+    FILE* f=fopen(fn, "r"); if(!f) { perror(fn); exit(1); }
     char line[1024]; num_props = 0;
     while(fgets(line, 1024, f)) {
         if(strstr(line, "support=[")) {

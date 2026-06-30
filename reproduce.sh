@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # KIFA reproduction script.
 #
-# Builds and runs the 8 key-recovery attacks across BAKSHEESH, DEFAULT,
+# Builds and runs the 9 key-recovery attacks across BAKSHEESH, DEFAULT,
 # GIFT-128, and GIFT-64.  Per-attack outputs (result.txt and
-# optimal_order_analysis.txt) are written next to each binary, and a
-# timestamped copy is saved to <cipher>/Results/reproduce/<run-id>/<attack>/.
+# optimal_order_analysis.txt) are written next to each binary during a run,
+# then moved to <cipher>/Results/reproduce/<run-id>/<attack>/ so code dirs stay clean.
 #
 # Usage:
-#   ./reproduce.sh                                 # all 8 attacks (paper num_str)
+#   ./reproduce.sh                                 # all 9 attacks (paper num_str)
 #   ./reproduce.sh --quick                         # small num_str — verifies build + binary
-#                                                  # output format in ~1 minute total
+#                                                  # output format in ~1 minute (a few seeds run longer)
 #   ./reproduce.sh --cipher BAKSHEESH              # restrict to one cipher
 #   ./reproduce.sh --attack 7round_attack_difa_rent_nibble_fault    # restrict to one attack name
 #   ./reproduce.sh --seed 42                       # fixed PRNG seed (reproducible)
@@ -52,7 +52,7 @@ while [[ $# -gt 0 ]]; do
         --seed)    SEED="$2"; shift ;;
         --jobs)    JOBS="$2"; shift ;;
         -h|--help)
-            sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
             exit 0 ;;
         *) echo "Unknown option: $1" >&2; exit 2 ;;
     esac
@@ -66,8 +66,9 @@ done
 ATTACKS=(
     "BAKSHEESH 7round_attack_difa_rent_nibble_fault BAKSHEESH_7round_attack_difa_rent_nibble_fault.c 10  4"
     "BAKSHEESH 8round_attack_kifa_byte_fault      BAKSHEESH_8round_attack_kifa_byte_fault.c      8  4"
+    "BAKSHEESH 8round_attack_kifa_random_position_byte_fault BAKSHEESH_8round_attack_kifa_random_position_byte_fault.c 6  6"
     "DEFAULT   8round_attack_difa_rent_nibble_fault DEFAULT_8round_attack_difa_rent_nibble_fault.c   10  4"
-    "DEFAULT   8round_attack_kifa_nibble_fault    DEFAULT_8round_attack_kifa_nibble_fault.c      10  4"
+    "DEFAULT   8round_attack_kifa_nibble_fault    DEFAULT_8round_attack_kifa_nibble_fault.c       8  4"
     "GIFT128   7round_attack_kifa_nibble_fault    GIFT128_7round_attack_kifa_nibble_fault.c      20  5"
     "GIFT128   8round_attack_kifa_byte_fault      GIFT128_8round_attack_kifa_byte_fault.c        10 10"
     "GIFT64    6round_attack_kifa_nibble_fault    GIFT64_6round_attack_kifa_nibble_fault.c      128 16"
@@ -106,8 +107,8 @@ run_one() {
     ( cd "$dir" && "./$bin" "$nstr" "$seed" )
     local out="$ROOT/$cipher/Results/reproduce/$RUN_ID/$attack"
     mkdir -p "$out"
-    if [[ -f "$dir/result.txt" ]]; then cp "$dir/result.txt" "$out/"; fi
-    if [[ -f "$dir/optimal_order_analysis.txt" ]]; then cp "$dir/optimal_order_analysis.txt" "$out/"; fi
+    if [[ -f "$dir/result.txt" ]]; then mv "$dir/result.txt" "$out/"; fi
+    if [[ -f "$dir/optimal_order_analysis.txt" ]]; then mv "$dir/optimal_order_analysis.txt" "$out/"; fi
 }
 
 # 1) Build all selected attacks.  Balanced-property masks are provided
@@ -128,17 +129,17 @@ if [[ $NO_RUN -eq 1 ]]; then
     exit 0
 fi
 
-# 2) Run all selected attacks.  Each writes to its own folder; a copy is
-#    copied into <cipher>/Results/reproduce/<RUN_ID>/.
+# 2) Run all selected attacks.  Each writes to its own folder; the output is
+#    then moved into <cipher>/Results/reproduce/<RUN_ID>/.
 RUN_ID="$(date +%Y%m%d-%H%M%S)"
-echo "=== Running attacks (copies -> <cipher>/Results/reproduce/$RUN_ID/) ==="
+echo "=== Running attacks (outputs moved -> <cipher>/Results/reproduce/$RUN_ID/) ==="
 
 while read -r cipher attack src nstr; do
     run_one "$cipher" "$attack" "$src" "$nstr"
 done < <(select_attacks)
 
 echo
-echo "Done.  Copies written under <cipher>/Results/reproduce/$RUN_ID/."
+echo "Done.  Outputs moved under <cipher>/Results/reproduce/$RUN_ID/."
 
 # 3) Surviving-keyspace analysis (paper Sections 3.3 and 4):
 #    effective-mask counts and per-K̄-nibble surviving counts.

@@ -1,0 +1,20 @@
+[seed]      1
+NUM_STR:    6
+Stage1_n34: ../../kifa_property/7r_byte_fault/properties_7r_byte_fault.txt (32 props)
+Stage2_n33: ../../kifa_property/7r_byte_fault/properties_6r_posinv.txt (112 props)
+### 8-round key-recovery (KIFA) ###
+Fault bytes (random per structure): 6 2 14 10 11 9
+
+### r1_keyspace ###
+mk in r1_keyspace
+r1_keyspace length: 16 16 16 16 16 16 16 16
+
+### r2_keyspace ###
+mk in r2_keyspace
+r2_keyspace length: 32 2048
+
+### mk_keyspace ###
+mk in mk_keyspace
+mk_keyspace length: 1
+
+Time: 13.1562s

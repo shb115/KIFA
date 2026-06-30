@@ -121,17 +121,16 @@ def trial(name: str):
         w.writeheader()
         for ns in cfg["ns"]:
             ns_rows = [r for r in rows if r["ns"] == ns]
-            # Median: drop None and "> 2^64"; if all overflow, median = "> 2^64".
-            nmks_num = [r["nmk"] for r in ns_rows if isinstance(r["nmk"], int)]
+            # Median over the full sample: a TIMEOUT or "> 2^64" trial counts as a
+            # non-recovery (+inf) so it sits above the median; dropping it would
+            # shrink the sample and disagree with the paper's "median over 30".
             overflow_n = sum(1 for r in ns_rows if r["nmk"] == "> 2^64")
             uniq = sum(1 for r in ns_rows if r["nmk"] == 1)
             tos = sum(1 for r in ns_rows if r["timeout"])
-            if nmks_num:
-                med = median(nmks_num)
-            elif overflow_n:
-                med = "> 2^64"
-            else:
-                med = None
+            vals = [(float("inf") if (r["timeout"] or not isinstance(r["nmk"], int))
+                     else r["nmk"]) for r in ns_rows]
+            m = median(vals) if vals else None
+            med = "> 2^64" if m == float("inf") else (int(m) if m is not None else None)
             w.writerow({
                 "ns": ns, "n_trials": len(ns_rows),
                 "median_nmk": med, "unique_count": uniq,

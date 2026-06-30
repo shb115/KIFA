@@ -25,7 +25,9 @@ ATTACK_CONFIGS = {
     "8r": {
         "exe":   KRA / "8round_attack_kifa_byte_fault" / "BAKSHEESH_8round_attack_kifa_byte_fault",
         "cwd":   KRA / "8round_attack_kifa_byte_fault",
-        "ns":    [1, 2, 3, 4, 6, 10],
+        # NS<3 is infeasible for BAK (a d=1 fault floors the keyspace at 2^32),
+        # so the paper sweep starts at NS=3; grid matches the shipped paper data.
+        "ns":    [3, 4, 6, 8, 10, 12, 16],
         "label": "BAK 8R KIFA (FP=8, fault X_27)",
     },
 }
@@ -101,10 +103,13 @@ def trial(name: str):
         w.writeheader()
         for ns in cfg["ns"]:
             ns_rows = [r for r in rows if r["ns"] == ns]
-            nmks = [r["nmk"] for r in ns_rows if isinstance(r["nmk"], int)]
             uniq = sum(1 for r in ns_rows if r["nmk"] == 1)
             tos = sum(1 for r in ns_rows if r["timeout"])
-            med = median(nmks) if nmks else None
+            # Median over the full sample: TIMEOUT / non-numeric counts as +inf.
+            vals = [(float("inf") if (r["timeout"] or not isinstance(r["nmk"], int))
+                     else r["nmk"]) for r in ns_rows]
+            m = median(vals) if vals else None
+            med = "> 2^64" if m == float("inf") else (int(m) if m is not None else None)
             w.writerow({
                 "ns": ns, "n_trials": len(ns_rows),
                 "median_nmk": med, "unique_count": uniq,

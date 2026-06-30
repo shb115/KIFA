@@ -1,5 +1,5 @@
 [seed]      1
-NUM_STR:    10
+NUM_STR:    8
 ### 8-round key-recovery ###
 
 ### r1_keyspace ###
@@ -10,4 +10,4 @@ r1_keyspace length: 65536 65536 65536 65536
 mk in mk_keyspace
 mk_keyspace length: > 2^64
 
-Time: 4.3440s
+Time: 4.2188s

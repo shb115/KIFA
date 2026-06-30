@@ -117,10 +117,13 @@ def trial(name: str):
         w.writeheader()
         for ns in cfg["ns"]:
             ns_rows = [r for r in rows if r["ns"] == ns]
-            nmks = [r["nmk"] for r in ns_rows if isinstance(r["nmk"], int)]
             uniq = sum(1 for r in ns_rows if r["nmk"] == 1)
             tos = sum(1 for r in ns_rows if r["timeout"])
-            med = median(nmks) if nmks else None
+            # Median over the full sample: TIMEOUT / non-numeric counts as +inf.
+            vals = [(float("inf") if (r["timeout"] or not isinstance(r["nmk"], int))
+                     else r["nmk"]) for r in ns_rows]
+            m = median(vals) if vals else None
+            med = "> 2^64" if m == float("inf") else (int(m) if m is not None else None)
             w.writerow({
                 "ns": ns, "n_trials": len(ns_rows),
                 "median_nmk": med, "unique_count": uniq,

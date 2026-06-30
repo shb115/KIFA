@@ -3,11 +3,11 @@
 
 For every (cipher, attack, num_str, seed) combination, runs the attack
 binary, parses the resulting `mk_keyspace length:` line, and appends one
-row to `Results/reproduce/attack_evaluation.csv`.
+row to `<cipher>/Results/reproduce/attack_evaluation.csv`.
 
-The paper-run data lives at `Results/paper/attack_evaluation.csv` (read-only
-— do not overwrite); re-running this script writes new measurements under
-`Results/reproduce/` so the paper baseline stays intact.
+The paper-run data lives at `<cipher>/Results/paper/attack_evaluation.csv`
+(read-only — do not overwrite); re-running this script writes new measurements
+under `<cipher>/Results/reproduce/` so the paper baseline stays intact.
 
 Resumable (skips rows already present in the reproduce CSV) and parallel.
 
@@ -51,6 +51,7 @@ TRIALS: dict[tuple[str, str, str], list[int]] = {
     # Start the trial at num_str=4 to avoid uniform timeouts at num_str=2.
     ('BAKSHEESH', '7round_attack_difa_rent_nibble_fault', 'BAKSHEESH_7round_attack_difa_rent_nibble_fault'): [3, 4, 6, 8, 10, 12, 16],
     ('BAKSHEESH', '8round_attack_kifa_byte_fault',      'BAKSHEESH_8round_attack_kifa_byte_fault'):      [3, 4, 6, 8, 10, 12, 16],
+    ('BAKSHEESH', '8round_attack_kifa_random_position_byte_fault', 'BAKSHEESH_8round_attack_kifa_random_position_byte_fault'): [3, 4, 6],
     # DEFAULT (DIFA-Rent baseline + KIFA chained-search variant)
     ('DEFAULT',   '8round_attack_difa_rent_nibble_fault', 'DEFAULT_8round_attack_difa_rent_nibble_fault'):   [4, 6, 8, 10, 12, 16],
     ('DEFAULT',   '8round_attack_kifa_nibble_fault',    'DEFAULT_8round_attack_kifa_nibble_fault'):      [4, 8, 16, 32],

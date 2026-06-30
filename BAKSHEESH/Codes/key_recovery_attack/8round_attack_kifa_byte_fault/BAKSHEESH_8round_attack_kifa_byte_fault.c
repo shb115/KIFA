@@ -623,31 +623,67 @@ int main(int argc, char** argv) {
     static uint8_t surv_b[MAX_SURV][16];
     static uint8_t finals[MAX_SURV][16];
 
-    int na = run_combo(COMBO_A_GROUPS, surv_a, MAX_SURV);
-    int real_a = real_in_combo(surv_a, na, COMBO_A_GROUPS);
-    int nb = run_combo(COMBO_B_GROUPS, surv_b, MAX_SURV);
-    int real_b = real_in_combo(surv_b, nb, COMBO_B_GROUPS);
+    /* Feasibility guard: a converged (uniquely recoverable) seed reaches the
+       LS floor 2^4 per group, i.e. a per-combine candidate product of
+       (2^4)^4 = 65536; far above that the Stage-2 search (run_combo / merge
+       loop sizes) explodes to 10^7-10^9 iterations and the seed cannot yield a
+       unique key.  Cap the per-combine product so every run stays bounded. */
+    const long long SEARCH_CAP = 10000000LL;
+    long long prodA = (long long)n_alive[COMBO_A_GROUPS[0]] * n_alive[COMBO_A_GROUPS[1]]
+               * n_alive[COMBO_A_GROUPS[2]] * n_alive[COMBO_A_GROUPS[3]];
+    long long prodB = (long long)n_alive[COMBO_B_GROUPS[0]] * n_alive[COMBO_B_GROUPS[1]]
+               * n_alive[COMBO_B_GROUPS[2]] * n_alive[COMBO_B_GROUPS[3]];
+    int stage2_capped = (prodA > SEARCH_CAP || prodB > SEARCH_CAP);
+    int na = 0, nb = 0, real_a = 0, real_b = 0;
+    if (!stage2_capped) {
+        na = run_combo(COMBO_A_GROUPS, surv_a, MAX_SURV);
+        real_a = real_in_combo(surv_a, na, COMBO_A_GROUPS);
+        nb = run_combo(COMBO_B_GROUPS, surv_b, MAX_SURV);
+        real_b = real_in_combo(surv_b, nb, COMBO_B_GROUPS);
+    }
     int r2_all_in = real_a && real_b;
-    printf("%s\n", r2_all_in ? "mk in r2_keyspace" : "mk not in r2_keyspace");
-    printf("r2_keyspace length: %d %d\n", na, nb);
-    fprintf(res_f, "%s\n", r2_all_in ? "mk in r2_keyspace" : "mk not in r2_keyspace");
-    fprintf(res_f, "r2_keyspace length: %d %d\n", na, nb);
+    if (stage2_capped) {
+        printf("r2_keyspace not converged (Stage-1 candidate product %lld/%lld exceeds cap)\n", prodA, prodB);
+        printf("r2_keyspace length: %lld %lld\n", prodA, prodB);
+        fprintf(res_f, "r2_keyspace not converged (Stage-1 candidate product %lld/%lld exceeds cap)\n", prodA, prodB);
+        fprintf(res_f, "r2_keyspace length: %lld %lld\n", prodA, prodB);
+    } else {
+        printf("%s\n", r2_all_in ? "mk in r2_keyspace" : "mk not in r2_keyspace");
+        printf("r2_keyspace length: %d %d\n", na, nb);
+        fprintf(res_f, "%s\n", r2_all_in ? "mk in r2_keyspace" : "mk not in r2_keyspace");
+        fprintf(res_f, "r2_keyspace length: %d %d\n", na, nb);
+    }
 
     /* Merge -------------------------------------------------------------- */
     printf("\n### mk_keyspace ###\n");
     fprintf(res_f, "\n### mk_keyspace ###\n");
-    int nf = final_merge(surv_a, na, surv_b, nb, finals, MAX_SURV);
-    int real_in_final = 0;
-    for (int i = 0; i < nf && !real_in_final; i++) {
-        int match = 1;
-        for (int j = 0; j < 16; j++)
-            if (finals[i][j] != g_real_key_eq[j]) { match = 0; break; }
-        if (match) real_in_final = 1;
+    int nf = 0;
+    if (stage2_capped) {
+        long long big = prodA > prodB ? prodA : prodB;            /* honest lower bound (>1: non-unique) */
+        printf("mk_keyspace not converged (Stage-2 search skipped)\n");
+        printf("mk_keyspace length: %lld\n", big);
+        fprintf(res_f, "mk_keyspace not converged (Stage-2 search skipped)\n");
+        fprintf(res_f, "mk_keyspace length: %lld\n", big);
+    } else if ((long long)na * nb > SEARCH_CAP) {
+        nf = na > nb ? na : nb;                                   /* merge loop too large -> non-unique */
+        printf("mk_keyspace not converged (merge %d*%d exceeds cap)\n", na, nb);
+        printf("mk_keyspace length: %d\n", nf);
+        fprintf(res_f, "mk_keyspace not converged (merge %d*%d exceeds cap)\n", na, nb);
+        fprintf(res_f, "mk_keyspace length: %d\n", nf);
+    } else {
+        nf = final_merge(surv_a, na, surv_b, nb, finals, MAX_SURV);
+        int real_in_final = 0;
+        for (int i = 0; i < nf && !real_in_final; i++) {
+            int match = 1;
+            for (int j = 0; j < 16; j++)
+                if (finals[i][j] != g_real_key_eq[j]) { match = 0; break; }
+            if (match) real_in_final = 1;
+        }
+        printf("%s\n", real_in_final ? "mk in mk_keyspace" : "mk not in mk_keyspace");
+        printf("mk_keyspace length: %d\n", nf);
+        fprintf(res_f, "%s\n", real_in_final ? "mk in mk_keyspace" : "mk not in mk_keyspace");
+        fprintf(res_f, "mk_keyspace length: %d\n", nf);
     }
-    printf("%s\n", real_in_final ? "mk in mk_keyspace" : "mk not in mk_keyspace");
-    printf("mk_keyspace length: %d\n", nf);
-    fprintf(res_f, "%s\n", real_in_final ? "mk in mk_keyspace" : "mk not in mk_keyspace");
-    fprintf(res_f, "mk_keyspace length: %d\n", nf);
 
     double elapsed = (double)(clock() - t0) / CLOCKS_PER_SEC;
     printf("\nTime: %.4fs\n", elapsed);

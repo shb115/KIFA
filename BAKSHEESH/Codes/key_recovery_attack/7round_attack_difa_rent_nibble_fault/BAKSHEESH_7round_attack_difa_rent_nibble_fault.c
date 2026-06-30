@@ -23,11 +23,11 @@
  *              property is enforced.
  *
  * CLI:
- *   difa_rent_nibble_fault [num_str [prop6r [prop5r]]]
+ *   difa_rent_nibble_fault [num_str [seed]]
  *     num_str  : number of input-set structures (paper default 6)
- *     prop6r   : Stage 1 6R-BIZ property file
- *     prop5r   : Stage 2 5R-BIZ property file
- *   defaults point at ../../difa_rent_property/6r_nibble_fault/ .
+ *     seed     : PRNG seed (default: current time)
+ *   property files are hardcoded to
+ *   ../../difa_rent_property/6r_nibble_fault/properties_{6r,5r}_nibble_fault.txt .
  *
  * Outputs `result.txt` and `optimal_order_analysis.txt` in the cwd.
  */

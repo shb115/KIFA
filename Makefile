@@ -1,7 +1,7 @@
 # KIFA artifact — top-level orchestrator.
 #
 # High-level targets (run from artifact root):
-#   make                         build all 8 attack binaries
+#   make                         build all 9 attack binaries
 #   make build                   alias for the default target
 #   make validation              build effective-mask / surviving tools
 #   make cipher-ref              build standalone reference cipher binaries (optional)

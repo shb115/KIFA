@@ -31,7 +31,7 @@ typedef struct { int support[4], size; } Prop;
 Prop props[32];
 int props_group[32];
 void load_props(const char* fn) {
-    FILE* f=fopen(fn, "r"); if(!f) return;
+    FILE* f=fopen(fn, "r"); if(!f) { perror(fn); exit(1); }
     char line[256]; int n=-1, g=-1;
     while(fgets(line, 256, f)) {
         if(line[0]=='[' && sscanf(line, "[Prop %d] group=%d", &n, &g)==2) {

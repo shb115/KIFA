@@ -2,21 +2,22 @@
 
 Reference C implementations, balanced-property data files, and trial
 data for the KIFA paper.  KIFA integrates the kernel-based
-balanced-property miner of Hwang et al. into the DIFA framework and
+balanced-property miner of Hwang et al. into the DiFA framework and
 extends the fault penetration (FP — number of rounds covered after the
-fault) on every GIFT-family cipher analysed.
+fault) on BAKSHEESH and GIFT-128, while reproducing (without improving on)
+prior work on GIFT-64 and DEFAULT.
 
 The artifact covers four ciphers — **BAKSHEESH**, **GIFT-128**,
 **GIFT-64**, **DEFAULT** — under a unified equivalent-key K̄ peeling
-structure, unified output format, and unified CLI
+structure, output format, and CLI
 (`./<attack-name> [num_str [seed]]`).
 
 | Cipher    | Prior best       | Prior FP | KIFA (this work)    | KIFA FP | $N_{\overline{mk}}^\infty$ |
 | --------- | ---------------- | -------: | --------------------- | --------: | ------------: |
-| BAKSHEESH | DIFA-Rent (2025) |        7 | 8R                    |     **8** |             1 |
-| GIFT-128  | ToFA (CHES 2025) |        5 | 7R nibble / 8R byte   |   **7/8** |             1 |
-| GIFT-64   | ToFA (CHES 2025) |        4 | 7R byte               |     **7** |        $2^{32}$ |
-| DEFAULT   | MIFA (CHES 2026) |        8 | 8R reproduces baseline; 9R / 10R require a multi-group joint search ($\approx 2^{128}$) and remain impractical | 8 | — |
+| BAKSHEESH | DIFA-Rent (2025) |        7 | 8R (random / random-position byte) | **8** | 1 |
+| GIFT-128  | ToFA (TCHES 2025) |        5 | 7R nibble / 8R byte   |   **7/8** |             1 |
+| GIFT-64   | DiFA (ACNS 2023) |        7 | 7R byte (reproduces DiFA — no improvement) | 7 | $2^{32}$ |
+| DEFAULT   | MIFA (ePrint 2025) |        8 | 8R reproduces baseline; 9R / 10R require a multi-group joint search ($\approx 2^{128}$) and remain impractical | 8 | — |
 
 ---
 
@@ -26,14 +27,14 @@ structure, unified output format, and unified CLI
 | --- | --- |
 | **FP** (Fault Penetration) | Number of cipher rounds covered after the fault injection — paper Section 1 |
 | **NumStr** / **$N_S$** | Number of independent fault structures used in the attack (one structure per random base plaintext) |
-| **CCP** (Coupon-Collector Problem) | Convention for fault counts: building one structure of size $|\mathcal{C}|$ requires $|\mathcal{C}| \cdot H_{|\mathcal{C}|-1}$ fault injections on average ($\approx 53$ for nibble, $\approx 1567$ for byte) |
+| **CCP** (Coupon-Collector Problem) | Convention for fault counts: building one structure of size $\vert\mathcal{C}\vert$ requires $\vert\mathcal{C}\vert \cdot H_{\vert\mathcal{C}\vert-1}$ fault injections on average ($\approx 53$ for nibble, $\approx 1567$ for byte) |
 | **$N_{\overline{mk}}$** | Master-key candidate space remaining after the attack; $N_{\overline{mk}} = 1$ = unique recovery |
 | **$N_{\overline{mk}}^\infty$** | Lower bound on $N_{\overline{mk}}$ as $\mathsf{NumStr} \to \infty$ |
 | **Active bits / weight** | The nonzero coordinates of a balanced-property mask; Hamming weight = count of active bits |
 | **Effective mask test** | Per-mask binary classification: does the mask reject at least one wrong key? (paper Section 3.2) |
 | **$N_{\overline{mk}}^\infty$ test** | Joint key-candidate-space enumeration: returns the surviving-keyspace size (paper Section 3.3.2) |
-| **KIFA** | This work — kernel-mined property extension of DIFA |
-| **DIFA-Rent** | Prior work — MILP+LS extension of DIFA (Ghosh et al., ePrint 2025/2053) |
+| **KIFA** | This work — kernel-mined property extension of DiFA |
+| **DIFA-Rent** | Prior work — MILP+LS extension of DiFA (Ghosh et al., ePrint 2025/2053) |
 
 ---
 
@@ -70,16 +71,17 @@ structure, unified output format, and unified CLI
 ├── BAKSHEESH/
 │   ├── Codes/
 │   │   ├── cipher_ref/baksheesh_ref.c                    # standalone reference cipher (not used by the attacks; verifies primitives)
-│   │   ├── kifa_property/                              # KIFA balanced-property masks the attacks read; the mining code that produced them is not included (its method is paper Section 3)
+│   │   ├── kifa_property/                              # KIFA balanced-property masks the attacks read (DEFAULT also ships §5 deeper-round reference masks no attack reads — see its entry below); the mining code that produced them is not included (its method is paper Section 3)
 │   │   │   ├── 6r_nibble_fault/
 │   │   │   │   └── properties_{5,6}r_nibble_fault.txt    # mask supports with inv P applied
 │   │   │   └── 7r_byte_fault/
-│   │   │       └── properties_{6,7}r_byte_fault.txt
+│   │   │       └── properties_{6,7}r_byte_fault.txt, properties_6r_posinv.txt  # _posinv: position-invariant masks read by the random-position byte attack
 │   │   ├── difa_rent_property/                           # masks reproduced from DIFA-Rent
 │   │   │   └── 6r_nibble_fault/properties_{5,6}r_nibble_fault.txt
 │   │   ├── key_recovery_attack/
 │   │   │   ├── 7round_attack_difa_rent_nibble_fault/{BAKSHEESH_7round_attack_difa_rent_nibble_fault.c,Makefile}  # DIFA-Rent 7R baseline
-│   │   │   └── 8round_attack_kifa_byte_fault/{BAKSHEESH_8round_attack_kifa_byte_fault.c,Makefile}            # KIFA 8R (paper Section 4.1)
+│   │   │   ├── 8round_attack_kifa_byte_fault/{BAKSHEESH_8round_attack_kifa_byte_fault.c,Makefile}            # KIFA 8R random byte (paper Section 4.1)
+│   │   │   └── 8round_attack_kifa_random_position_byte_fault/{BAKSHEESH_8round_attack_kifa_random_position_byte_fault.c,Makefile}  # KIFA 8R random-position byte (paper Section 4.1)
 │   │   ├── key_recovery_validation/                      # effective-mask + surviving-keyspace tools
 │   │   │   ├── Makefile
 │   │   │   ├── count_effective_bak_stage1.c
@@ -99,13 +101,13 @@ structure, unified output format, and unified CLI
 │
 ├── GIFT128/ (parallel layout; no difa_rent_property/ — both attacks are KIFA: 7round_attack_kifa_nibble_fault + 8round_attack_kifa_byte_fault)
 ├── GIFT64/  (parallel layout; no difa_rent_property/ — both attacks are KIFA: 6round_attack_kifa_nibble_fault + 7round_attack_kifa_byte_fault)
-└── DEFAULT/ (no key_recovery_validation/ or ns_trial/ — paper §5 is a structural discussion, not a NumStr sweep; attacks: 8round_attack_difa_rent_nibble_fault + 8round_attack_kifa_nibble_fault)
+└── DEFAULT/ (no key_recovery_validation/ or ns_trial/ — paper §5 is a structural discussion, not a NumStr sweep; attacks: 8round_attack_difa_rent_nibble_fault + 8round_attack_kifa_nibble_fault; kifa_property/ also ships §5 deeper-round reference masks 8r_nibble_fault/ + 9r_byte_fault/ that no attack reads)
 ```
 
 The `Codes/` subtree holds source code together with the balanced-property
 `.txt` files the attacks read.  `Results/paper/` holds the original
 paper-run baseline (do not overwrite).  `Results/reproduce/` is gitignored
-and collects locally-generated outputs: `reproduce.sh` output copies, new
+and collects locally-generated outputs: `reproduce.sh` per-run outputs, new
 `ns_trial.py` runs, and `scripts/run_attack_evaluation.py` measurements.
 Per-run attack outputs land in
 `Codes/key_recovery_attack/<attack>/result.txt` (also gitignored).
@@ -143,13 +145,32 @@ gcc 13.2.0, GNU make 4.3, Python 3.10, pandas 2.x.  There are no
 platform-specific code paths, so any Linux or macOS system (including
 WSL on Windows) with the dependencies above should work.
 
+**Determinism & cross-platform reproducibility.** Each run draws the random
+master key, the base plaintexts, and (for the random-position attack) the
+fault byte positions from the C standard-library PRNG — `srand(seed)` /
+`rand()`, seeded by the `seed` argument (default: wall-clock time).  Because
+libc `rand()` produces different sequences on different platforms and
+compilers, a given `seed` selects a *different* random instance on, e.g.,
+Linux vs Windows vs macOS.  Consequently the exact per-seed output — the
+per-group survivor counts, the intermediate `mk_keyspace length`, the run
+time, and hence the byte content of the `expected_result.txt` references — is
+platform-specific.  **Platform-independent** are (i) the structural quantities
+— the fault penetration and the $N_{\overline{mk}}^\infty$ floor — which are
+deterministic on any platform, and (ii) the 30-seed aggregate statistics
+(median $N_{\overline{mk}}$, success rates), which reproduce up to the sampling
+variance of drawing a fresh set of random instances.  The shipped
+`Results/paper/` reference data corresponds to the Ubuntu run (see **Tested
+on**); regenerate an `expected_result.txt` on your own platform for a
+byte-exact local comparison, and pass a fixed `--seed` for a reproducible
+single run.
+
 ---
 
 ## Usage
 
 `make` is the primary entry point for all common workflows.
 The end-to-end "build + run every attack at the paper-default $N_S$,
-then copy each result aside" pipeline lives in `reproduce.sh`; `make
+then move each result aside" pipeline lives in `reproduce.sh`; `make
 reproduce` calls it under the hood, and you can also invoke
 `./reproduce.sh` directly with the same flags.
 
@@ -162,11 +183,12 @@ elsewhere):
 | Attack                        | NumStr | Run time |
 | ----------------------------- | -----: | -------: |
 | BAKSHEESH 7R DIFA-Rent nibble |     10 |   < 1 s  |
-| BAKSHEESH 8R KIFA byte      |      8 |  ~ 15 s  |
+| BAKSHEESH 8R KIFA byte      |      8 |  ~ 7 s   |
+| BAKSHEESH 8R KIFA random-pos byte | 6 |  ~ 11 s  |
 | DEFAULT 8R DIFA-Rent nibble   |     10 |   < 1 s  |
-| DEFAULT 8R KIFA nibble      |     10 |   ~ 5 s  |
+| DEFAULT 8R KIFA nibble      |      8 |   ~ 4 s  |
 | GIFT-128 7R KIFA nibble     |     20 |   < 1 s  |
-| GIFT-128 8R KIFA byte       |     10 |   ~ 5 s  |
+| GIFT-128 8R KIFA byte       |     10 |   ~ 10 s |
 | GIFT-64 6R KIFA nibble      |    128 |   < 1 s  |
 | GIFT-64 7R KIFA byte        |     32 |   < 1 s  |
 
@@ -177,16 +199,16 @@ script — it does not merely compile):
 
 | Script run                                       | `make` shortcut        | Time      | What it does                                            |
 | ------------------------------------------------ | ---------------------- | --------: | ------------------------------------------------------ |
-| `./reproduce.sh --quick`                         | `make reproduce-quick` | ~45 s     | build, then run all 8 attacks once at minimal NumStr (smoke test) |
-| `./reproduce.sh`                                 | `make reproduce`       | ~40 s     | build, then run all 8 attacks once at the paper NumStr  |
+| `./reproduce.sh --quick`                         | `make reproduce-quick` | ~45 s     | build, then run all 9 attacks once at minimal NumStr (smoke test) |
+| `./reproduce.sh`                                 | `make reproduce`       | ~40 s     | build, then run all 9 attacks once at the paper NumStr  |
 | `python3 scripts/run_attack_evaluation.py --quick`| `make trial-quick`     | ~1 min    | 5 seeds × largest NumStr per attack                    |
 | `python3 scripts/run_attack_evaluation.py`        | `make trial`           | ~1 – 2 hr | 30 seeds × full NumStr range (rough estimate)          |
 | `python3 scripts/analyze_attack_evaluation.py`    | `make analyze`         | ~3 s      | summarize the CSVs into one table                      |
 
-Only the full trial is long: it runs the binaries ~1.6k times, and some
-low-NumStr BAKSHEESH / DEFAULT cells are slow.  It is **resumable** —
+Only the full trial is long: it runs the binaries ~1.8k times, and some
+low-NumStr BAKSHEESH cells are slow (a few can hit the timeout).  It is **resumable** —
 interrupt with Ctrl-C and re-run, and rows already in
-`Results/reproduce/attack_evaluation.csv` are skipped, so you can do it in
+`<cipher>/Results/reproduce/attack_evaluation.csv` are skipped, so you can do it in
 chunks.  Functional checks usually only need the smoke tests above.  The
 `--jobs N` flag (default 4) sets how many runs go at once; see the note
 below.
@@ -196,7 +218,7 @@ below.
 Compile the binaries (no attacks run yet):
 
 ```bash
-make                          # build all 8 attack binaries
+make                          # build all 9 attack binaries
 make validation               # build effective-mask / surviving tools
 make BAKSHEESH                # one cipher only (also DEFAULT, GIFT128, GIFT64)
 make clean                    # remove all binaries (incl. stray .exe)
@@ -273,19 +295,20 @@ The summary has one row per `(cipher, attack, num_str)`.  Column meanings:
 | Column | Meaning |
 | --- | --- |
 | `n_seeds` | total runs in the cell (**includes** any `TIMEOUT` / unparsed rows) |
-| `succ_unique_pct` | % of *parsed* runs with $N_{\overline{mk}} = 1$ (i.e. $\log_2 N_{\overline{mk}} < 0.5$) |
-| `succ_mk_le_2_pct` | % of *parsed* runs with $N_{\overline{mk}} \le 2$ |
-| `succ_enum_pct` | % of *parsed* runs with $N_{\overline{mk}} \le 2^{20}$ (brute-forceable) |
-| `log2_mk_median` / `_q1` / `_q3` | median / quartiles of $\log_2 N_{\overline{mk}}$ over parsed runs |
+| `succ_unique_pct` | % of all runs with $N_{\overline{mk}} = 1$ (i.e. $\log_2 N_{\overline{mk}} < 0.5$) |
+| `succ_mk_le_2_pct` | % of all runs with $N_{\overline{mk}} \le 2$ |
+| `succ_enum_pct` | % of all runs with $N_{\overline{mk}} \le 2^{20}$ (brute-forceable) |
+| `log2_mk_median` / `_q1` / `_q3` | median / quartiles of $\log_2 N_{\overline{mk}}$ over all runs (a TIMEOUT counts as $N_{\overline{mk}} = +\infty$) |
 | `time_median_s` | median per-run wall clock |
 
-**Denominator note.** The `succ_*` percentages are computed over runs whose
-`mk_keyspace` line parsed; `TIMEOUT` rows (empty `mk_log2`) are still counted
-in `n_seeds` but excluded from the percentages.  So in a cell that contains
-TIMEOUT rows — only the very-low-NumStr BAKSHEESH / GIFT-128 cells —
-`succ_unique_pct` describes the runs that *finished*, not all `n_seeds`.  At
-every NumStr the paper actually reports there are no TIMEOUTs, so the two
-denominators coincide there.
+**TIMEOUT handling.** A `TIMEOUT` run (empty `mk_log2`) is a non-recovery,
+mapped to $N_{\overline{mk}} = +\infty$.  It counts in `n_seeds`, against every
+`succ_*` percentage, and as the largest value when taking the median and
+quartiles, so every statistic is over the full `n_seeds` — matching the paper's
+"median over 30 random trials" convention.  A few paper-reported cells do
+contain a TIMEOUT (e.g. GIFT-128 7R at NumStr 1, and 8R at NumStr 5); these are
+counted, not dropped, so `analyze_attack_evaluation.py` reproduces the paper's
+numbers exactly.
 
 ### attack_evaluation.csv schema
 
@@ -298,7 +321,7 @@ Each `<cipher>/Results/{paper,reproduce}/attack_evaluation.csv` row records one
 | `attack`   | attack directory name, e.g. `8round_attack_kifa_byte_fault` |
 | `num_str`  | NumStr ($N_S$) — number of independent fault structures |
 | `seed`     | PRNG seed (1-indexed) |
-| `mk_raw`   | the binary's raw `mk_keyspace length:` line — one of: integer count (`1`, `16 64`, …), `> 2^64` (keyspace too large to count in 64 bits), or `~ 2^X.Y` |
+| `mk_raw`   | the binary's final keyspace size — from its `mk_keyspace length:` line (for GIFT-128, the Stage-2-verified `Stage 2 surviving mk:` count is used instead) — one of: a single integer count (`1`, `256`, `65536`, …), `> 2^64` (keyspace too large to count in 64 bits), or `~ 2^X.Y (> 2^64)` |
 | `mk_log2`  | numeric $\log_2 N_{\overline{mk}}$ derived from `mk_raw`.  Sentinel `64.5` marks a `> 2^64` keyspace |
 | `time_sec` | per-run wall clock (binary's own `Time:` line if present, else subprocess wall clock) |
 | `status`   | run outcome (table below) |
@@ -340,27 +363,33 @@ re-run.
 ### BAKSHEESH (paper Section 4.1)
 
 35-round cipher on 128-bit blocks, S-box has linear-structure subspace
-$|\mathrm{LS}(\mathrm{S})| = 2$ (dimension $d = 1$).  The KIFA attack
-targets the last 8 rounds with a random byte fault at byte 0 of $X_{27}$
-(input-structure size $2^8 = 256$).
+$|\mathrm{LS}(\mathrm{S})| = 2$ (dimension $d = 1$).  The KIFA attacks
+target the last 8 rounds (FP = 8, input-structure size $2^8 = 256$) under
+two byte fault models: a **random byte** fault fixed at byte 0 of $X_{27}$,
+and a **random-position byte** fault whose injection position is also randomized.
 
-**Attack code**: `BAKSHEESH/Codes/key_recovery_attack/8round_attack_kifa_byte_fault/BAKSHEESH_8round_attack_kifa_byte_fault.c`
-(stage-wise single-round key guess; multi-group active bits of the
-7R/6R balanced-property masks make a joint two-round guess infeasible — paper Section 4.1).
+**Attack code**:
+- `BAKSHEESH/Codes/key_recovery_attack/8round_attack_kifa_byte_fault/BAKSHEESH_8round_attack_kifa_byte_fault.c` (random byte fault, fixed at byte 0 of $X_{27}$; paper Section 4.1)
+- `BAKSHEESH/Codes/key_recovery_attack/8round_attack_kifa_random_position_byte_fault/BAKSHEESH_8round_attack_kifa_random_position_byte_fault.c` (random-position byte fault — injection position randomized; paper Section 4.1)
+
+Both use a stage-wise single-round key guess; multi-group active bits of the
+7R/6R balanced-property masks make a joint two-round guess infeasible (paper Section 4.1).
 
 | Run | Command | Expected outcome |
 | --- | --- | --- |
-| Smoke (1 seed) | `cd BAKSHEESH/Codes/key_recovery_attack/8round_attack_kifa_byte_fault && ./BAKSHEESH_8round_attack_kifa_byte_fault 4 1` | $N_{\overline{mk}} = 1$, $\approx 14$s |
-| Paper Section 4.1 NumStr range | `python3 scripts/run_attack_evaluation.py --cipher BAKSHEESH --attack 8round_attack_kifa_byte_fault` | rows at NumStr=3,4,6,8,10,12,16; 30 seeds each |
+| Smoke — random byte (1 seed) | `cd BAKSHEESH/Codes/key_recovery_attack/8round_attack_kifa_byte_fault && ./BAKSHEESH_8round_attack_kifa_byte_fault 4 1` | $N_{\overline{mk}} = 1$, $\approx 14$s |
+| Smoke — random-position byte (1 seed) | `cd BAKSHEESH/Codes/key_recovery_attack/8round_attack_kifa_random_position_byte_fault && ./BAKSHEESH_8round_attack_kifa_random_position_byte_fault 6 1` | $N_{\overline{mk}} = 1$, $\approx 11$s |
+| Paper Section 4.1 range (random byte) | `python3 scripts/run_attack_evaluation.py --cipher BAKSHEESH --attack 8round_attack_kifa_byte_fault` | rows at NumStr=3,4,6,8,10,12,16; 30 seeds each |
+| Paper Section 4.1 range (random-position) | `python3 scripts/run_attack_evaluation.py --cipher BAKSHEESH --attack 8round_attack_kifa_random_position_byte_fault` | rows at NumStr=3,4,6; 30 seeds each |
 | DIFA-Rent 7R baseline | `cd BAKSHEESH/Codes/key_recovery_attack/7round_attack_difa_rent_nibble_fault && ./BAKSHEESH_7round_attack_difa_rent_nibble_fault 10 1` | $N_{\overline{mk}} = 1$, $\approx 0.8$s |
 
-**Paper data source**: `BAKSHEESH/Results/paper/attack_evaluation.csv` — 232 rows for
-`8round_attack_kifa_byte_fault` at NumStr ∈ {3, 4, 6, 8, 10, 12, 16}, 30 seeds each.
-The `Results/paper/ns_trial/{trial,summary}_8r.csv` files hold additional
-NumStr=1 measurements (mostly TIMEOUT — paper-irrelevant boundary check
-showing the attack cannot filter the key space with too little data).  DEFAULT has no
-`ns_trial/` directory because paper §5 reports only the structural
-discussion, not a NumStr sweep.
+**Paper data source**: `BAKSHEESH/Results/paper/attack_evaluation.csv` — for
+`8round_attack_kifa_byte_fault`, 210 rows at NumStr ∈ {3, 4, 6, 8, 10, 12, 16}
+(30 seeds each) plus 22 NumStr=1 TIMEOUT boundary rows (too little data to
+filter the key space — paper-irrelevant); for
+`8round_attack_kifa_random_position_byte_fault`, 90 rows at NumStr ∈ {3, 4, 6}
+(30 seeds each).  The `Results/paper/ns_trial/{trial,summary}_8r.csv` files
+aggregate the random-byte attack across NumStr ∈ {3, 4, 6, 8, 10, 12, 16}.
 
 **Surviving-keyspace analysis** (paper Section 3.3):
 ```bash
@@ -386,7 +415,7 @@ under a nibble fault and FP = 8 under a byte fault.
 
 Fault-position note (paper Section 4.2): nibble 0 / byte 0 yield the largest
 number of balanced properties across all 32 / 16 candidate positions
-(see paper Section 4.2 Table 2 for the per-position counts).
+(stated in the paper's Section 4.2 prose; there is no per-position table).
 
 | Run | Command | Expected outcome |
 | --- | --- | --- |
@@ -394,7 +423,7 @@ number of balanced properties across all 32 / 16 candidate positions
 | 8R byte smoke | `./GIFT128_8round_attack_kifa_byte_fault 10 1` (in `8round_attack_kifa_byte_fault/`) | $N_{\overline{mk}} = 1$ |
 | Paper Section 4.2 trial | `python3 scripts/run_attack_evaluation.py --cipher GIFT128` | per-attack NumStr ranges |
 
-**Paper Table 2 source**: `GIFT128/Results/paper/attack_evaluation.csv` — `7round_attack_kifa_nibble_fault` at NumStr ∈ {1, 2, 5, 10, 15, 20, 30, 50}, `8round_attack_kifa_byte_fault` at NumStr ∈ {1, 2, 3, 4, 5, 10, 15, 20, 30}, 30 seeds each.
+**Paper Table 6 (GIFT-128 results) source**: `GIFT128/Results/paper/attack_evaluation.csv` — `7round_attack_kifa_nibble_fault` at NumStr ∈ {1, 2, 5, 10, 15, 20, 30, 50}, `8round_attack_kifa_byte_fault` at NumStr ∈ {1, 2, 3, 4, 5, 10, 15, 20, 30}, 30 seeds each.
 
 ### GIFT-64 (paper Section 4.3)
 
@@ -417,7 +446,7 @@ two-phase attack and print `mk_keyspace length:` as the **product** Combine-A
 (Phase 1) × Combine-B (Phase 2) — e.g. $\approx 2^{32}$ for 7R byte at
 NumStr $\ge 32$ (the $N_{\overline{mk}}^\infty$ floor, $256^4 = 2^{32}$).
 Phase 1 (Stage 1+2, Combine-A) is what narrows with NumStr; the Phase-2 deeper
-props are key-independent (trivially balanced after `inv_S` under a
+properties are key-independent (trivially balanced after `inv_S` under a
 single fault) and contribute the essentially constant $N_{\overline{mk}}^\infty$
 floor.  To characterize Phase 1 alone (faster; this is the Combine-A saturation
 the NumStr plots show), set `GIFT_SKIP_STAGE34=1` — the binary then prints only
@@ -432,7 +461,7 @@ also measured directly by the surviving-keyspace tools below
 | 6R nibble (variant) | `./GIFT64_6round_attack_kifa_nibble_fault 128 1` (in `6round_attack_kifa_nibble_fault/`) | $N_{\overline{mk}} \approx 2^{47}$ (floor; paper-excluded) |
 | Paper Section 4.3 trial | `python3 scripts/run_attack_evaluation.py --cipher GIFT64` | NumStr ranges |
 
-**Paper Table 3 source**: `GIFT64/Results/paper/attack_evaluation.csv` and
+**GIFT-64 data source** (the paper has no GIFT-64 results table — §4.3 omits the details): `GIFT64/Results/paper/attack_evaluation.csv` and
 `GIFT64/Results/paper/ns_trial/{trial,summary}_{6r_nibble,7r_byte}.csv`.
 
 **Surviving-keyspace analysis** (paper Section 3.3):
@@ -470,10 +499,14 @@ practical attack per Section 5, so no source is included):
 
 Both 8R variants stay at $N_{\overline{mk}} \ge 2^{64}$ across all tested seeds —
 this is the structural limit discussed in paper Section 5, not an artifact bug.
-The deeper-round (9R/10R) KIFA masks discussed in the same section
-exist but their multi-group supports require a 32-nibble joint search
-($\approx 2^{128}$ guesses), so they are documented in the paper but not
-implemented here.
+The deeper-round (9R/10R) KIFA masks discussed in the same section exist
+but their multi-group supports require a 32-nibble joint search
+($\approx 2^{128}$ guesses), so no compiled attack uses them.  They ship as
+reference data for Section 5's mask counts under
+`DEFAULT/Codes/kifa_property/`: `8r_nibble_fault/` (8-round masks, the
+FP = 9 setup) and `9r_byte_fault/` (9-round byte-fault masks, the FP = 10
+setup), each with `nullity: 32`; the 8R attack itself reads only
+`7r_nibble_fault/` (64 masks).
 
 ---
 
@@ -481,8 +514,9 @@ implemented here.
 
 | Paper claim | Artifact source | Reproduce command |
 | --- | --- | --- |
-| Table 1 (comparison): KIFA $N_{\overline{mk}}$ + FP for each cipher | (this README, comparison table at the top) | aggregated from per-cipher `Results/paper/attack_evaluation.csv` |
-| Section 4.1 BAK 8R: NumStr=3 → 56.7%, NumStr=4 → 76.7%, NumStr=6 → 100% | `BAKSHEESH/Results/paper/attack_evaluation.csv` filtered by `attack=8round_attack_kifa_byte_fault` | `python3 scripts/run_attack_evaluation.py --cipher BAKSHEESH` |
+| Table 1 (comparison): KIFA $N_{\overline{mk}}$ + FP — paper Table 1 covers BAKSHEESH + GIFT-128; the README table at the top extends it to all four ciphers | (this README, comparison table at the top) | aggregated from per-cipher `Results/paper/attack_evaluation.csv` |
+| Section 4.1 BAK 8R random byte: NumStr=3 → 56.7%, NumStr=4 → 76.7%, NumStr=6 → 100% | `BAKSHEESH/Results/paper/attack_evaluation.csv` filtered by `attack=8round_attack_kifa_byte_fault` | `python3 scripts/run_attack_evaluation.py --cipher BAKSHEESH` |
+| Section 4.1 BAK 8R random-position: NumStr=3 → 50% (median $N_{\overline{mk}}$ 1.5), NumStr=4 → 76.7%, NumStr=6 → 100% | same, filtered by `attack=8round_attack_kifa_random_position_byte_fault` | (above) |
 | Section 4.2 GIFT-128 7R nibble: NumStr=5 → $N_{\overline{mk}} \approx 2^{29}$, NumStr=10 → 73.3%, NumStr=20 → 100% | `GIFT128/Results/paper/attack_evaluation.csv` filtered by `attack=7round_attack_kifa_nibble_fault` | `python3 scripts/run_attack_evaluation.py --cipher GIFT128` |
 | Section 4.2 GIFT-128 8R byte: NumStr=3 → $N_{\overline{mk}} \approx 2^{30}$, NumStr=4 → 80%, NumStr=10 → 100% | same, filtered by `attack=8round_attack_kifa_byte_fault` | (above) |
 | Section 4.3 GIFT-64 7R byte: NumStr=32 → $N_{\overline{mk}}^\infty = 2^{32}$ | `GIFT64/Results/paper/ns_trial/summary_7r_byte.csv` + `GIFT64/Results/paper/attack_evaluation.csv` | `python3 GIFT64/Codes/ns_trial/ns_trial.py 7r_byte` |
@@ -499,19 +533,22 @@ script concatenates these and prints a cross-cipher summary table:
 
 ```text
    cipher                   attack  num_str  n_seeds  succ_unique_pct  log2_mk_median
-BAKSHEESH      7round_attack_difa_rent_nibble_fault        3       30              3.4           11.00
+BAKSHEESH      7round_attack_difa_rent_nibble_fault        3       30              3.3           11.00
 BAKSHEESH      7round_attack_difa_rent_nibble_fault       10       30             66.7            0.00
 BAKSHEESH      7round_attack_difa_rent_nibble_fault       16       30             96.7            0.00
-BAKSHEESH        8round_attack_kifa_byte_fault        3       30             56.7            0.00     ← paper Section 4.1
+BAKSHEESH        8round_attack_kifa_byte_fault        3       30             56.7            0.00     ← paper Section 4.1 (random byte)
 BAKSHEESH        8round_attack_kifa_byte_fault        4       30             76.7            0.00
 BAKSHEESH        8round_attack_kifa_byte_fault        6       30            100.0            0.00
+BAKSHEESH 8round_attack_kifa_random_position_byte_fault  3   30             50.0            0.58     ← paper Section 4.1 (random-position)
+BAKSHEESH 8round_attack_kifa_random_position_byte_fault  4   30             76.7            0.00
+BAKSHEESH 8round_attack_kifa_random_position_byte_fault  6   30            100.0            0.00
   GIFT128 7round_attack_kifa_nibble_fault        5       30              3.3           29.00     ← paper Section 4.2
   GIFT128 7round_attack_kifa_nibble_fault       10       30             73.3            0.00
   GIFT128 7round_attack_kifa_nibble_fault       20       30            100.0            0.00
   GIFT128        8round_attack_kifa_byte_fault        3       30              0.0           30.30     ← paper Section 4.2
   GIFT128        8round_attack_kifa_byte_fault        4       30             80.0            0.00
   GIFT128        8round_attack_kifa_byte_fault       10       30            100.0            0.00
-   GIFT64        7round_attack_kifa_byte_fault       32       30              0.0           32.16     ← paper Section 4.3
+   GIFT64        7round_attack_kifa_byte_fault       32       30              0.0           32.17     ← paper Section 4.3
    GIFT64        7round_attack_kifa_byte_fault       64       30              0.0           32.00     ($N_{\overline{mk}}^\infty = 2^{32}$)
    GIFT64        7round_attack_kifa_byte_fault      128       30              0.0           32.00
 ```
