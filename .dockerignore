@@ -1,0 +1,11 @@
+# Keep the build context (and image) clean and anonymous.
+.git
+.gitignore
+.gitattributes
+**/Results/reproduce/
+**/*.o
+**/*.exe
+**/result.txt
+**/optimal_order_analysis.txt
+Dockerfile
+.dockerignore
