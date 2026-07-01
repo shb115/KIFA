@@ -34,6 +34,13 @@ structure, output format, and CLI
 | **KIFA** | This work — kernel-mined property extension of DiFA |
 | **DIFA-Rent** | Prior work — MILP+LS extension of DiFA (Ghosh et al., ePrint 2025/2053) |
 
+**Note on fault counts.** The simulator builds each fault structure by deterministically
+enumerating all values (256 for a byte structure, 16 for a nibble), so it does not incur
+the coupon-collector cost. The CCP injection counts above (≈ 53 per nibble structure,
+≈ 1,567 per byte structure) are an analytical estimate of the real-hardware cost of
+*collecting* those distinct values via random fault injection, applied to the structure
+count for the Table 1 comparison — not a quantity the code itself measures.
+
 ---
 
 ## Table of Contents
@@ -45,7 +52,7 @@ structure, output format, and CLI
    - [BAKSHEESH (paper Section 4.1)](#baksheesh-paper-section-41)
    - [GIFT-128 (paper Section 4.2)](#gift-128-paper-section-42)
    - [GIFT-64 (paper Section 4.3)](#gift-64-paper-section-43)
-   - [DEFAULT (paper Section 5 discussion)](#default-paper-section-5-discussion)
+   - [DEFAULT (paper Section 4.4)](#default-paper-section-44)
 5. [Paper Tables ↔ Artifact Mapping](#paper-tables--artifact-mapping)
 6. [Reproducing Cross-cipher Results](#reproducing-cross-cipher-results)
 7. [License](#license)
@@ -69,7 +76,7 @@ structure, output format, and CLI
 ├── BAKSHEESH/
 │   ├── Codes/
 │   │   ├── cipher_ref/baksheesh_ref.c                    # standalone reference cipher (not used by the attacks; verifies primitives)
-│   │   ├── kifa_property/                              # KIFA balanced-property masks the attacks read (DEFAULT also ships §5 deeper-round reference masks no attack reads — see its entry below); the mining code that produced them is not included (its method is paper Section 3)
+│   │   ├── kifa_property/                              # KIFA balanced-property masks the attacks read (DEFAULT also ships §4.4 deeper-round reference masks no attack reads — see its entry below); the mining code that produced them is not included (its method is paper Section 3)
 │   │   │   ├── 6r_nibble_fault/
 │   │   │   │   └── properties_{5,6}r_nibble_fault.txt    # mask supports with inv P applied
 │   │   │   └── 7r_byte_fault/
@@ -99,7 +106,7 @@ structure, output format, and CLI
 │
 ├── GIFT128/ (parallel layout; no difa_rent_property/ — both attacks are KIFA: 7round_attack_kifa_nibble_fault + 8round_attack_kifa_byte_fault)
 ├── GIFT64/  (parallel layout; no difa_rent_property/ — both attacks are KIFA: 6round_attack_kifa_nibble_fault + 7round_attack_kifa_byte_fault)
-└── DEFAULT/ (no key_recovery_validation/ or ns_trial/ — paper §5 is a structural discussion, not a NumStr sweep; attacks: 8round_attack_difa_rent_nibble_fault + 8round_attack_kifa_nibble_fault; kifa_property/ also ships §5 deeper-round reference masks 8r_nibble_fault/ + 9r_byte_fault/ that no attack reads)
+└── DEFAULT/ (no key_recovery_validation/ or ns_trial/ — paper §4.4 is a structural discussion, not a NumStr sweep; attacks: 8round_attack_difa_rent_nibble_fault + 8round_attack_kifa_nibble_fault; kifa_property/ also ships §4.4 deeper-round reference masks 8r_nibble_fault/ + 9r_byte_fault/ that no attack reads)
 ```
 
 The `Codes/` subtree holds source code together with the balanced-property
@@ -332,7 +339,7 @@ Each `<cipher>/Results/{paper,reproduce}/attack_evaluation.csv` row records one
 | `attack`   | attack directory name, e.g. `8round_attack_kifa_byte_fault` |
 | `num_str`  | NumStr ($N_S$) — number of independent fault structures |
 | `seed`     | PRNG seed (1-indexed) |
-| `mk_raw`   | the binary's final keyspace size — from its `mk_keyspace length:` line (for GIFT-128, the Stage-2-verified `Stage 2 surviving mk:` count is used instead) — one of: a single integer count (`1`, `256`, `65536`, …), `> 2^64` (keyspace too large to count in 64 bits), or `~ 2^X.Y (> 2^64)` |
+| `mk_raw`   | the binary's final keyspace size — from its `mk_keyspace length:` line (for GIFT-128, the Stage-2-verified `Stage 2 surviving mk:` count is used instead when Stage 2 runs; see the Stage-2 note below) — one of: a single integer count (`1`, `256`, `65536`, …), `> 2^64` (keyspace too large to count in 64 bits), or `~ 2^X.Y (> 2^64)` |
 | `mk_log2`  | numeric $\log_2 N_{mk}$ derived from `mk_raw`.  Sentinel `64.5` marks a `> 2^64` keyspace |
 | `time_sec` | per-run wall clock (binary's own `Time:` line if present, else subprocess wall clock) |
 | `status`   | run outcome (table below) |
@@ -347,6 +354,20 @@ Each `<cipher>/Results/{paper,reproduce}/attack_evaluation.csv` row records one
 | `PARSE_FAIL`  | exited 0 but `mk_keyspace` line not found in stdout |
 | `NO_BINARY`   | binary not built (run `make` first) |
 | `ERROR`       | other subprocess exception |
+
+**Stage-2 enumeration (GIFT-128 only).**  The GIFT-128 attacks are two-stage.
+Stage 1 filters the per-group key candidates to a surviving keyspace; Stage 2
+then enumerates those survivors, lifts each to a master key, and verifies it
+against deeper balanced properties.  The simulator runs Stage 2 only when the
+Stage-1 keyspace is small enough to enumerate (at most $2^{22}$ candidates;
+`mk_total <= 1ULL << 22` in the code).  At low NumStr the Stage-1 keyspace is
+much larger, so Stage 2 is skipped and `mk_raw` reports the Stage-1
+`mk_keyspace length`.  The low-NumStr GIFT-128 rows (for example
+$N_{mk} \approx 2^{29}$ at NumStr=5 and $2^{30}$ at NumStr=3) are therefore
+Stage-1-only, while the $N_{mk}=1$ rows are the full two-stage result.  This is
+a simulator enumeration limit, not an attack limitation.  At low data the
+attacker brute-forces the Stage-1 survivors directly.  The BAKSHEESH, DEFAULT,
+and GIFT-64 attacks do not use this step.
 
 **Timeout criterion.**  Each individual run is given **3600 s (1 hour)**;
 if the attack binary has not finished by then it is killed and the row is
@@ -424,7 +445,7 @@ under a nibble fault and FP = 8 under a byte fault.
 - `GIFT128/Codes/key_recovery_attack/7round_attack_kifa_nibble_fault/GIFT128_7round_attack_kifa_nibble_fault.c` (FP = 7, nibble fault at nibble 0 of $X_{33}$)
 - `GIFT128/Codes/key_recovery_attack/8round_attack_kifa_byte_fault/GIFT128_8round_attack_kifa_byte_fault.c` (FP = 8, byte fault at byte 0 of $X_{32}$)
 
-Fault-position note (paper Section 4.2): nibble 0 / byte 0 yield the largest
+Fault-position note (paper Section 4.2): nibble 0 / byte 0 give the largest
 number of balanced properties across all 32 / 16 candidate positions
 (stated in the paper's Section 4.2 prose; there is no per-position table).
 
@@ -438,10 +459,10 @@ number of balanced properties across all 32 / 16 candidate positions
 
 ### GIFT-64 (paper Section 4.3)
 
-28-round cipher on 64-bit blocks.  KIFA **reproduces, without improving on,**
-DiFA's integral fault attack on GIFT-64; paper §4.3 omits the details, so this
-artifact ships the two attack variants for completeness rather than as a
-headline result:
+28-round cipher on 64-bit blocks.  On GIFT-64 the kernel miner finds no
+additional or deeper-round balanced properties, so KIFA offers no improvement
+over DiFA; paper §4.3 omits the details, and this artifact ships the two attack
+variants for completeness rather than as a headline result:
 
 - `GIFT64/Codes/key_recovery_attack/7round_attack_kifa_byte_fault/` (paper main, byte fault)
 - `GIFT64/Codes/key_recovery_attack/6round_attack_kifa_nibble_fault/` (6R nibble variant)
@@ -451,7 +472,7 @@ directory's own `Makefile`); the validation tools under
 `GIFT64/Codes/key_recovery_validation/` run via `./reproduce.sh --surviving-analysis`.
 See paper §4.3 for the analysis.
 
-### DEFAULT (paper Section 5 discussion)
+### DEFAULT (paper Section 4.4)
 
 80-round cipher $E_{\mathsf{DL}} \circ E_{\mathsf{DC}} \circ E_{\mathsf{DL}}$ with $|\mathrm{LS}|=4$
 ($d = 2$).  KIFA finds 8R balanced properties at $X_{R-1}$ matching the
@@ -461,16 +482,16 @@ multi-group supports require a 32-nibble joint search ($2^{128}$ guesses)
 included as compilable code.
 
 **Attack code** (8R variants only — 9R/10R KIFA does not produce a
-practical attack per Section 5, so no source is included):
+practical attack per Section 4.4, so no source is included):
 - `DEFAULT/Codes/key_recovery_attack/8round_attack_difa_rent_nibble_fault/DEFAULT_8round_attack_difa_rent_nibble_fault.c` (DIFA-Rent 8R baseline)
 - `DEFAULT/Codes/key_recovery_attack/8round_attack_kifa_nibble_fault/DEFAULT_8round_attack_kifa_nibble_fault.c` (KIFA 8R chained-search variant)
 
 Both 8R variants stay at $N_{mk} \ge 2^{64}$ across all tested seeds —
-this is the structural limit discussed in paper Section 5, not an artifact bug.
+this is the structural limit discussed in paper Section 4.4, not an artifact bug.
 The deeper-round (9R/10R) KIFA masks discussed in the same section exist
 but their multi-group supports require a 32-nibble joint search
 ($\approx 2^{128}$ guesses), so no compiled attack uses them.  They ship as
-reference data for Section 5's mask counts under
+reference data for Section 4.4's mask counts under
 `DEFAULT/Codes/kifa_property/`: `8r_nibble_fault/` (8-round masks, the
 FP = 9 setup) and `9r_byte_fault/` (9-round byte-fault masks, the FP = 10
 setup), each with `nullity: 32`; the 8R attack itself reads only

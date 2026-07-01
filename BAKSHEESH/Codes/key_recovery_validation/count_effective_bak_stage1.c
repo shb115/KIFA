@@ -8,7 +8,10 @@
  * Cipher primitives mirror BAKSHEESH/Codes/cipher_ref/baksheesh_ref.c
  *
  * CLI:  count_effective_bak_stage1 [n_seeds]
- * Output: stdout -- effective indices + count for Stage 1 (and the simple Stage 2 baseline).
+ * Output: stdout -- effective indices + count for Stage 1 only.  (Stage 2 is
+ *         measured by count_effective_bak_stage2 using the attack's
+ *         weighted-nibble-joint enumeration; see paper Section 4.1 /
+ *         8r_stage2_n2000_C.txt.)
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -255,7 +258,7 @@ static int sanity_check(Prop *masks, int n_masks, int stage, int n_test) {
 int main(int argc, char **argv) {
     int n_seeds = (argc > 1) ? atoi(argv[1]) : 50;
     bks_init();
-    printf("# BAK 8R attack effective mask count (C, LS-residual shift)\n");
+    printf("# BAK 8R Stage 1 effective mask count (C, LS-residual shift)\n");
     printf("# Convention: paper section 4.1 'single-nibble LS-residual shift'\n");
     printf("# LS_ALPHA = 0x%x\n", LS_ALPHA);
     printf("# n_seeds = %d\n", n_seeds);
@@ -279,19 +282,9 @@ int main(int argc, char **argv) {
     } else printf("  SANITY FAIL\n");
     fflush(stdout);
 
-    /* Stage 2: 6R at X_33 (126 props) */
-    int n2 = load_props("../kifa_property/7r_byte_fault/properties_6r_byte_fault.txt", masks, MAX_PROPS);
-    printf("\nStage 2 (6R, %d props at X_33):\n", n2);
-    fflush(stdout);
-    if (sanity_check(masks, n2, 2, 3)) {
-        clock_t t0 = clock();
-        int n_eff = count_effective(masks, n2, 2, n_seeds, eff_indices);
-        double secs = (double)(clock() - t0) / CLOCKS_PER_SEC;
-        printf("  effective: %d / %d  (%.0fs)\n", n_eff, n2, secs);
-        printf("  effective indices: [");
-        for (int i = 0; i < n_eff; i++) printf("%d%s", eff_indices[i], i < n_eff - 1 ? ", " : "");
-        printf("]\n");
-    } else printf("  SANITY FAIL\n");
-
+    /* Stage 2 (6R at X_33) is NOT measured here: this tool's single-nibble
+     * LS-residual-shift enumeration is the Stage-1 convention only.  The
+     * attack's Stage 2 uses a weighted-nibble joint enumeration, measured by
+     * count_effective_bak_stage2 (94/126; paper Section 4.1). */
     return 0;
 }
