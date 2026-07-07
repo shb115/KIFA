@@ -1,6 +1,6 @@
 #include <stdint.h>
 #include <stdio.h>
-#include <string.h>  // memcpy 사용
+#include <string.h>  // for memcpy
 
 #define BAKSHEESH_ROUND 35
 
@@ -32,20 +32,20 @@ void baksheesh_player(uint8_t s[16])
 
     for (i=0;i<128;i++)
     {
-        int src_byte = i / 8;   // 원본 바이트 위치
-        int src_bit = i % 8;    // 원본 비트 위치
+        int src_byte = i / 8;   // source byte
+        int src_bit = i % 8;    // source bit
 
-        int dest_byte = baksheesh_bit_perm[i] / 8;  // 목적지 바이트 위치
-        int dest_bit = baksheesh_bit_perm[i] % 8;   // 목적지 비트 위치
+        int dest_byte = baksheesh_bit_perm[i] / 8;  // destination byte
+        int dest_bit = baksheesh_bit_perm[i] % 8;   // destination bit
 
-        // 원본 배열에서 비트 읽기
+        // read the bit from the source
         uint8_t bit = (s[src_byte] >> src_bit) & 1;
 
-        // 새로운 위치에 비트 쓰기
+        // write the bit to its new position
         tmp[dest_byte] |= (bit << dest_bit);
     }
 
-    // 결과 복사
+    // copy the result back
     memcpy(s, tmp, 16);
 }
 
@@ -110,22 +110,22 @@ void baksheesh_enc(uint8_t c[16], const uint8_t p[16], const uint8_t rk[36][16])
 void baksheesh_key_schedule(uint8_t rk[36][16], const uint8_t mk[16]) {
     int i, j;
 
-    // 1) 마스터 키 바이트 순서 반전 (rk[0]의 0번째 비트가 전체 LSB가 되도록)
+    // 1) reverse the master-key byte order (so bit 0 of rk[0] is the overall LSB)
     uint8_t mk_t[16];
     for (i = 0; i < 16; i++) {
         mk_t[i] = mk[15 - i];
     }
 
-    // rk[0] ← 반전된 마스터 키
+    // rk[0] <- reversed master key
     memcpy(rk[0], mk_t, 16);
 
-    // 2) rk[1] ~ rk[35] 생성: 128비트 전체를 1비트 오른쪽 순환
+    // 2) derive rk[1..35]: rotate the full 128 bits right by 1
     for (i = 1; i < 36; i++) {
         for (j = 0; j < 16; j++) {
             uint8_t curr     = rk[i - 1][j];
-            uint8_t next_b   = rk[i - 1][(j + 1) % 16];   // 다음 바이트의 LSB를 가져옴
-            uint8_t shifted  =  curr >> 1;                // 같은 바이트에서 낮은 쪽으로 1비트 이동
-            uint8_t carry_in = (next_b & 0x01) << 7;      // 다음 바이트 LSB → 이 바이트 MSB
+            uint8_t next_b   = rk[i - 1][(j + 1) % 16];   // LSB of the next byte
+            uint8_t shifted  =  curr >> 1;                // shift down 1 bit within the same byte
+            uint8_t carry_in = (next_b & 0x01) << 7;      // next byte's LSB becomes this byte's MSB
 
             rk[i][j] = shifted | carry_in;
         }
