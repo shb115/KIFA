@@ -445,9 +445,13 @@ under a nibble fault and FP = 8 under a byte fault.
 - `GIFT128/Codes/key_recovery_attack/7round_attack_kifa_nibble_fault/GIFT128_7round_attack_kifa_nibble_fault.c` (FP = 7, nibble fault at nibble 0 of $X_{33}$)
 - `GIFT128/Codes/key_recovery_attack/8round_attack_kifa_byte_fault/GIFT128_8round_attack_kifa_byte_fault.c` (FP = 8, byte fault at byte 0 of $X_{32}$)
 
-Fault-position note (paper Section 4.2): nibble 0 / byte 0 give the largest
-number of balanced properties across all 32 / 16 candidate positions
-(stated in the paper's Section 4.2 prose; there is no per-position table).
+Fault-position note (paper Section 4.2): for the byte fault, the number of
+6-round balanced properties is position-dependent, ranging from 20 to 38 across
+the 16 byte positions and maximal (38) at byte 0; the full per-position mining
+scan is in `GIFT128/Codes/kifa_property/6r_byte_position_scan/` (16 positions,
+one folder each; see its `README.txt`). The nibble-fault properties are the same
+division properties DiFA analyzes, and fixing any position makes them effective,
+so nibble 0 is a representative fixed choice (no separate per-position scan).
 
 | Run | Command | Expected outcome |
 | --- | --- | --- |
@@ -508,6 +512,7 @@ setup), each with `nullity: 32`; the 8R attack itself reads only
 | Section 4.1 BAK 8R random-position: NumStr=3 → 50% (median $N_{mk}$ 1.5), NumStr=4 → 76.7%, NumStr=6 → 100% | same, filtered by `attack=8round_attack_kifa_random_position_byte_fault` | (above) |
 | Section 4.2 GIFT-128 7R nibble: NumStr=5 → $N_{mk} \approx 2^{29}$, NumStr=10 → 73.3%, NumStr=20 → 100% | `GIFT128/Results/paper/attack_evaluation.csv` filtered by `attack=7round_attack_kifa_nibble_fault` | `python3 scripts/run_attack_evaluation.py --cipher GIFT128` |
 | Section 4.2 GIFT-128 8R byte: NumStr=3 → $N_{mk} \approx 2^{30}$, NumStr=4 → 80%, NumStr=10 → 100% | same, filtered by `attack=8round_attack_kifa_byte_fault` | (above) |
+| Section 4.2 GIFT-128 byte fault: balanced-property count per byte position (20–38 across 16 positions, max 38 at position 0) | `GIFT128/Codes/kifa_property/6r_byte_position_scan/byte{00..15}/summary.txt` (`validated_basis_masks`) | kernel miner (method: paper Section 3) |
 | Section 3.2 effective-mask test results | GIFT-128/GIFT-64 `<cipher>/Results/paper/key_recovery_validation/*_effective_masks_*.txt`, BAKSHEESH `8r_stage1_ls_n2000_C.txt` and `8r_stage2_n2000_C.txt`, DEFAULT none | `./reproduce.sh --surviving-analysis` |
 | Section 3.3 $N_{mk}^\infty$ test | `GIFT128/Results/paper/key_recovery_validation/{5R_S1,5R_S2,6R_S1}_surviving_*.txt`; `GIFT64/Results/paper/key_recovery_validation/{4,5}r_S{1..4}_surviving_*.txt` | `./reproduce.sh --surviving-analysis` |
 
