@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""NS trial for BAK 8R KIFA attack (Phase A — paper data).
+r"""NS trial for BAK 8R KIFA attack (sweep behind the Results/baseline/ns_trial CSVs; no paper number comes from it).
 
 Output parsing: Nmk from `mk_keyspace length: N` line (single number).
 
@@ -26,7 +26,8 @@ ATTACK_CONFIGS = {
         "exe":   KRA / "8round_attack_kifa_byte_fault" / "BAKSHEESH_8round_attack_kifa_byte_fault",
         "cwd":   KRA / "8round_attack_kifa_byte_fault",
         # NS<3 is infeasible for BAK (a d=1 fault floors the keyspace at 2^32),
-        # so the paper sweep starts at NS=3; grid matches the shipped paper data.
+        # so this sweep starts at NS=3 (the paper's Table 2 starts at NS=4); the grid
+        # matches the shipped Results/baseline/ns_trial CSVs.
         "ns":    [3, 4, 6, 8, 10, 12, 16],
         "label": "BAK 8R KIFA (FP=8, fault X_27)",
     },
@@ -70,7 +71,7 @@ def trial(name: str):
             cfg["exe"] = win
     assert cfg["exe"].exists(), f"binary missing: {cfg['exe']}"
     # Each invocation writes to its own timestamped folder so previous
-    # trial results (paper data shipped under Results/ns_trial/) are not
+    # trial results (earlier data shipped under Results/baseline/ns_trial/) are not
     # overwritten.  Override via KIFA_RUN_ID env var to share a tag.
     run_id = os.environ.get("KIFA_RUN_ID") or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     results_dir = CIPHER_ROOT / "Results" / "reproduce" / "ns_trial" / run_id

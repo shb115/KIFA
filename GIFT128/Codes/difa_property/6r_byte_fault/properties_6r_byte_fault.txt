@@ -1,0 +1,83 @@
+# ARM A (DiFA, ACNS 2023) -- GIFT-128 6R, byte fault at X_32, byte 0.  STAGE 1, applied at X_38.
+# Balanced single output bits from milp/Results/gift/milp_gurobi.json key r6_b0.
+# Count 36 = rank 36, all weight 1.
+# The kernel ships 38 rows; its 2 extra rows are weight-2 ([24,57] and [25,120]).
+#
+# Supports are POST-P bit indices, the same coordinate as the kernel-miner
+# property file this file replaces.  Rows are linearly independent over GF(2)
+# and every row is a mask that was itself mined/derived -- no Gaussian-reduced
+# combinations.  Loader contract: MAX_PROPS = 128, one support line per property.
+# No comment line in this header contains the loader's token.
+
+[Prop 0] weight=1
+    support=[8]
+[Prop 1] weight=1
+    support=[9]
+[Prop 2] weight=1
+    support=[12]
+[Prop 3] weight=1
+    support=[16]
+[Prop 4] weight=1
+    support=[17]
+[Prop 5] weight=1
+    support=[20]
+[Prop 6] weight=1
+    support=[21]
+[Prop 7] weight=1
+    support=[32]
+[Prop 8] weight=1
+    support=[36]
+[Prop 9] weight=1
+    support=[40]
+[Prop 10] weight=1
+    support=[41]
+[Prop 11] weight=1
+    support=[44]
+[Prop 12] weight=1
+    support=[48]
+[Prop 13] weight=1
+    support=[49]
+[Prop 14] weight=1
+    support=[52]
+[Prop 15] weight=1
+    support=[53]
+[Prop 16] weight=1
+    support=[56]
+[Prop 17] weight=1
+    support=[64]
+[Prop 18] weight=1
+    support=[65]
+[Prop 19] weight=1
+    support=[68]
+[Prop 20] weight=1
+    support=[69]
+[Prop 21] weight=1
+    support=[72]
+[Prop 22] weight=1
+    support=[76]
+[Prop 23] weight=1
+    support=[80]
+[Prop 24] weight=1
+    support=[81]
+[Prop 25] weight=1
+    support=[84]
+[Prop 26] weight=1
+    support=[85]
+[Prop 27] weight=1
+    support=[88]
+[Prop 28] weight=1
+    support=[97]
+[Prop 29] weight=1
+    support=[101]
+[Prop 30] weight=1
+    support=[104]
+[Prop 31] weight=1
+    support=[108]
+[Prop 32] weight=1
+    support=[112]
+[Prop 33] weight=1
+    support=[113]
+[Prop 34] weight=1
+    support=[116]
+[Prop 35] weight=1
+    support=[117]

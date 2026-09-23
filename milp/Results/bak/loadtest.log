@@ -1,0 +1,3 @@
+milp_property/7r_byte_fault/properties_7r_byte_fault.txt   loaded  32 props (max 128)  weights: w3=32  out-of-range supports: 0  truncated: no
+milp_property/7r_byte_fault/properties_6r_byte_fault.txt   loaded 126 props (max 128)  weights: w1=124 w2=2  out-of-range supports: 0  truncated: no
+milp_property/7r_byte_fault/properties_6r_posinv.txt       loaded 112 props (max 128)  weights: w1=96 w2=16  out-of-range supports: 0  truncated: no

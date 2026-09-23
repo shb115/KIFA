@@ -1,0 +1,95 @@
+# GIFT-128 6R balanced properties, byte fault at byte 12 of X_32 (complete mined set).
+# Mined by MILP: two-subset bit-based division property (Xiang et al.
+# ASIACRYPT 2016 model, linear-mask absorption into the last S-box layer),
+# Gurobi 13.0.3; 480 feasibility solves (32 output S-boxes x 15 nonzero lambda).
+# Infeasible => balanced for every key.  The method is sound but not complete,
+# so this is what MILP mines, not everything that is balanced.
+# Masks are single-S-box in pre-P coordinates.
+# Supports are POST-P (P-translated), matching the artifact's own
+# properties_*_byte_fault.txt convention.
+# 42 of 42 mined masks listed (complete mined set).
+
+[Prop 0] weight=2
+    support=[0, 33]
+[Prop 1] weight=2
+    support=[1, 96]
+[Prop 2] weight=1
+    support=[64]
+[Prop 3] weight=1
+    support=[32]
+[Prop 4] weight=1
+    support=[68]
+[Prop 5] weight=1
+    support=[36]
+[Prop 6] weight=1
+    support=[8]
+[Prop 7] weight=1
+    support=[104]
+[Prop 8] weight=1
+    support=[72]
+[Prop 9] weight=1
+    support=[105]
+[Prop 10] weight=2
+    support=[72, 105]
+[Prop 11] weight=1
+    support=[40]
+[Prop 12] weight=1
+    support=[73]
+[Prop 13] weight=2
+    support=[40, 73]
+[Prop 14] weight=1
+    support=[12]
+[Prop 15] weight=1
+    support=[108]
+[Prop 16] weight=1
+    support=[76]
+[Prop 17] weight=1
+    support=[109]
+[Prop 18] weight=2
+    support=[76, 109]
+[Prop 19] weight=1
+    support=[44]
+[Prop 20] weight=1
+    support=[77]
+[Prop 21] weight=2
+    support=[44, 77]
+[Prop 22] weight=2
+    support=[16, 49]
+[Prop 23] weight=2
+    support=[17, 112]
+[Prop 24] weight=1
+    support=[80]
+[Prop 25] weight=1
+    support=[48]
+[Prop 26] weight=2
+    support=[24, 57]
+[Prop 27] weight=2
+    support=[25, 120]
+[Prop 28] weight=1
+    support=[88]
+[Prop 29] weight=1
+    support=[121]
+[Prop 30] weight=2
+    support=[88, 121]
+[Prop 31] weight=1
+    support=[56]
+[Prop 32] weight=1
+    support=[89]
+[Prop 33] weight=2
+    support=[56, 89]
+[Prop 34] weight=2
+    support=[28, 61]
+[Prop 35] weight=2
+    support=[29, 124]
+[Prop 36] weight=1
+    support=[92]
+[Prop 37] weight=1
+    support=[125]
+[Prop 38] weight=2
+    support=[92, 125]
+[Prop 39] weight=1
+    support=[60]
+[Prop 40] weight=1
+    support=[93]
+[Prop 41] weight=2
+    support=[60, 93]

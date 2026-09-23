@@ -1,17 +1,27 @@
 #!/usr/bin/env python3
-"""KIFA paper — concat per-cipher attack_evaluation.csv files and print a
+"""KIFA paper -- concat per-cipher attack_evaluation.csv files and print a
 cross-cipher summary table.
 
-Reads each cipher's `<cipher>/Results/paper/attack_evaluation.csv` (original
-paper-run data) by default, or `<cipher>/Results/reproduce/attack_evaluation.csv`
-with --reproduce, and prints one row per (cipher, attack, num_str) with
-n_seeds, success-rate thresholds, median/IQR of log2(mk_keyspace), and
-median wall-clock time.
+Reads each cipher's paper-side CSV by default, or
+`<cipher>/Results/reproduce/attack_evaluation.csv` with --reproduce, and prints
+one row per (cipher, attack, num_str) with n_seeds, success-rate thresholds,
+median/IQR of log2(mk_keyspace), and median wall-clock time.
 
-The paper's tables (Table 1 comparison, Table 4.1/4.2/4.3 per-cipher
-results) are sourced from the paper-side CSVs; this script is the
-canonical way to verify the paper's numbers against the artifact's
-provided data."""
+Which paper-side CSV
+--------------------
+BAKSHEESH and GIFT-128 ship TWO paper-side CSVs:
+
+    attack_evaluation_acns.csv    the re-measured runs THIS PAPER QUOTES
+    attack_evaluation.csv         the earlier baseline, kept for comparison
+                                  and measured with an earlier version of
+                                  this artifact
+
+This script prefers `attack_evaluation_acns.csv` wherever it exists, so the
+default output is the paper's own numbers.  Pass --baseline to read the old
+files instead.  GIFT-64 and DEFAULT were not re-measured and have only the one CSV;
+their columns are a subset of the new schema, which pandas concatenates with
+NaN in the two added columns.  See "Which CSV the paper quotes" in README.md.
+"""
 from __future__ import annotations
 import argparse
 import math
@@ -23,16 +33,23 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent  # scripts/.. -> artifact root
 CIPHERS = ('BAKSHEESH', 'DEFAULT', 'GIFT128', 'GIFT64')
-
-def cipher_csv(cipher: str, source: str) -> Path:
-    return ROOT / cipher / 'Results' / source / 'attack_evaluation.csv'
+KEY = ['cipher', 'attack', 'num_str', 'seed']
 
 
-def load(source: str) -> pd.DataFrame:
+def cipher_csv(cipher: str, source: str, baseline: bool) -> Path:
+    d = ROOT / cipher / 'Results' / source
+    if source == 'paper' and not baseline:
+        acns = d / 'attack_evaluation_acns.csv'
+        if acns.exists():
+            return acns
+    return d / 'attack_evaluation.csv'
+
+
+def load(source: str, baseline: bool = False) -> pd.DataFrame:
     """Concat all per-cipher attack_evaluation.csv files into one DataFrame."""
     frames = []
     for cipher in CIPHERS:
-        path = cipher_csv(cipher, source)
+        path = cipher_csv(cipher, source, baseline)
         if not path.exists():
             print(f'[skip] {path.relative_to(ROOT)} not found')
             continue
@@ -40,9 +57,22 @@ def load(source: str) -> pd.DataFrame:
         print(f'[load] {len(sub):>4} rows from {path.relative_to(ROOT)}')
         frames.append(sub)
     if not frames:
-        sys.exit(f'no CSVs found under {source}/ — '
+        sys.exit(f'no CSVs found under {source}/ -- '
                  f'run run_attack_evaluation.py to produce reproduce-side data')
     df = pd.concat(frames, ignore_index=True)
+    # A (cipher, attack, num_str, seed) is one trial and must appear once.  The
+    # shipped GIFT-128 CSV has three seeds recorded twice in the 8R byte /
+    # NumStr=4 cell (seeds 1, 14 and 24, re-run late in the campaign; both
+    # copies agree on the result and differ only in wall time).  Left in, that
+    # cell reads 33 trials and 75.8% instead of 30 and 73.3%.  Keep the first
+    # occurrence and say so, rather than quietly averaging a seed twice.
+    dup = df.duplicated(subset=KEY, keep='first')
+    if dup.any():
+        print(f'[dedup] {int(dup.sum())} duplicate (cipher, attack, num_str, seed) '
+              f'row(s) dropped, keeping the first of each:')
+        for _, r in df.loc[dup, KEY].iterrows():
+            print(f'        {r.cipher} {r.attack} num_str={r.num_str} seed={r.seed}')
+        df = df.loc[~dup].reset_index(drop=True)
     # Drop ERROR rows (keep TIMEOUT — informative)
     df = df[df['status'] != 'ERROR']
     df['mk_log2']  = pd.to_numeric(df['mk_log2'],  errors='coerce')
@@ -86,9 +116,18 @@ def main() -> int:
                                   formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--reproduce', action='store_true',
                     help='read Results/reproduce/attack_evaluation.csv instead of paper/')
+    ap.add_argument('--baseline', action='store_true',
+                    help='read the earlier baseline attack_evaluation.csv even '
+                         'where a re-measured attack_evaluation_acns.csv exists')
     args = ap.parse_args()
     source = 'reproduce' if args.reproduce else 'paper'
-    df = load(source)
+    if args.baseline and args.reproduce:
+        sys.exit('--baseline applies to the paper-side CSVs; drop --reproduce')
+    if not args.reproduce:
+        print('[source] %s'
+              % ('the earlier baseline CSVs (--baseline)' if args.baseline
+                 else 're-measured CSVs where present (the numbers this paper quotes)'))
+    df = load(source, baseline=args.baseline)
     s  = summary(df)
     print(s.to_string(index=False))
     return 0

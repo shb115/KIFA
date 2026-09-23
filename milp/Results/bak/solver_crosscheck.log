@@ -1,0 +1,5 @@
+r=6 byte= 0 : gurobi 464, glpk 464, IDENTICAL: True  (glpk 1.0s)
+r=6 byte= 9 : gurobi 464, glpk 464, IDENTICAL: True  (glpk 1.0s)
+r=7 byte= 0 : gurobi  32, glpk  32, IDENTICAL: True  (glpk 73.5s)
+r=7 byte= 3 : gurobi  32, glpk  32, IDENTICAL: True  (glpk 62.8s)
+r=7 byte=15 : gurobi  32, glpk  32, IDENTICAL: True  (glpk 61.6s)

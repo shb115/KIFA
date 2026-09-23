@@ -4,8 +4,9 @@
  * For each Kbar-nibble j, tries each (V, U) candidate value of (bar_V_j, bar_U_j)
  * and counts how many candidates pass parity = 0 against every effective mask
  * across all n_seeds fault structures.  The surviving count per nibble is the
- * empirical asymptotic Nmk^infty restricted to that nibble; the product across
- * 32 nibbles gives the lower bound on the surviving Kbar keyspace.
+ * number of candidate values of that nibble that no effective mask filters on
+ * any of the n_seeds structures; the product across 32 nibbles gives the lower
+ * bound on the surviving Kbar keyspace.
  *
  * Kbar = P^{-1}(K).  Each Kbar-nibble j holds the 2 unknowns (bar_V_j, bar_U_j)
  * at Kbar-bit positions 4j+1 and 4j+2; these are the K-unknowns that the inv-S

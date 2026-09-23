@@ -7,8 +7,17 @@
  *   Joint enumerate Kbar candidates over these weighted nibbles (16^|wn| candidates).
  *   Mask is effective iff at least one wrong candidate gives parity != base_par.
  *
- * Verifies paper §4.1 Stage 2 substage counts: N_A = 21/28, N_B = 22/30, N_merge = 94/126.
+ * Verifies paper §4.1 Stage 2 substage counts:
+ *   fixed-position attack  (properties_6r_byte_fault.txt, 126 masks): N_A = 21/28, N_B = 22/30, N_merge = 94/126
+ *   random-position attack (properties_6r_posinv.txt,     112 masks): N_A = 21/28, N_B =  8/16, N_merge = 80/112
  * Structurally usable in the recovery procedure: kifa_byte_fault.c build_stage2_ctx.
+ *
+ * Usage:  count_effective_bak_stage2 [n_seeds [property_file]]
+ *   n_seeds        simulated (key, structure) pairs tried per mask (default 50; the paper uses 2000)
+ *   property_file  Stage-2 property file, relative to this directory
+ *                  (default ../kifa_property/7r_byte_fault/properties_6r_byte_fault.txt;
+ *                   the random-position attack uses ../kifa_property/7r_byte_fault/properties_6r_posinv.txt)
+ * Every simulated structure faults byte FAULT_BYTE = 0, for either property file.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -299,8 +308,13 @@ static int sanity_check(Prop *masks, int n_masks, int stage, int n_test) {
     return 1;
 }
 
+#define PROP_DIR    "../kifa_property/7r_byte_fault/"
+#define PROP_FIXED  PROP_DIR "properties_6r_byte_fault.txt"   /* fixed-position attack, 126 masks */
+#define PROP_POSINV PROP_DIR "properties_6r_posinv.txt"       /* random-position attack, 112 masks */
+
 int main(int argc, char **argv) {
     int n_seeds = (argc > 1) ? atoi(argv[1]) : 50;
+    const char *prop_file = (argc > 2) ? argv[2] : PROP_FIXED;
     bks_init();
     int A_GROUPS[4] = {0, 3, 4, 7};
     int B_GROUPS[4] = {1, 2, 5, 6};
@@ -310,11 +324,13 @@ int main(int argc, char **argv) {
     printf("# K-bar nibble m directly affects X_33 nibble m via inv_S\n");
     printf("# Effective iff at least one WRONG candidate gives parity != base_par\n");
     printf("# Structurally usable: kifa_byte_fault.c build_stage2_ctx\n");
+    printf("# property file = %s\n", prop_file);
     printf("# n_seeds = %d\n\n", n_seeds);
 
     Prop masks[MAX_PROPS];
     int eff_indices[MAX_PROPS];
-    int n2 = load_props("../kifa_property/7r_byte_fault/properties_6r_byte_fault.txt", masks, MAX_PROPS);
+    int n2 = load_props(prop_file, masks, MAX_PROPS);
+    if (n2 <= 0) { fprintf(stderr, "no properties loaded from %s\n", prop_file); return 1; }
     printf("Total Stage 2 masks: %d\n\n", n2);
     if (!sanity_check(masks, n2, 2, 3)) { printf("SANITY FAIL\n"); return 1; }
 
@@ -353,6 +369,11 @@ int main(int argc, char **argv) {
     int neff_M = count_effective_stage2(masks, n2, n_seeds, eff_indices);
     printf("  effective: %d / %d  (%.0fs)\n\n", neff_M, n2, (double)(clock() - t0) / CLOCKS_PER_SEC);
 
-    printf("Paper §4.1 claim: N_A=21/28, N_B=22/30, N_merge=94/126\n");
+    if (strcmp(prop_file, PROP_FIXED) == 0)
+        printf("Paper §4.1 claim: N_A=21/28, N_B=22/30, N_merge=94/126\n");
+    else if (strcmp(prop_file, PROP_POSINV) == 0)
+        printf("Paper §4.1 claim (random-position attack): N_A=21/28, N_B=8/16, N_merge=80/112\n");
+    else
+        printf("No paper claim recorded for this property file.\n");
     return 0;
 }

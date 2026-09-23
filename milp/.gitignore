@@ -1,0 +1,20 @@
+# Build products of milp/.  Linux binaries have no extension, so they are named
+# explicitly rather than matched by suffix.
+cref/harness
+mine_gift/kmine
+mine_bak/loadtest
+*.exe
+*.lp
+
+# Rebuild scratch: `python3 arms/build_arms.py` writes here by default, so a
+# reader's rerun never touches the property files the paper used.
+Results/arms/rebuilt/
+
+# Miner output written under its default name rather than an explicit --out.
+Results/gift/milp_mined.json
+
+# Re-mining output under its default name.  The shipped 16-position datasets
+# (milp_r*_allpos.json) are never the default target, so trying the miner on a
+# single position cannot replace the data the paper used.
+Results/bak/milp_rerun_r*.json
+Results/arms/milp_rerun_r*.json

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NS trial for GIFT-128 2-RKG attacks (Phase A — paper data).
+"""NS trial for GIFT-128 2-RKG attacks (sweep behind the Results/baseline/ns_trial CSVs; no paper number comes from it).
 
 Runs kifa_*_fault binaries across a grid of (NS, seed) values, parses the final Nmk
 (Stage 2 surviving mk when Stage 2 ran, otherwise mk_keyspace), and writes a
@@ -41,7 +41,7 @@ ATTACK_CONFIGS = {
 }
 
 N_SEEDS = 30
-TIMEOUT_S = 3600  # 1 hour per run (matches §4.1 baseline convention)
+TIMEOUT_S = 3600  # 1 hour per run (the default of scripts/run_attack_evaluation.py)
 
 
 def parse_nmk(stdout: str):
@@ -86,7 +86,7 @@ def trial(name: str):
             cfg["exe"] = win
     assert cfg["exe"].exists(), f"binary missing: {cfg['exe']}"
     # Each invocation writes to its own timestamped folder so previous
-    # trial results (paper data shipped under Results/ns_trial/) are not
+    # trial results (earlier data shipped under Results/baseline/ns_trial/) are not
     # overwritten.  Override via KIFA_RUN_ID env var to share a tag.
     run_id = os.environ.get("KIFA_RUN_ID") or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     results_dir = CIPHER_ROOT / "Results" / "reproduce" / "ns_trial" / run_id
@@ -123,7 +123,7 @@ def trial(name: str):
             ns_rows = [r for r in rows if r["ns"] == ns]
             # Median over the full sample: a TIMEOUT or "> 2^64" trial counts as a
             # non-recovery (+inf) so it sits above the median; dropping it would
-            # shrink the sample and disagree with the paper's "median over 30".
+            # shrink the sample below the 30 trials of the cell.
             overflow_n = sum(1 for r in ns_rows if r["nmk"] == "> 2^64")
             uniq = sum(1 for r in ns_rows if r["nmk"] == 1)
             tos = sum(1 for r in ns_rows if r["timeout"])

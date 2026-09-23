@@ -10,10 +10,10 @@ r1_keyspace length: 16 16 16 16 16 16 16 16
 
 ### r2_keyspace ###
 mk in r2_keyspace
-r2_keyspace length: 16 64
+r2_keyspace length: 16 16
 
 ### mk_keyspace ###
 mk in mk_keyspace
 mk_keyspace length: 1
 
-Time: 6.4830s
+Time: 41.7648s

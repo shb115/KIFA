@@ -1,0 +1,35 @@
+r=6 byte= 0 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte= 1 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte= 2 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte= 3 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte= 4 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte= 5 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte= 6 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte= 7 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte= 8 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte= 9 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte=10 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte=11 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte=12 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte=13 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte=14 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=6 byte=15 : MILP 464 | BF(3x3000 trials) 464 | violations 0 | MILP-missed 0 
+r=7 byte= 0 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte= 1 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte= 2 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte= 3 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte= 4 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte= 5 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte= 6 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte= 7 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte= 8 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte= 9 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte=10 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte=11 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte=12 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte=13 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte=14 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+r=7 byte=15 : MILP  32 | BF(3x3000 trials)  32 | violations 0 | MILP-missed 0 
+
+TOTAL soundness violations over all 32 settings: 0
+TOTAL experimentally-balanced-but-MILP-undecided: 0

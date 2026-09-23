@@ -1,0 +1,25 @@
+# BAK 8R Stage 2 effective mask count v8 (C, K-bar weighted-nibble enum)
+# Convention: enumerate K-bar_33 = inv_P(K_33) at mask's weighted X_33 nibbles
+# K-bar nibble m directly affects X_33 nibble m via inv_S
+# Effective iff at least one WRONG candidate gives parity != base_par
+# Structurally usable: kifa_byte_fault.c build_stage2_ctx
+# property file = ../kifa_property/7r_byte_fault/properties_6r_posinv.txt
+# n_seeds = 2000
+
+Total Stage 2 masks: 112
+
+Combine A: 28 structurally usable (invertible: 0,12,13,16,17,28,29)
+Combine B: 16 structurally usable (invertible: 6,7,10,11,22,23,26,27)
+
+=== N_A^eff (Combine A: 28 masks, weighted-nibble joint enum) ===
+  effective: 21 / 28  (20s)
+  effective (mapped): [0,1,2,36,37,38,40,41,42,48,49,50,52,53,54,84,85,86,88,89,90]
+
+=== N_B^eff (Combine B: 16 masks, weighted-nibble joint enum) ===
+  effective: 8 / 16  (22s)
+  effective (mapped): [20,22,32,34,68,70,80,82]
+
+=== N_merge^eff (full merge: all 112 masks, weighted-nibble joint enum) ===
+  effective: 80 / 112  (90s)
+
+Paper §4.1 claim (random-position attack): N_A=21/28, N_B=8/16, N_merge=80/112

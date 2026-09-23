@@ -1,15 +1,15 @@
 # GIFT-64 5r attack effective mask count (C, per-nibble V/U enum)
 # fault_round=22, struct_size=256, n_seeds=2000
 
-Stage 1 (../kifa_property/5r_byte_fault/properties_5r.txt, 30 props):
+Stage 1 (../kifa_property/5r_byte_fault/properties_5r_byte_fault.txt, 30 props):
   effective: 30 / 30  (0s)
   effective indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
-Stage 2 (../kifa_property/5r_byte_fault/properties_4r.txt, 64 props):
-  effective: 48 / 64  (107s)
-  effective indices: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 14, 15, 17, 18, 19, 21, 22, 23, 25, 26, 27, 29, 30, 31, 33, 34, 35, 37, 38, 39, 41, 42, 43, 45, 46, 47, 49, 50, 51, 54, 55, 57, 58, 59, 61, 62, 63]
-Stage 3 (../kifa_property/5r_byte_fault/properties_3r.txt, 64 props):
-  effective: 0 / 64  (644s)
+Stage 2 (../kifa_property/5r_byte_fault/properties_4r_byte_fault.txt, 64 props):
+  effective: 64 / 64  (38s)
+  effective indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+Stage 3 (../kifa_property/5r_byte_fault/properties_3r_byte_fault.txt, 64 props):
+  effective: 0 / 64  (658s)
   effective indices: []
-Stage 4 (../kifa_property/5r_byte_fault/properties_2r.txt, 64 props):
-  effective: 0 / 64  (1166s)
+Stage 4 (../kifa_property/5r_byte_fault/properties_2r_byte_fault.txt, 64 props):
+  effective: 0 / 64  (876s)
   effective indices: []

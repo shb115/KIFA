@@ -8,15 +8,19 @@
 #
 # Usage:
 #   ./reproduce.sh                                 # all 9 attacks (paper num_str)
-#   ./reproduce.sh --quick                         # small num_str — verifies build + binary
-#                                                  # output format in ~1 minute (a few seeds run longer)
+#   ./reproduce.sh --quick                         # small num_str -- verifies build + binary
+#                                                  # output format; 1 to 10 min, depending
+#                                                  # on the seed and the machine
 #   ./reproduce.sh --cipher BAKSHEESH              # restrict to one cipher
 #   ./reproduce.sh --attack 7round_attack_difa_rent_nibble_fault    # restrict to one attack name
-#   ./reproduce.sh --seed 42                       # fixed PRNG seed (reproducible)
+#   ./reproduce.sh --seed 42                       # fixed PRNG seed (reproducible); without it
+#                                                  # the seed is derived from the clock and PID
 #   ./reproduce.sh --jobs 4                        # build in parallel
 #   ./reproduce.sh --no-run                        # build only, do not execute
-#   ./reproduce.sh --surviving-analysis            # also run surviving-keyspace tools
-#                                                  # for BAKSHEESH/GIFT-128/GIFT-64
+#   ./reproduce.sh --surviving-analysis            # also run the effective-mask and
+#                                                  # surviving-keyspace tools for
+#                                                  # BAKSHEESH/GIFT-128/GIFT-64 (--cipher
+#                                                  # restricts these too)
 #
 # Environment overrides:
 #   CC=clang ./reproduce.sh             # use a different compiler (default: gcc)
@@ -39,7 +43,8 @@ SURVIVING_ANALYSIS=0
 QUICK=0
 
 # Run GIFT-64 Stage 3+4 (Phase 2) by default so mk_keyspace reports the full
-# Combine-A x Combine-B count (the N_mk^inf floor lives in Combine-B).
+# Combine-A x Combine-B count (for the 7R byte attack, the 2^32 count at which
+# it bottoms out is set in Combine-B).
 export GIFT_SKIP_STAGE34="${GIFT_SKIP_STAGE34:-0}"
 
 while [[ $# -gt 0 ]]; do
@@ -52,12 +57,18 @@ while [[ $# -gt 0 ]]; do
         --seed)    SEED="$2"; shift ;;
         --jobs)    JOBS="$2"; shift ;;
         -h|--help)
-            sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'
             exit 0 ;;
         *) echo "Unknown option: $1" >&2; exit 2 ;;
     esac
     shift
 done
+
+# Default seed: the clock plus this shell's PID.  The PID alone would be 1 on
+# every `docker run --rm kifa ./reproduce.sh`, where the script is process 1.
+if [[ -z "$SEED" ]]; then
+    SEED=$(( ( $(date +%s) + $$ ) % 1000000 ))
+fi
 
 # (cipher, attack-dir, source-file, default_num_str, quick_num_str)
 # default_num_str matches the paper trial; quick_num_str is the smallest
@@ -113,7 +124,7 @@ run_one() {
 
 # 1) Build all selected attacks.  Balanced-property masks are provided
 #    pre-translated under <cipher>/Codes/kifa_property/<fault>/properties_*.txt;
-#    the kernel-mining pipeline that produced them is not included (see paper Section 3).
+#    the code that mined them is in milp/ (see README.md and milp/README.md).
 echo "=== Building attacks ==="
 if [[ $JOBS -gt 1 ]]; then
     select_attacks | awk '{print $1, $2, $3}' \
@@ -141,12 +152,20 @@ done < <(select_attacks)
 echo
 echo "Done.  Outputs moved under <cipher>/Results/reproduce/$RUN_ID/."
 
-# 3) Surviving-keyspace analysis (paper Sections 3.3 and 4):
-#    effective-mask counts and per-K̄-nibble surviving counts.
+# 3) Validation tools: effective-mask counts (test defined in paper Section 3.2,
+#    counts quoted in Sections 4.1 and 4.2) and per-K-bar-nibble surviving-keyspace
+#    counts (the paper names that test in its Conclusion and quotes no number
+#    from it).  --cipher restricts this block as well.
+want_cipher() { [[ -z "$ONLY_CIPHER" || "$ONLY_CIPHER" == "$1" ]]; }
 if [[ $SURVIVING_ANALYSIS -eq 1 ]]; then
     echo
-    echo "=== Surviving-keyspace analysis (Sections 3.3, 4) ==="
+    echo "=== Effective-mask and surviving-keyspace analysis (paper Sections 3.2, 4.1, 4.2) ==="
+    if ! want_cipher BAKSHEESH && ! want_cipher GIFT128 && ! want_cipher GIFT64; then
+        echo "(no validation tools for --cipher $ONLY_CIPHER)"
+    fi
+fi
 
+if [[ $SURVIVING_ANALYSIS -eq 1 ]] && want_cipher BAKSHEESH; then
     echo "[BAK] Stage 1 effective masks"
     cd "$ROOT/BAKSHEESH/Codes/key_recovery_validation"
     $CC $CFLAGS count_effective_bak_stage1.c -o count_effective_bak_stage1 $LDFLAGS
@@ -156,7 +175,12 @@ if [[ $SURVIVING_ANALYSIS -eq 1 ]]; then
     $CC $CFLAGS count_effective_bak_stage2.c -o count_effective_bak_stage2 $LDFLAGS
     ./count_effective_bak_stage2 2000
 
-    echo "[GIFT-128] Effective masks (n=2000) and per-K̄-nibble surviving counts"
+    echo "[BAK] Stage 2 substage effective masks, random-position attack (112 position-invariant masks)"
+    ./count_effective_bak_stage2 2000 ../kifa_property/7r_byte_fault/properties_6r_posinv.txt
+fi
+
+if [[ $SURVIVING_ANALYSIS -eq 1 ]] && want_cipher GIFT128; then
+    echo "[GIFT-128] Effective masks (n=2000) and per-K-bar-nibble surviving counts"
     cd "$ROOT/GIFT128/Codes/key_recovery_validation"
     $CC $CFLAGS count_effective_gift128.c -o count_effective_gift128 $LDFLAGS
     $CC $CFLAGS surviving_gift128.c       -o surviving_gift128       $LDFLAGS
@@ -165,7 +189,9 @@ if [[ $SURVIVING_ANALYSIS -eq 1 ]]; then
     ./surviving_gift128 5r 1 2000
     ./surviving_gift128 5r 2 2000
     ./surviving_gift128 6r 1 2000
+fi
 
+if [[ $SURVIVING_ANALYSIS -eq 1 ]] && want_cipher GIFT64; then
     echo "[GIFT-64] Effective masks (n=2000) and per-K-bar-nibble surviving counts"
     cd "$ROOT/GIFT64/Codes/key_recovery_validation"
     $CC $CFLAGS count_effective_gift64.c -o count_effective_gift64 $LDFLAGS
@@ -180,8 +206,10 @@ if [[ $SURVIVING_ANALYSIS -eq 1 ]]; then
     ./surviving_gift64 5r 2 2000
     ./surviving_gift64 5r 3 2000
     ./surviving_gift64 5r 4 2000
+fi
 
+if [[ $SURVIVING_ANALYSIS -eq 1 ]]; then
     cd "$ROOT"
     echo
-    echo "Surviving-keyspace analysis done.  Compare to {BAKSHEESH,GIFT128,GIFT64}/Results/paper/key_recovery_validation/."
+    echo "Effective-mask and surviving-keyspace analysis done.  Compare to {BAKSHEESH,GIFT128,GIFT64}/Results/paper/key_recovery_validation/."
 fi

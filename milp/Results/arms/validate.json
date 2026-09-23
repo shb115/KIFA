@@ -1,0 +1,132 @@
+{
+ "arms": [
+  {
+   "file": "BAKSHEESH/Codes/difa_property/7r_byte_fault/properties_7r_byte_fault.txt",
+   "n": 0,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/difa_property/7r_byte_fault/properties_7r_byte_fault.txt",
+   "n": 0,
+   "positions": 16,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/difa_property/7r_byte_fault/properties_6r_byte_fault.txt",
+   "n": 124,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/difa_property/7r_byte_fault/properties_6r_posinv.txt",
+   "n": 96,
+   "positions": 16,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "GIFT128/Codes/difa_property/6r_byte_fault/properties_6r_byte_fault.txt",
+   "n": 36,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "GIFT128/Codes/difa_property/6r_byte_fault/properties_5r_byte_fault.txt",
+   "n": 124,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/difa_rent_property/7r_byte_fault/properties_7r_byte_fault.txt",
+   "n": 32,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/difa_rent_property/7r_byte_fault/properties_7r_byte_fault.txt",
+   "n": 32,
+   "positions": 16,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/difa_rent_property/7r_byte_fault/properties_6r_byte_fault.txt",
+   "n": 126,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/difa_rent_property/7r_byte_fault/properties_6r_posinv.txt",
+   "n": 112,
+   "positions": 16,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "GIFT128/Codes/difa_rent_property/6r_byte_fault/properties_6r_byte_fault.txt",
+   "n": 36,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "GIFT128/Codes/difa_rent_property/6r_byte_fault/properties_5r_byte_fault.txt",
+   "n": 124,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/kifa_property/7r_byte_fault/properties_7r_byte_fault.txt",
+   "n": 32,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/kifa_property/7r_byte_fault/properties_7r_byte_fault.txt",
+   "n": 32,
+   "positions": 16,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/kifa_property/7r_byte_fault/properties_6r_byte_fault.txt",
+   "n": 126,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "BAKSHEESH/Codes/kifa_property/7r_byte_fault/properties_6r_posinv.txt",
+   "n": 112,
+   "positions": 16,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "GIFT128/Codes/kifa_property/6r_byte_fault/properties_6r_byte_fault.txt",
+   "n": 38,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  },
+  {
+   "file": "GIFT128/Codes/kifa_property/6r_byte_fault/properties_5r_byte_fault.txt",
+   "n": 124,
+   "positions": 1,
+   "ok": true,
+   "failures": 0
+  }
+ ],
+ "all_pass": true,
+ "negative_control_rejected": true
+}

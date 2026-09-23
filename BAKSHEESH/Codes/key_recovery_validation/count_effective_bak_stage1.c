@@ -1,7 +1,7 @@
 /*
  * BAKSHEESH Stage 1 effective-mask count via per-Kbar-nibble enumeration.
- * Paper §4.1 convention: single-Kbar-nibble LS-residual shift (XOR by alpha=0x8 at
- * Kbar-bit 4j+3).  Kbar = P^{-1}(K); the LS direction at the inv-S input layer at
+ * Convention (this tool's own; the paper does not name it): single-Kbar-nibble
+ * LS-residual shift (XOR by alpha=0x8 at Kbar-bit 4j+3).  Kbar = P^{-1}(K); the LS direction at the inv-S input layer at
  * post-inv_player nibble j corresponds to XORing alpha at Kbar-bit 4j+3,
  * equivalent to XORing at K-bit P(4j+3) (precomputed in bks_init).
  *
@@ -11,7 +11,7 @@
  * Output: stdout -- effective indices + count for Stage 1 only.  (Stage 2 is
  *         measured by count_effective_bak_stage2 using the attack's
  *         weighted-nibble-joint enumeration; see paper Section 4.1 /
- *         8r_stage2_n2000_C.txt.)
+ *         8r_stage2_n2000_C.txt and 8r_stage2_posinv_n2000_C.txt.)
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -259,7 +259,7 @@ int main(int argc, char **argv) {
     int n_seeds = (argc > 1) ? atoi(argv[1]) : 50;
     bks_init();
     printf("# BAK 8R Stage 1 effective mask count (C, LS-residual shift)\n");
-    printf("# Convention: paper section 4.1 'single-nibble LS-residual shift'\n");
+    printf("# Convention: single-nibble LS-residual shift (this tool's model of the Stage 1 test, paper Section 4.1)\n");
     printf("# LS_ALPHA = 0x%x\n", LS_ALPHA);
     printf("# n_seeds = %d\n", n_seeds);
     printf("\n");

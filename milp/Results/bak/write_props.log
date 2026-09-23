@@ -1,0 +1,3 @@
+﻿wrote milp/Results/bak/milp_property/7r_byte_fault/properties_6r_byte_fault.txt : 126 props, weight histogram {1: 124, 2: 2}
+wrote milp/Results/bak/milp_property/7r_byte_fault/properties_7r_byte_fault.txt : 32 props, weight histogram {3: 32}
+wrote milp/Results/bak/milp_property/7r_byte_fault/properties_6r_posinv.txt : 112 props, weight histogram {1: 96, 2: 16}

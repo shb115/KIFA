@@ -1,0 +1,94 @@
+====================================================================================================
+STEP 4 -- BRUTE-FORCE VALIDATION against the artifact reference C code
+harness=milp\cref\harness  trials=10000  seed base=424242
+====================================================================================================
+BAKSHEESH/Codes/difa_property/7r_byte_fault/properties_7r_byte_fault.txt  [byte 0] EMPTY SET - nothing to validate (arm cannot supply this stage)
+BAKSHEESH/Codes/difa_property/7r_byte_fault/properties_7r_byte_fault.txt  [all 16 pos] EMPTY SET - nothing to validate (arm cannot supply this stage)
+BAKSHEESH/Codes/difa_property/7r_byte_fault/properties_6r_byte_fault.txt  [byte 0] n=124  PASS
+    post-P alive: 124 bits survive 10000x1 trials; all 124 shipped bits present: True
+    pre-P MASKS: 464 of 480 survive; all 124 rows map into one nibble: True; all present: True
+BAKSHEESH/Codes/difa_property/7r_byte_fault/properties_6r_posinv.txt  [all 16 pos] n= 96  PASS
+    post-P alive: 96 bits survive 10000x16 trials; all 96 shipped bits present: True
+    pre-P MASKS: 352 of 480 survive; all 96 rows map into one nibble: True; all present: True
+GIFT128/Codes/difa_property/6r_byte_fault/properties_6r_byte_fault.txt  [byte 0] n= 36  PASS
+    post-P alive: 36 bits survive 10000x1 trials; all 36 shipped bits present: True
+    pre-P MASKS: 52 of 480 survive; all 36 rows map into one nibble: True; all present: True
+GIFT128/Codes/difa_property/6r_byte_fault/properties_5r_byte_fault.txt  [byte 0] n=124  PASS
+    post-P alive: 124 bits survive 10000x1 trials; all 124 shipped bits present: True
+    pre-P MASKS: 448 of 480 survive; all 124 rows map into one nibble: True; all present: True
+BAKSHEESH/Codes/difa_rent_property/7r_byte_fault/properties_7r_byte_fault.txt  [byte 0] n= 32  PASS
+    post-P alive channel N/A (weights {3: 32})
+    pre-P MASKS: 32 of 480 survive; all 32 rows map into one nibble: True; all present: True
+BAKSHEESH/Codes/difa_rent_property/7r_byte_fault/properties_7r_byte_fault.txt  [all 16 pos] n= 32  PASS
+    post-P alive channel N/A (weights {3: 32})
+    pre-P MASKS: 32 of 480 survive; all 32 rows map into one nibble: True; all present: True
+BAKSHEESH/Codes/difa_rent_property/7r_byte_fault/properties_6r_byte_fault.txt  [byte 0] n=126  PASS
+    post-P alive channel N/A (weights {1: 124, 3: 2})
+    pre-P MASKS: 464 of 480 survive; all 126 rows map into one nibble: True; all present: True
+BAKSHEESH/Codes/difa_rent_property/7r_byte_fault/properties_6r_posinv.txt  [all 16 pos] n=112  PASS
+    post-P alive channel N/A (weights {1: 96, 3: 16})
+    pre-P MASKS: 352 of 480 survive; all 112 rows map into one nibble: True; all present: True
+GIFT128/Codes/difa_rent_property/6r_byte_fault/properties_6r_byte_fault.txt  [byte 0] n= 36  PASS
+    post-P alive: 36 bits survive 10000x1 trials; all 36 shipped bits present: True
+    pre-P MASKS: 52 of 480 survive; all 36 rows map into one nibble: True; all present: True
+GIFT128/Codes/difa_rent_property/6r_byte_fault/properties_5r_byte_fault.txt  [byte 0] n=124  PASS
+    post-P alive: 124 bits survive 10000x1 trials; all 124 shipped bits present: True
+    pre-P MASKS: 448 of 480 survive; all 124 rows map into one nibble: True; all present: True
+BAKSHEESH/Codes/kifa_property/7r_byte_fault/properties_7r_byte_fault.txt  [byte 0] n= 32  PASS
+    post-P alive channel N/A (weights {3: 32})
+    pre-P MASKS: 32 of 480 survive; all 32 rows map into one nibble: True; all present: True
+BAKSHEESH/Codes/kifa_property/7r_byte_fault/properties_7r_byte_fault.txt  [all 16 pos] n= 32  PASS
+    post-P alive channel N/A (weights {3: 32})
+    pre-P MASKS: 32 of 480 survive; all 32 rows map into one nibble: True; all present: True
+BAKSHEESH/Codes/kifa_property/7r_byte_fault/properties_6r_byte_fault.txt  [byte 0] n=126  PASS
+    post-P alive channel N/A (weights {1: 124, 2: 2})
+    pre-P MASKS: 464 of 480 survive; all 126 rows map into one nibble: True; all present: True
+BAKSHEESH/Codes/kifa_property/7r_byte_fault/properties_6r_posinv.txt  [all 16 pos] n=112  PASS
+    post-P alive channel N/A (weights {1: 96, 2: 16})
+    pre-P MASKS: 352 of 480 survive; all 112 rows map into one nibble: True; all present: True
+GIFT128/Codes/kifa_property/6r_byte_fault/properties_6r_byte_fault.txt  [byte 0] n= 38  PASS
+    post-P alive channel N/A (weights {1: 36, 2: 2})
+    pre-P MASKS: 52 of 480 survive; all 38 rows map into one nibble: True; all present: True
+GIFT128/Codes/kifa_property/6r_byte_fault/properties_5r_byte_fault.txt  [byte 0] n=124  PASS
+    post-P alive: 124 bits survive 10000x1 trials; all 124 shipped bits present: True
+    pre-P MASKS: 448 of 480 survive; all 124 rows map into one nibble: True; all present: True
+
+ALL ARM FILES PASS: True
+
+====================================================================================================
+NEGATIVE CONTROL -- P versus P^-1
+====================================================================================================
+Arm B's BAKSHEESH 6R byte set rebuilt with P^-1 substituted for P in the LS extension.
+The 124 weight-1 rows are untouched, so only the 2 weight-3 rows can move; if the
+coordinate frame is real, brute force must reject them.
+milp/Results/arms/negative_control/properties_6r_byte_fault_PINV.txt  [byte 0] n=128  *** FAIL (4 rows) ***
+    post-P alive channel N/A (weights {1: 124, 3: 4})
+    pre-P MASKS: 464 of 480 survive; all 128 rows map into one nibble: False; all present: True
+    NOT A SINGLE-S-BOX MASK: [[66, 72, 77], [98, 104, 109], [4, 9, 14], [100, 105, 110]]
+
+negative control REJECTED as required: True  (4 of 128 rows fail)
+
+brute-force reference picture (trials=10000, byte 0):
+  bak  5R byte0 : 128 of 128 post-P single bits balanced, 480 of 480 pre-P single-S-box masks balanced
+  bak  6R byte0 : 124 of 128 post-P single bits balanced, 464 of 480 pre-P single-S-box masks balanced
+  bak  7R byte0 :   0 of 128 post-P single bits balanced,  32 of 480 pre-P single-S-box masks balanced
+  gift 5R byte0 : 124 of 128 post-P single bits balanced, 448 of 480 pre-P single-S-box masks balanced
+  gift 6R byte0 :  36 of 128 post-P single bits balanced,  52 of 480 pre-P single-S-box masks balanced
+
+BAKSHEESH 5R byte, all 16 positions (the Step-1 cross-check):
+  byte  0 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte  1 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte  2 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte  3 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte  4 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte  5 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte  6 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte  7 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte  8 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte  9 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte 10 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte 11 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte 12 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte 13 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte 14 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]
+  byte 15 : 128 of 128 post-P bits, 480 of 480 pre-P masks   [MILP said 128 / 480]

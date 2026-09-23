@@ -1,0 +1,78 @@
+====================================================================================================
+S-BOX LINEAR-STRUCTURE FACTS (recomputed from the artifact's own tables)
+====================================================================================================
+  BAKSHEESH  LS space = [0, 8]  => d = 1
+  BAKSHEESH  exactly-affine output components: b=0x7 -> a=0x8, c=0
+  GIFT-128   LS space = [0]  => d = 0
+  GIFT-128   exactly-affine output components: NONE
+
+====================================================================================================
+STEP 1 RESULT -- BAKSHEESH 5R BYTE (newly mined here; byte fault at N^27, masks at N^32)
+====================================================================================================
+  per-position: b0:480, b4:480, b8:480, b12:480 ... (all 16 = 480/480)
+  position-invariant intersection: 480 of 480 masks, rank 128
+  balanced SINGLE BITS at 5R byte0  : 128 of 128
+  balanced SINGLE BITS 5R posinv    : 128 of 128
+  LS-extension availability: an extension for S-box n needs post-P bit 4n+3 balanced.
+    available at byte 0          : 32 of 32  -> S-boxes ALL 0..31
+    available position-invariantly: 32 of 32  -> S-boxes ALL 0..31
+  => ALL 32 LS extensions are available, at every fault byte position.
+
+====================================================================================================
+RE-VERIFICATION of the claims the task says not to trust blindly
+====================================================================================================
+  BAK 6R byte0   arm A=124 | kernel n=126 rank=126 w={1: 124, 2: 2}   | kernel w1 rows=124 | units in kernel span=124 | arm A == kernel w1: True
+  BAK 6R posinv  arm A= 96 | kernel n=112 rank=112 w={1: 96, 2: 16}   | kernel w1 rows= 96 | units in kernel span= 96 | arm A == kernel w1: True
+  BAK 7R byte0   arm A=  0 | kernel n= 32 rank= 32 w={3: 32}          | kernel w1 rows=  0 | units in kernel span=  0 | arm A == kernel w1: True
+  GIFT 6R byte0  arm A= 36 | kernel n= 38 rank= 38 w={1: 36, 2: 2}    | kernel w1 rows= 36 | units in kernel span= 36 | arm A == kernel w1: True
+  GIFT 5R byte0  arm A=124 | kernel n=124 rank=124 w={1: 124}         | kernel w1 rows=124 | units in kernel span=124 | arm A == kernel w1: True
+  bits bit-level MILP cannot state at 6R byte0: [14, 77, 109, 110]
+  kernel 6R weight-2 rows: [[14, 109], [77, 110]]
+
+====================================================================================================
+LS-EXTENSION GROUND-TRUTH TEST (artifact's own difa_rent nibble files)
+====================================================================================================
+  ls_extend(difa_rent 5R nibble, 128 bits) -> 32 masks;  identical to the artifact's 6R nibble file: True
+
+  LS extension 6R bits -> 7R masks : byte0 32, posinv 32  (== kernel 7R file: True / True)
+  LS extension 5R bits -> 6R masks : byte0 32, posinv 32   <-- the depth the earlier version skipped
+  of those 32 6R masks: outside span(arm A) byte0 = 2, posinv = 16 ; outside span(kernel) byte0 = 0, posinv = 0
+
+====================================================================================================
+STEP 3 -- COUNT / RANK / WEIGHTS / SPAN vs KERNEL
+====================================================================================================
+  BAKSHEESH 7R byte (Stage 1)        A DiFA         n=  0 rank=  0  weights={}                  vs kernel: strict subset of kernel span (rank_k=32, rank_union=32)
+  BAKSHEESH 7R byte (Stage 1)        B DIFA-Rent    n= 32 rank= 32  weights={3: 32}             vs kernel: equal (rank_k=32, rank_union=32)
+  BAKSHEESH 7R byte (Stage 1)        C kernel       n= 32 rank= 32  weights={3: 32}             vs kernel: equal (rank_k=32, rank_union=32)
+  BAKSHEESH 6R byte (Stage 2)        A DiFA         n=124 rank=124  weights={1: 124}            vs kernel: strict subset of kernel span (rank_k=126, rank_union=126)
+  BAKSHEESH 6R byte (Stage 2)        B DIFA-Rent    n=126 rank=126  weights={1: 124, 3: 2}      vs kernel: equal (rank_k=126, rank_union=126)
+  BAKSHEESH 6R byte (Stage 2)        C kernel       n=126 rank=126  weights={1: 124, 2: 2}      vs kernel: equal (rank_k=126, rank_union=126)
+  BAKSHEESH 6R posinv (Stage 2)      A DiFA         n= 96 rank= 96  weights={1: 96}             vs kernel: strict subset of kernel span (rank_k=112, rank_union=112)
+  BAKSHEESH 6R posinv (Stage 2)      B DIFA-Rent    n=112 rank=112  weights={1: 96, 3: 16}      vs kernel: equal (rank_k=112, rank_union=112)
+  BAKSHEESH 6R posinv (Stage 2)      C kernel       n=112 rank=112  weights={1: 96, 2: 16}      vs kernel: equal (rank_k=112, rank_union=112)
+  GIFT-128 6R byte (Stage 1)         A DiFA         n= 36 rank= 36  weights={1: 36}             vs kernel: strict subset of kernel span (rank_k=38, rank_union=38)
+  GIFT-128 6R byte (Stage 1)         B DIFA-Rent    n= 36 rank= 36  weights={1: 36}             vs kernel: strict subset of kernel span (rank_k=38, rank_union=38)
+  GIFT-128 6R byte (Stage 1)         C kernel       n= 38 rank= 38  weights={1: 36, 2: 2}       vs kernel: equal (rank_k=38, rank_union=38)
+  GIFT-128 5R byte (Stage 2)         A DiFA         n=124 rank=124  weights={1: 124}            vs kernel: equal (rank_k=124, rank_union=124)
+  GIFT-128 5R byte (Stage 2)         B DIFA-Rent    n=124 rank=124  weights={1: 124}            vs kernel: equal (rank_k=124, rank_union=124)
+  GIFT-128 5R byte (Stage 2)         C kernel       n=124 rank=124  weights={1: 124}            vs kernel: equal (rank_k=124, rank_union=124)
+
+====================================================================================================
+FILES WRITTEN (16) + 1 negative control
+====================================================================================================
+  milp/Results/arms/rebuilt/A-DiFA/BAKSHEESH/7r_byte_fault/properties_7r_byte_fault.txt
+  milp/Results/arms/rebuilt/A-DiFA/BAKSHEESH/7r_byte_fault/properties_6r_byte_fault.txt
+  milp/Results/arms/rebuilt/A-DiFA/BAKSHEESH/7r_byte_fault/properties_6r_posinv.txt
+  milp/Results/arms/rebuilt/A-DiFA/GIFT128/6r_byte_fault/properties_6r_byte_fault.txt
+  milp/Results/arms/rebuilt/A-DiFA/GIFT128/6r_byte_fault/properties_5r_byte_fault.txt
+  milp/Results/arms/rebuilt/B-DIFA-Rent/BAKSHEESH/7r_byte_fault/properties_7r_byte_fault.txt
+  milp/Results/arms/rebuilt/B-DIFA-Rent/BAKSHEESH/7r_byte_fault/properties_6r_byte_fault.txt
+  milp/Results/arms/rebuilt/B-DIFA-Rent/BAKSHEESH/7r_byte_fault/properties_6r_posinv.txt
+  milp/Results/arms/rebuilt/B-DIFA-Rent/GIFT128/6r_byte_fault/properties_6r_byte_fault.txt
+  milp/Results/arms/rebuilt/B-DIFA-Rent/GIFT128/6r_byte_fault/properties_5r_byte_fault.txt
+  milp/Results/arms/rebuilt/C-kernel/BAKSHEESH/7r_byte_fault/properties_7r_byte_fault.txt
+  milp/Results/arms/rebuilt/C-kernel/BAKSHEESH/7r_byte_fault/properties_6r_byte_fault.txt
+  milp/Results/arms/rebuilt/C-kernel/BAKSHEESH/7r_byte_fault/properties_6r_posinv.txt
+  milp/Results/arms/rebuilt/C-kernel/GIFT128/6r_byte_fault/properties_6r_byte_fault.txt
+  milp/Results/arms/rebuilt/C-kernel/GIFT128/6r_byte_fault/properties_5r_byte_fault.txt
+  milp/Results/arms/rebuilt/negative_control/properties_6r_byte_fault_PINV.txt

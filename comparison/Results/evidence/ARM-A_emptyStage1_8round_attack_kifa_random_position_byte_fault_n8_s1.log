@@ -1,0 +1,12 @@
+[seed]      1
+NUM_STR:    8
+Stage1_n34: ../../armA_property/7r_byte_fault/properties_7r_byte_fault.txt (0 props)
+Stage2_n33: ../../armA_property/7r_byte_fault/properties_6r_posinv.txt (96 props)
+### 8-round key-recovery (KIFA) ###
+Fault bytes (random per structure): 6 2 14 10 11 9 10 5
+
+### r1_keyspace ###
+mk in r1_keyspace
+r1_keyspace length: 65536 65536 65536 65536 65536 65536 65536 65536
+
+### r2_keyspace ###

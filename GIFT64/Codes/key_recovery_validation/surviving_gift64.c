@@ -7,7 +7,7 @@
  * = candidates that passed in ALL n_seeds.  Product across all 16 nibbles gives the
  * lower bound on the surviving Kbar keyspace at this stage; combine across stages
  * (a stage per peeled round, 4 stages in the GIFT-64 4-stage cascade) for the full
- * lower bound on N_{mk}^infty.
+ * lower bound on the attack's surviving key space.
  *
  * Kbar = P^{-1}(K).  Each Kbar-nibble j holds the 2 unknowns (bar_V_j, bar_U_j)
  * at Kbar-bit positions 4j+0 and 4j+1; these are the K-unknowns that the inv-S
@@ -18,14 +18,15 @@
  *   - P_64 bit permutation
  *   - key_add at bits {4i+0, 4i+1} (vs {4i+1, 4i+2} in GIFT-128)
  *   - round order: slayer -> player -> key_add -> rc_add (rc_add LAST)
- *   - 28 rounds; recovery cascade peels 4 rounds (paper Section 4.3).
+ *   - 28 rounds; recovery cascade peels 4 rounds, as in the GIFT-64 attack
+ *     sources under ../key_recovery_attack/ (the paper does not describe it).
  *
  * Effective masks are computed dynamically (single-Kbar-nibble candidate detection
  * across n_seeds); the surviving-count analysis then uses only the effective subset.
  *
  * CLI:  surviving_gift64 <attack> <stage> [n_seeds]
  *   attack = 4r (6R nibble attack) or 5r (7R byte attack)
- *   stage  = 1, 2, 3, or 4 (paper Phase 1: stage 1 + stage 2; Phase 2: stage 3 + stage 4)
+ *   stage  = 1, 2, 3, or 4 (the attack's Phase 1: stage 1 + stage 2; Phase 2: stage 3 + stage 4)
  *
  * Output: per-Kbar-nibble surviving counts, effective-mask count, total log2.
  */

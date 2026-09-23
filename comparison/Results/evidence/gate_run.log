@@ -1,0 +1,82 @@
+arms: A-DiFA B-DIFA-Rent B-prev C-kernel ctrl-S2m10 ctrl-S2m20 ctrl-S2m40 
+trees: comparison/_trees
+
+### GATE 1: compile
+compile done
+
+### GATE 2+3: property files are LF-only, and no header line carries the loader token
+checked 35 property file(s): 0 with CRLF, 0 with a header token
+
+### GATE 4: attack sources differ from the shipped ones ONLY in the 2 #define lines
+OK  A-DiFA/BAKSHEESH_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  A-DiFA/BAKSHEESH_8round_attack_kifa_random_position_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  A-DiFA/GIFT128_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  B-DIFA-Rent/BAKSHEESH_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  B-DIFA-Rent/BAKSHEESH_8round_attack_kifa_random_position_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  B-DIFA-Rent/GIFT128_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  B-prev/BAKSHEESH_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  B-prev/BAKSHEESH_8round_attack_kifa_random_position_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  B-prev/GIFT128_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  C-kernel/BAKSHEESH_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  C-kernel/BAKSHEESH_8round_attack_kifa_random_position_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  C-kernel/GIFT128_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  ctrl-S2m10/BAKSHEESH_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  ctrl-S2m10/BAKSHEESH_8round_attack_kifa_random_position_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  ctrl-S2m10/GIFT128_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  ctrl-S2m20/BAKSHEESH_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  ctrl-S2m20/BAKSHEESH_8round_attack_kifa_random_position_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  ctrl-S2m20/GIFT128_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  ctrl-S2m40/BAKSHEESH_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  ctrl-S2m40/BAKSHEESH_8round_attack_kifa_random_position_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+OK  ctrl-S2m40/GIFT128_8round_attack_kifa_byte_fault.c : 4 changed lines, all #define DEFAULT_PROP*
+source-diff check done
+
+### exact diff, A-DiFA GIFT-128 8R byte (representative; shipped source -> arm source)
+147c147
+< #define DEFAULT_PROP_6R "../../kifa_property/6r_byte_fault/properties_6r_byte_fault.txt"
+---
+> #define DEFAULT_PROP_6R "../armA_property/6r_byte_fault/properties_6r_byte_fault.txt"
+150c150
+< #define DEFAULT_PROP_5R "../../kifa_property/6r_byte_fault/properties_5r_byte_fault.txt"
+---
+> #define DEFAULT_PROP_5R "../armA_property/6r_byte_fault/properties_5r_byte_fault.txt"
+
+### GATE 5: property counts as the binaries see them
+  A-DiFA       BAKSHEESH/armA_property/7r_byte_fault/properties_6r_byte_fault.txt  124 rows
+  A-DiFA       BAKSHEESH/armA_property/7r_byte_fault/properties_6r_posinv.txt   96 rows
+  A-DiFA       BAKSHEESH/armA_property/7r_byte_fault/properties_7r_byte_fault.txt    0 rows
+  A-DiFA       GIFT128/armA_property/6r_byte_fault/properties_5r_byte_fault.txt  124 rows
+  A-DiFA       GIFT128/armA_property/6r_byte_fault/properties_6r_byte_fault.txt   36 rows
+  B-DIFA-Rent  BAKSHEESH/armB_property/7r_byte_fault/properties_6r_byte_fault.txt  126 rows
+  B-DIFA-Rent  BAKSHEESH/armB_property/7r_byte_fault/properties_6r_posinv.txt  112 rows
+  B-DIFA-Rent  BAKSHEESH/armB_property/7r_byte_fault/properties_7r_byte_fault.txt   32 rows
+  B-DIFA-Rent  GIFT128/armB_property/6r_byte_fault/properties_5r_byte_fault.txt  124 rows
+  B-DIFA-Rent  GIFT128/armB_property/6r_byte_fault/properties_6r_byte_fault.txt   36 rows
+  B-prev       BAKSHEESH/armBprev_property/7r_byte_fault/properties_6r_byte_fault.txt  124 rows
+  B-prev       BAKSHEESH/armBprev_property/7r_byte_fault/properties_6r_posinv.txt   96 rows
+  B-prev       BAKSHEESH/armBprev_property/7r_byte_fault/properties_7r_byte_fault.txt   32 rows
+  B-prev       GIFT128/armBprev_property/6r_byte_fault/properties_5r_byte_fault.txt  124 rows
+  B-prev       GIFT128/armBprev_property/6r_byte_fault/properties_6r_byte_fault.txt   36 rows
+  C-kernel     BAKSHEESH/armC_property/7r_byte_fault/properties_6r_byte_fault.txt  126 rows
+  C-kernel     BAKSHEESH/armC_property/7r_byte_fault/properties_6r_posinv.txt  112 rows
+  C-kernel     BAKSHEESH/armC_property/7r_byte_fault/properties_7r_byte_fault.txt   32 rows
+  C-kernel     GIFT128/armC_property/6r_byte_fault/properties_5r_byte_fault.txt  124 rows
+  C-kernel     GIFT128/armC_property/6r_byte_fault/properties_6r_byte_fault.txt   38 rows
+  ctrl-S2m10   BAKSHEESH/ctrl10_property/7r_byte_fault/properties_6r_byte_fault.txt  116 rows
+  ctrl-S2m10   BAKSHEESH/ctrl10_property/7r_byte_fault/properties_6r_posinv.txt  102 rows
+  ctrl-S2m10   BAKSHEESH/ctrl10_property/7r_byte_fault/properties_7r_byte_fault.txt   32 rows
+  ctrl-S2m10   GIFT128/ctrl10_property/6r_byte_fault/properties_5r_byte_fault.txt  114 rows
+  ctrl-S2m10   GIFT128/ctrl10_property/6r_byte_fault/properties_6r_byte_fault.txt   38 rows
+  ctrl-S2m20   BAKSHEESH/ctrl20_property/7r_byte_fault/properties_6r_byte_fault.txt  106 rows
+  ctrl-S2m20   BAKSHEESH/ctrl20_property/7r_byte_fault/properties_6r_posinv.txt   92 rows
+  ctrl-S2m20   BAKSHEESH/ctrl20_property/7r_byte_fault/properties_7r_byte_fault.txt   32 rows
+  ctrl-S2m20   GIFT128/ctrl20_property/6r_byte_fault/properties_5r_byte_fault.txt  104 rows
+  ctrl-S2m20   GIFT128/ctrl20_property/6r_byte_fault/properties_6r_byte_fault.txt   38 rows
+  ctrl-S2m40   BAKSHEESH/ctrl40_property/7r_byte_fault/properties_6r_byte_fault.txt   86 rows
+  ctrl-S2m40   BAKSHEESH/ctrl40_property/7r_byte_fault/properties_6r_posinv.txt   72 rows
+  ctrl-S2m40   BAKSHEESH/ctrl40_property/7r_byte_fault/properties_7r_byte_fault.txt   32 rows
+  ctrl-S2m40   GIFT128/ctrl40_property/6r_byte_fault/properties_5r_byte_fault.txt   84 rows
+  ctrl-S2m40   GIFT128/ctrl40_property/6r_byte_fault/properties_6r_byte_fault.txt   38 rows
+  (milp/mine_bak/loadtest not built -- skipping the loader smoke test)
+
+ALL GATES PASS

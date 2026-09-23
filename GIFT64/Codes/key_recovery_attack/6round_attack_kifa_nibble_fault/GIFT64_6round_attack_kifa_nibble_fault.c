@@ -11,7 +11,8 @@
  * Stages (6R attack peels 4 rounds: R_27, R_26, R_25, R_24)
  * ----------------------------------------------------------
  *   Stage 1+2 joint per group (16-bit search, 256 × 256):
- *       4R props at REM-g group of state_26 (depth 4) as S2; no S1 (no 5R balanced)
+ *       4R props at REM-g group of state_26 (depth 4) as S2; no S1 (the 16 5R
+ *       balanced bits 4j that DiFA reports are not used by this attack)
  *     → per-group (kl, kp) survivors of (K̄[R_LAST], K̄[R_PREV])
  *
  *   Combine A: cross-product over groups → full K̄[R_LAST] + K̄[R_PREV]
@@ -686,7 +687,8 @@ int main(int argc, char** argv) {
         uint8_t real_kp = extract_kbar_slice(g_real_key_eq[1], cons_nibs[g]);
         int real_in = 0;
         /* 6R nibble Stage 1' (joint K̄_{R-1, R-2}): only 4R nibble balanced @ X_{R-2}
-         * as S2 (nibble fault has no 5R balanced).  No S1. */
+         * as S2.  No S1: the 5R balanced bits under a nibble fault (bit 4j of
+         * every nibble, as in DiFA) are not used here. */
         int n = joint_stage_group(g, g_peeled, inv_p_rc_prev[g],
                                    NULL, 0, g_props_4r, g_n_4r,
                                    &real_kl, &real_kp,

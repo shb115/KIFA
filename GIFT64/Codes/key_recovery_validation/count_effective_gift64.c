@@ -19,9 +19,9 @@
  *   - 28 rounds, key state = 128 bits, rk[0] = reversed(mk)
  *
  * CLI:  count_effective_gift64 <attack> [n_seeds]
- *   attack: 5r or 6r
+ *   attack: 4r (6R nibble attack) or 5r (7R byte attack)
  *
- * Output: stdout — Stage 1..4 (5R) or Stage 1..4 (6R).
+ * Output: stdout -- Stage 1..4 for either attack.
  */
 #include <stdint.h>
 #include <stdio.h>

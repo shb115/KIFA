@@ -12,7 +12,14 @@
  * bar_U_j respectively, so the standard partial_decrypt produces the XORed-Kbar output.
  *
  * CLI:  count_effective_gift128 <attack> [n_seeds]
- *   attack: 5r or 6r
+ *   attack: 5r (7R nibble attack) or 6r (8R byte attack)
+ *
+ * Fault round: this tool injects the fault one round later than the attacks
+ * (X_34 for 5r, X_33 for 6r; the attacks use X_33 / X_32), so a Stage-1 mask is
+ * checked after a one-round peel and a Stage-2 mask after a two-round peel, and
+ * only the innermost peeled round key is perturbed (one Kbar nibble at a time,
+ * all other round keys correct).  The attacks apply the same masks at X_38 /
+ * X_37 under a joint (Kbar_{R-1}, Kbar_{R-2}) guess.  See README.md, GIFT-128.
  *
  * Output: stdout — Stage 1 (5R or 6R balance) + Stage 2 (4R or 5R balance).
  */

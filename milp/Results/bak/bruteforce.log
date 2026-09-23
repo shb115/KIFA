@@ -1,0 +1,27 @@
+r=6 byte= 0 trials= 60 seed= 4242 : MILP 464 | brute-force survivors 472 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 8
+      MILP-undecided but experimentally balanced: [(14, 2), (14, 3), (14, 4), (14, 5), (14, 10), (14, 11), (14, 12), (14, 13)]
+r=6 byte= 0 trials=200 seed=99991 : MILP 464 | brute-force survivors 464 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=6 byte= 1 trials= 60 seed= 4242 : MILP 464 | brute-force survivors 480 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 16
+      MILP-undecided but experimentally balanced: [(12, 2), (12, 3), (12, 4), (12, 5), (12, 10), (12, 11), (12, 12), (12, 13), (13, 2), (13, 3), (13, 4), (13, 5), (13, 10), (13, 11), (13, 12), (13, 13)]
+r=6 byte= 1 trials=200 seed=99991 : MILP 464 | brute-force survivors 472 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 8
+      MILP-undecided but experimentally balanced: [(13, 2), (13, 3), (13, 4), (13, 5), (13, 10), (13, 11), (13, 12), (13, 13)]
+r=6 byte= 5 trials= 60 seed= 4242 : MILP 464 | brute-force survivors 472 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 8
+      MILP-undecided but experimentally balanced: [(12, 2), (12, 3), (12, 4), (12, 5), (12, 10), (12, 11), (12, 12), (12, 13)]
+r=6 byte= 5 trials=200 seed=99991 : MILP 464 | brute-force survivors 464 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=6 byte=12 trials= 60 seed= 4242 : MILP 464 | brute-force survivors 464 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=6 byte=12 trials=200 seed=99991 : MILP 464 | brute-force survivors 464 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=6 byte=15 trials= 60 seed= 4242 : MILP 464 | brute-force survivors 472 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 8
+      MILP-undecided but experimentally balanced: [(25, 2), (25, 3), (25, 4), (25, 5), (25, 10), (25, 11), (25, 12), (25, 13)]
+r=6 byte=15 trials=200 seed=99991 : MILP 464 | brute-force survivors 472 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 8
+      MILP-undecided but experimentally balanced: [(25, 2), (25, 3), (25, 4), (25, 5), (25, 10), (25, 11), (25, 12), (25, 13)]
+r=7 byte= 0 trials= 60 seed= 4242 : MILP  32 | brute-force survivors  32 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=7 byte= 0 trials=200 seed=99991 : MILP  32 | brute-force survivors  32 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=7 byte= 1 trials= 60 seed= 4242 : MILP  32 | brute-force survivors  32 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=7 byte= 1 trials=200 seed=99991 : MILP  32 | brute-force survivors  32 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=7 byte= 5 trials= 60 seed= 4242 : MILP  32 | brute-force survivors  34 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 2
+      MILP-undecided but experimentally balanced: [(22, 9), (22, 14)]
+r=7 byte= 5 trials=200 seed=99991 : MILP  32 | brute-force survivors  32 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=7 byte=12 trials= 60 seed= 4242 : MILP  32 | brute-force survivors  32 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=7 byte=12 trials=200 seed=99991 : MILP  32 | brute-force survivors  32 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=7 byte=15 trials= 60 seed= 4242 : MILP  32 | brute-force survivors  32 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0
+r=7 byte=15 trials=200 seed=99991 : MILP  32 | brute-force survivors  32 | MILP\BF (soundness violations) 0 | BF\MILP (MILP missed) 0

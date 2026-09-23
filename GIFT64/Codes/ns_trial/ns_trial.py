@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""NS trial for GIFT-64 2-RKG attacks (Phase A — paper data).
+r"""NS trial for GIFT-64 2-RKG attacks (sweep behind the Results/baseline/ns_trial CSVs; no paper number comes from it).
 
 GIFT-64 attacks split into 4 stages (cascade two 2-RKG joint phases).
 Output parsing: Nmk = product(r1_keyspace) * product(r2_keyspace).
@@ -83,7 +83,7 @@ def trial(name: str):
             cfg["exe"] = win
     assert cfg["exe"].exists(), f"binary missing: {cfg['exe']}"
     # Each invocation writes to its own timestamped folder so previous
-    # trial results (paper data shipped under Results/ns_trial/) are not
+    # trial results (earlier data shipped under Results/baseline/ns_trial/) are not
     # overwritten.  Override via KIFA_RUN_ID env var to share a tag.
     run_id = os.environ.get("KIFA_RUN_ID") or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     results_dir = CIPHER_ROOT / "Results" / "reproduce" / "ns_trial" / run_id

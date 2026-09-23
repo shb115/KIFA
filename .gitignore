@@ -23,6 +23,13 @@
 !**/Codes/cipher_ref/*.h
 !**/Codes/cipher_ref/Makefile
 
+# Kernel-miner row emitters (<cipher>/Codes/kifa_mining/, driven by
+# scripts/kernel_position_scan.py): keep source + Makefile, ignore the binaries.
+**/Codes/kifa_mining/*
+!**/Codes/kifa_mining/
+!**/Codes/kifa_mining/*.c
+!**/Codes/kifa_mining/Makefile
+
 # Reproduce-side outputs (timestamped snapshots, ns_trial runs,
 # run_attack_evaluation.py output). Paper baseline lives under Results/paper/.
 **/Results/reproduce/
@@ -48,3 +55,21 @@ __pycache__/
 Thumbs.db
 *.swp
 *~
+
+# --- comparison/ (three-arm miner comparison) -----------------------------
+# Built arm trees: seven near-verbatim copies of the attack sources that
+# differ only in two #define property-path lines, plus their compiled
+# binaries.  build_arm_trees.py regenerates all seven from the artifact's
+# own sources in seconds, so they are never committed.
+comparison/_trees/
+# Per-run stdout from run_comparison.py.  The shipped record of the sweep
+# behind the paper is Results/per_run_logs.tar.gz (91 KB, 2520 logs).
+comparison/_logs/
+# Output of a reader's own rerun.  run_comparison.py defaults --out here so
+# that a rerun can never silently overwrite the shipped Results/runs.csv.
+comparison/Results/runs_rerun.csv
+comparison/Results/cells_rerun.csv
+comparison/Results/separation_rerun.csv
+# Regenerable binary blobs anywhere in the tree (e.g. brute-force accumulators
+# produced from the reference ciphers).  No shipped file has this extension.
+*.bin

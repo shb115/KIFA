@@ -6,7 +6,7 @@
  *              = 7R distinguisher (6R BIZ + LS extension), byte fault.
  *   Stage 2 :  properties_6r_byte_fault.txt (126 props at N^33, byte fault)
  *              = 6R BIZ.  May have discovery artifacts for fault positions
- *              differing from the validation run — self-check filters them.
+ *              differing from the validation run; the self-check reports them.
  *
  * Pipeline (paper §4.1 for 7R):
  *   Stage 1 — per Remainder group {g, g+8, g+16, g+24}: exhaustive
@@ -18,10 +18,10 @@
  *             support lies in the reconstructable-nibble mask.
  *   Merge   — A × B → full U^35 → every Stage-2 prop enforced.
  *
- * A runtime self-check verifies that every loaded Stage-2 prop is
- * balanced for the real key on this simulation; failing props are
- * dropped (and reported) so the attack remains sound even if the
- * discovery CSV has artifacts.
+ * A runtime self-check tests every loaded Stage-2 prop against the real
+ * key on this simulation and reports how many fail.  It removes none: the
+ * attack always runs with the full loaded set, because dropping props that
+ * fail on the real key would use knowledge a real attacker does not have.
  *
  * CLI:  kifa_byte_fault [num_str [seed]]
  */
@@ -173,10 +173,14 @@ static uint8_t  g_guessed[32];
 static uint8_t  g_real_key_eq[16];
 static int      g_is_guessed[32];
 static int      g_real_found = 0;
+static int      g_real_dropped = 0;   /* correct candidate lost to MAX_CAND */
+static int      g_cand_truncated = 0; /* some group saturated MAX_CAND */
 
 #define NUM_GROUPS     8
 #define NIBS_PER_GROUP 4
-#define MAX_CAND       256
+#define MAX_CAND       65536    /* = 2^16: the FULL per-group candidate space
+                                 * (4 nibbles x 16 values), so truncation is
+                                 * impossible, not merely unlikely.  2 MB total. */
 static uint8_t  alive[NUM_GROUPS][MAX_CAND][NIBS_PER_GROUP];
 static int      n_alive[NUM_GROUPS];
 static int      group_nib[NUM_GROUPS][NIBS_PER_GROUP];
@@ -221,10 +225,16 @@ static void search(const int* nibs, const int* set_props, int p_count, int i, in
                          : (uint8_t)(g_real_key_eq[nibs[k] / 2] >> 4);
             if (g_guessed[nibs[k]] != real) match = 0;
         }
-        if (match) g_real_found = 1;
+        /* g_real_found must mean the correct candidate was KEPT, not merely
+         * enumerated.  A group that saturates MAX_CAND discards candidates,
+         * and counting a discarded one made mk in r1_keyspace a false positive. */
         if (g_cur_group >= 0 && n_alive[g_cur_group] < MAX_CAND) {
             int k = n_alive[g_cur_group]++;
             for (int m = 0; m < tot; m++) alive[g_cur_group][k][m] = g_guessed[nibs[m]];
+            if (match) g_real_found = 1;
+        } else if (g_cur_group >= 0) {
+            g_cand_truncated = 1;
+            if (match) g_real_dropped = 1;
         }
         return;
     }
@@ -414,12 +424,29 @@ static int struct_ok(const uint8_t u35[16], const uint8_t k34[16],
     return 1;
 }
 
-static int run_combo(const int groups[4], uint8_t out[][16], int max_out) {
+/* Growable survivor buffer.  There is no cap: a candidate is never
+ * discarded, so a missing real key can only mean the attack filtered it.
+ * If memory truly runs out we abort loudly rather than truncate. */
+typedef struct { uint8_t (*v)[16]; long long n, cap; } survbuf_t;
+static void sb_push(survbuf_t* b, const uint8_t x[16]) {
+    if (b->n == b->cap) {
+        long long nc = b->cap ? b->cap * 2 : (1LL << 20);
+        void* q = realloc(b->v, (size_t)nc * 16);
+        if (!q) {
+            fprintf(stderr, "FATAL: out of memory growing survivor buffer to %lld entries\n", nc);
+            exit(2);
+        }
+        b->v = (uint8_t(*)[16])q; b->cap = nc;
+    }
+    memcpy(b->v[b->n++], x, 16);
+}
+static void sb_free(survbuf_t* b) { free(b->v); b->v = NULL; b->n = b->cap = 0; }
+
+static long long run_combo(const int groups[4], survbuf_t* out) {
     stage2_ctx_t ctx; build_stage2_ctx(groups, &ctx);
     int c[4] = {
         n_alive[groups[0]], n_alive[groups[1]], n_alive[groups[2]], n_alive[groups[3]]
     };
-    int n_out = 0;
     for (int i0 = 0; i0 < c[0]; i0++)
     for (int i1 = 0; i1 < c[1]; i1++)
     for (int i2 = 0; i2 < c[2]; i2++)
@@ -434,17 +461,16 @@ static int run_combo(const int groups[4], uint8_t out[][16], int max_out) {
         int all_ok = 1;
         for (int s = 0; s < g_num_str; s++)
             if (!struct_ok(u35, k34, s, &ctx)) { all_ok = 0; break; }
-        if (all_ok && n_out < max_out) memcpy(out[n_out++], u35, 16);
+        if (all_ok) sb_push(out, u35);
     }
-    return n_out;
+    return out->n;
 }
 
-static int final_merge(const uint8_t g1[][16], int n1,
-                       const uint8_t g2[][16], int n2,
-                       uint8_t out[][16], int max_out) {
+static long long final_merge(const uint8_t g1[][16], long long n1,
+                             const uint8_t g2[][16], long long n2,
+                             survbuf_t* out) {
     stage2_ctx_t ctx; build_merge_ctx(&ctx);
-    int n_out = 0;
-    for (int i = 0; i < n1; i++) for (int j = 0; j < n2; j++) {
+    for (long long i = 0; i < n1; i++) for (long long j = 0; j < n2; j++) {
         uint8_t u35[16];
         for (int k = 0; k < 16; k++) u35[k] = (uint8_t)(g1[i][k] ^ g2[j][k]);
         uint8_t k35[16]; memcpy(k35, u35, 16); player(k35);
@@ -452,12 +478,12 @@ static int final_merge(const uint8_t g1[][16], int n1,
         int ok = 1;
         for (int s = 0; s < g_num_str && ok; s++)
             if (!struct_ok(u35, k34, s, &ctx)) ok = 0;
-        if (ok && n_out < max_out) memcpy(out[n_out++], u35, 16);
+        if (ok) sb_push(out, u35);
     }
-    return n_out;
+    return out->n;
 }
 
-static int real_in_combo(const uint8_t surv[][16], int n, const int groups[4]) {
+static int real_in_combo(const uint8_t surv[][16], long long n, const int groups[4]) {
     for (int i = 0; i < n; i++) {
         int match = 1;
         for (int g = 0; g < 4 && match; g++) {
@@ -475,15 +501,14 @@ static int real_in_combo(const uint8_t surv[][16], int n, const int groups[4]) {
     return 0;
 }
 
-/* Self-check: drop any Stage-2 prop that doesn't balance for the real key
- * on this simulation. Keeps the attack sound even if the discovery CSV has
- * empirical artifacts for fault positions that differ from its validation. */
-static int self_filter_props2(void) {
+/* Self-check (diagnostic only): count the Stage-2 props that do not balance
+ * for the real key on this simulation.  Nothing is removed; the attack runs
+ * with every loaded prop.  Returns the number of props that fail. */
+static int self_check_props2(void) {
     uint8_t u35[16]; memcpy(u35, g_real_key_eq, 16);
     uint8_t k35[16]; memcpy(k35, u35, 16); player(k35);
     uint8_t k34[16]; shift_left_1(k34, k35);
-    int kept = 0, dropped = 0;
-    Prop filtered[MAX_PROPS];
+    int n_fail = 0;
     for (int p = 0; p < g_num_props2; p++) {
         int ok = 1;
         for (int s = 0; s < g_num_str && ok; s++) {
@@ -509,12 +534,11 @@ static int self_filter_props2(void) {
             }
             if (sum != 0) ok = 0;
         }
-        if (ok) filtered[kept++] = g_props2[p];
-        else    dropped++;
+        if (!ok) n_fail++;
     }
-    memcpy(g_props2, filtered, sizeof(Prop) * kept);
-    g_num_props2 = kept;
-    return dropped;
+    /* Report only.  Dropping these props would use knowledge of the real key,
+     * which a real attacker does not have, so the set is left intact. */
+    return n_fail;
 }
 
 /* =========================================================================
@@ -576,12 +600,12 @@ int main(int argc, char** argv) {
     memcpy(g_real_key_eq, rk[35], 16);
     inv_player(g_real_key_eq);
 
-    int dropped = self_filter_props2();
-    if (dropped) {
-        printf("[self-check] dropped %d Stage-2 props (real-key fail); kept %d\n",
-               dropped, g_num_props2);
-        fprintf(res_f, "[self-check] dropped %d Stage-2 props (real-key fail); kept %d\n",
-                dropped, g_num_props2);
+    int n_fail = self_check_props2();
+    if (n_fail) {
+        printf("[self-check] %d of %d Stage-2 props fail on the real key (reported only, none removed)\n",
+               n_fail, g_num_props2);
+        fprintf(res_f, "[self-check] %d of %d Stage-2 props fail on the real key (reported only, none removed)\n",
+                n_fail, g_num_props2);
     }
 
     /* Stage 1 ------------------------------------------------------------ */
@@ -618,10 +642,8 @@ int main(int argc, char** argv) {
     /* Stage 2 ------------------------------------------------------------ */
     printf("\n### r2_keyspace ###\n");
     fprintf(res_f, "\n### r2_keyspace ###\n");
-    #define MAX_SURV 65536
-    static uint8_t surv_a[MAX_SURV][16];
-    static uint8_t surv_b[MAX_SURV][16];
-    static uint8_t finals[MAX_SURV][16];
+    /* No fixed cap: these grow on demand (see survbuf_t). */
+    survbuf_t sa = {0}, sb = {0}, sf = {0};
 
     /* Feasibility guard: a converged (uniquely recoverable) seed reaches the
        LS floor 2^4 per group, i.e. a per-combine candidate product of
@@ -634,12 +656,12 @@ int main(int argc, char** argv) {
     long long prodB = (long long)n_alive[COMBO_B_GROUPS[0]] * n_alive[COMBO_B_GROUPS[1]]
                * n_alive[COMBO_B_GROUPS[2]] * n_alive[COMBO_B_GROUPS[3]];
     int stage2_capped = (prodA > SEARCH_CAP || prodB > SEARCH_CAP);
-    int na = 0, nb = 0, real_a = 0, real_b = 0;
+    long long na = 0, nb = 0; int real_a = 0, real_b = 0;
     if (!stage2_capped) {
-        na = run_combo(COMBO_A_GROUPS, surv_a, MAX_SURV);
-        real_a = real_in_combo(surv_a, na, COMBO_A_GROUPS);
-        nb = run_combo(COMBO_B_GROUPS, surv_b, MAX_SURV);
-        real_b = real_in_combo(surv_b, nb, COMBO_B_GROUPS);
+        na = run_combo(COMBO_A_GROUPS, &sa);
+        real_a = real_in_combo(sa.v, na, COMBO_A_GROUPS);
+        nb = run_combo(COMBO_B_GROUPS, &sb);
+        real_b = real_in_combo(sb.v, nb, COMBO_B_GROUPS);
     }
     int r2_all_in = real_a && real_b;
     if (stage2_capped) {
@@ -649,15 +671,15 @@ int main(int argc, char** argv) {
         fprintf(res_f, "r2_keyspace length: %lld %lld\n", prodA, prodB);
     } else {
         printf("%s\n", r2_all_in ? "mk in r2_keyspace" : "mk not in r2_keyspace");
-        printf("r2_keyspace length: %d %d\n", na, nb);
+        printf("r2_keyspace length: %lld %lld\n", na, nb);
         fprintf(res_f, "%s\n", r2_all_in ? "mk in r2_keyspace" : "mk not in r2_keyspace");
-        fprintf(res_f, "r2_keyspace length: %d %d\n", na, nb);
+        fprintf(res_f, "r2_keyspace length: %lld %lld\n", na, nb);
     }
 
     /* Merge -------------------------------------------------------------- */
     printf("\n### mk_keyspace ###\n");
     fprintf(res_f, "\n### mk_keyspace ###\n");
-    int nf = 0;
+    long long nf = 0;
     if (stage2_capped) {
         long long big = prodA > prodB ? prodA : prodB;            /* honest lower bound (>1: non-unique) */
         printf("mk_keyspace not converged (Stage-2 search skipped)\n");
@@ -666,24 +688,35 @@ int main(int argc, char** argv) {
         fprintf(res_f, "mk_keyspace length: %lld\n", big);
     } else if ((long long)na * nb > SEARCH_CAP) {
         nf = na > nb ? na : nb;                                   /* merge loop too large -> non-unique */
-        printf("mk_keyspace not converged (merge %d*%d exceeds cap)\n", na, nb);
-        printf("mk_keyspace length: %d\n", nf);
-        fprintf(res_f, "mk_keyspace not converged (merge %d*%d exceeds cap)\n", na, nb);
-        fprintf(res_f, "mk_keyspace length: %d\n", nf);
+        printf("mk_keyspace not converged (merge %lld*%lld exceeds cap)\n", na, nb);
+        printf("mk_keyspace length: %lld\n", nf);
+        fprintf(res_f, "mk_keyspace not converged (merge %lld*%lld exceeds cap)\n", na, nb);
+        fprintf(res_f, "mk_keyspace length: %lld\n", nf);
     } else {
-        nf = final_merge(surv_a, na, surv_b, nb, finals, MAX_SURV);
+        nf = final_merge(sa.v, na, sb.v, nb, &sf);
         int real_in_final = 0;
-        for (int i = 0; i < nf && !real_in_final; i++) {
+        for (long long i = 0; i < nf && !real_in_final; i++) {
             int match = 1;
             for (int j = 0; j < 16; j++)
-                if (finals[i][j] != g_real_key_eq[j]) { match = 0; break; }
+                if (sf.v[i][j] != g_real_key_eq[j]) { match = 0; break; }
             if (match) real_in_final = 1;
         }
         printf("%s\n", real_in_final ? "mk in mk_keyspace" : "mk not in mk_keyspace");
-        printf("mk_keyspace length: %d\n", nf);
+        printf("mk_keyspace length: %lld\n", nf);
         fprintf(res_f, "%s\n", real_in_final ? "mk in mk_keyspace" : "mk not in mk_keyspace");
-        fprintf(res_f, "mk_keyspace length: %d\n", nf);
+        fprintf(res_f, "mk_keyspace length: %lld\n", nf);
     }
+
+    /* Truncation report: any of these means the candidate set was cut short,
+     * so a missing real key says nothing about the attack itself. */
+    if (g_cand_truncated || g_real_dropped) {
+        const char* t1 = g_cand_truncated ? "MAX_CAND" : "-";
+        const char* t2 = g_real_dropped   ? "REAL-KEY-DROPPED" : "-";
+        printf("TRUNCATED: %s %s\n", t1, t2);
+        fprintf(res_f, "TRUNCATED: %s %s\n", t1, t2);
+    }
+
+    sb_free(&sa); sb_free(&sb); sb_free(&sf);
 
     double elapsed = (double)(clock() - t0) / CLOCKS_PER_SEC;
     printf("\nTime: %.4fs\n", elapsed);

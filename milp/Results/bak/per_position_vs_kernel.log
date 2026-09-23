@@ -1,0 +1,17 @@
+6R byte  0 : vs kernel-byte0 file -> equal        union rank 126 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte  1 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte  2 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte  3 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte  4 : vs kernel-byte0 file -> equal        union rank 126 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte  5 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte  6 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte  7 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte  8 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte  9 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte 10 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte 11 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte 12 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte 13 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte 14 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+6R byte 15 : vs kernel-byte0 file -> incomparable union rank 128 | vs kernel posinv -> MILP superset of kernel  union rank 126
+7R byte  1 : vs kernel-byte0 file -> ('equal', 32)

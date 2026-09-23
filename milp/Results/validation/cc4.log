@@ -1,0 +1,17 @@
+== CBC (PuLP-bundled) vs GLPK 5.0, full 128-bit sweeps
+   gift128    r=4 nibble  0 : glpk 128 bits, cbc 128 bits, identical : True  (0.3s)
+   gift128    r=5 nibble  0 : glpk  80 bits, cbc  80 bits, identical : True ; == published set : True  (0.4s)
+   gift128    r=5 nibble 20 : glpk  80 bits, cbc  80 bits, identical : True ; == published set : True  (0.4s)
+   baksheesh  r=5 nibble  0 : glpk 128 bits, cbc 128 bits, identical : True  (0.4s)
+   baksheesh  r=5 nibble 17 : glpk 128 bits, cbc 128 bits, identical : True  (0.4s)
+   baksheesh  r=6 nibble  3 : glpk   0 bits, cbc   0 bits, identical : True  (0.9s)
+
+== longest nibble-fault distinguisher (weight-1, per fault position)
+   GIFT-128   r=4 : balanced bits for nibbles 0,8,16,24 = [128, 128, 128, 128]
+   GIFT-128   r=5 : balanced bits for nibbles 0,8,16,24 = [80, 80, 80, 80]
+   GIFT-128   r=6 : balanced bits for nibbles 0,8,16,24 = [0, 0, 0, 0]
+   GIFT-128   r=7 : balanced bits for nibbles 0,8,16,24 = [0, 0, 0, 0]
+   BAKSHEESH  r=4 : balanced bits for nibbles 0,8,16,24 = [128, 128, 128, 128]
+   BAKSHEESH  r=5 : balanced bits for nibbles 0,8,16,24 = [128, 128, 128, 128]
+   BAKSHEESH  r=6 : balanced bits for nibbles 0,8,16,24 = [0, 0, 0, 0]
+   BAKSHEESH  r=7 : balanced bits for nibbles 0,8,16,24 = [0, 0, 0, 0]

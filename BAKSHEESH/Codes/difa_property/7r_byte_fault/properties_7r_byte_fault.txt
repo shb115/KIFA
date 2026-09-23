@@ -1,0 +1,14 @@
+# ARM A (DiFA, ACNS 2023) -- BAKSHEESH 7R at N^34, byte fault at N^27.  STAGE 1.
+#
+# DiFA decides INDIVIDUAL OUTPUT BITS, so its output is the balanced weight-1 masks.
+# At 7R the MILP proves 32 of 480 single-S-box masks balanced and every one of them is
+# the weight-3 mask lambda=0x7; not one single output bit of N^34 is proved balanced.
+# THIS SET IS THEREFORE EMPTY -- arm A cannot supply Stage 1 of this attack.
+# That is the measurement.  No substitute set from another arm has been placed here.
+#
+# Supports are POST-P bit indices, the same coordinate as the kernel-miner
+# property file this file replaces.  Rows are linearly independent over GF(2)
+# and every row is a mask that was itself mined/derived -- no Gaussian-reduced
+# combinations.  Loader contract: MAX_PROPS = 128, one support line per property.
+# No comment line in this header contains the loader's token.
+

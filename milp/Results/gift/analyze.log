@@ -1,0 +1,64 @@
+========================================================================================================================
+GIFT-128, byte fault at byte b of X_32.
+MILP arm : two-subset bit-based division property, Gurobi 13.0.3, 480 feasibility solves per setting
+           (32 output S-boxes x 15 nonzero lambda, linear-mask absorption; single-S-box masks only).
+Kernel arm: re-mined here from the artifact reference C code, 200000 structures/position, PRE-P frame.
+========================================================================================================================
+
+  r  byte | MILP masks  MILP rank | kernel dim  artifact dim | span(MILP) vs span(kernel)  rank(union) | GLPK agrees
+  --------------------------------------------------------------------------------------------------------------------
+  5     0 |       448        124 |        124        124(=) | equal                             124 | yes
+  5     1 |       448        124 |        124             - | equal                             124 | yes
+  5     2 |       416        120 |        120             - | equal                             120 | yes
+  5     3 |       416        120 |        120             - | equal                             120 | yes
+  5     4 |       448        124 |        124             - | equal                             124 | yes
+  5     5 |       448        124 |        124             - | equal                             124 | yes
+  5     6 |       416        120 |        120             - | equal                             120 | yes
+  5     7 |       416        120 |        120             - | equal                             120 | yes
+  5     8 |       448        124 |        124             - | equal                             124 | yes
+  5     9 |       448        124 |        124             - | equal                             124 | yes
+  5    10 |       416        120 |        120             - | equal                             120 | yes
+  5    11 |       416        120 |        120             - | equal                             120 | yes
+  5    12 |       448        124 |        124             - | equal                             124 | yes
+  5    13 |       448        124 |        124             - | equal                             124 | yes
+  5    14 |       416        120 |        120             - | equal                             120 | yes
+  5    15 |       416        120 |        120             - | equal                             120 | yes
+
+  r  byte | MILP masks  MILP rank | kernel dim  artifact dim | span(MILP) vs span(kernel)  rank(union) | GLPK agrees
+  --------------------------------------------------------------------------------------------------------------------
+  6     0 |        52         38 |         38         38(=) | equal                              38 | yes
+  6     1 |        52         38 |         38         38(=) | equal                              38 | yes
+  6     2 |        26         24 |         24         24(=) | equal                              24 | yes
+  6     3 |        22         22 |         22         22(=) | equal                              22 | yes
+  6     4 |        42         34 |         34         34(=) | equal                              34 | yes
+  6     5 |        42         34 |         34         34(=) | equal                              34 | yes
+  6     6 |        24         22 |         22         22(=) | equal                              22 | yes
+  6     7 |        20         20 |         20         20(=) | equal                              20 | yes
+  6     8 |        52         38 |         38         38(=) | equal                              38 | yes
+  6     9 |        52         38 |         38         38(=) | equal                              38 | yes
+  6    10 |        26         24 |         24         24(=) | equal                              24 | yes
+  6    11 |        22         22 |         22         22(=) | equal                              22 | yes
+  6    12 |        42         34 |         34         34(=) | equal                              34 | yes
+  6    13 |        42         34 |         34         34(=) | equal                              34 | yes
+  6    14 |        24         22 |         22         22(=) | equal                              22 | yes
+  6    15 |        20         20 |         20         20(=) | equal                              20 | yes
+
+per-S-box shape of the MILP-mined set
+  r=5 byte00 : 32 of 32 S-boxes carry masks; masks-per-S-box histogram {7: 4, 15: 28}
+  r=5 byte03 : 32 of 32 S-boxes carry masks; masks-per-S-box histogram {7: 8, 15: 24}
+  r=5 byte07 : 32 of 32 S-boxes carry masks; masks-per-S-box histogram {7: 8, 15: 24}
+  r=6 byte00 : 24 of 32 S-boxes carry masks; masks-per-S-box histogram {1: 10, 3: 14}
+  r=6 byte03 : 22 of 32 S-boxes carry masks; masks-per-S-box histogram {1: 22}
+  r=6 byte07 : 20 of 32 S-boxes carry masks; masks-per-S-box histogram {1: 20}
+
+6R mined-count profile across the 16 byte positions
+  position    :    0    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15
+  MILP masks  :   52   52   26   22   42   42   24   20   52   52   26   22   42   42   24   20
+  MILP rank   :   38   38   24   22   34   34   22   20   38   38   24   22   34   34   22   20
+  kernel dim  :   38   38   24   22   34   34   22   20   38   38   24   22   34   34   22   20
+5R mined-count profile across the 16 byte positions
+  MILP masks  :  448  448  416  416  448  448  416  416  448  448  416  416  448  448  416  416
+  MILP rank   :  124  124  120  120  124  124  120  120  124  124  120  120  124  124  120  120
+  kernel dim  :  124  124  120  120  124  124  120  120  124  124  120  120  124  124  120  120
+
+wrote milp/Results/gift/compare.json

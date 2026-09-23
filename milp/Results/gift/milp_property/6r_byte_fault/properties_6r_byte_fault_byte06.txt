@@ -1,0 +1,55 @@
+# GIFT-128 6R balanced properties, byte fault at byte 6 of X_32 (GF(2) basis of the mined set).
+# Mined by MILP: two-subset bit-based division property (Xiang et al.
+# ASIACRYPT 2016 model, linear-mask absorption into the last S-box layer),
+# Gurobi 13.0.3; 480 feasibility solves (32 output S-boxes x 15 nonzero lambda).
+# Infeasible => balanced for every key.  The method is sound but not complete,
+# so this is what MILP mines, not everything that is balanced.
+# Masks are single-S-box in pre-P coordinates.
+# Supports are POST-P (P-translated), matching the artifact's own
+# properties_*_byte_fault.txt convention.
+# 22 of 24 mined masks listed (GF(2) basis of the mined set).
+
+[Prop 0] weight=2
+    support=[4, 37]
+[Prop 1] weight=2
+    support=[5, 100]
+[Prop 2] weight=1
+    support=[68]
+[Prop 3] weight=1
+    support=[36]
+[Prop 4] weight=1
+    support=[72]
+[Prop 5] weight=1
+    support=[40]
+[Prop 6] weight=1
+    support=[12]
+[Prop 7] weight=1
+    support=[108]
+[Prop 8] weight=1
+    support=[76]
+[Prop 9] weight=1
+    support=[44]
+[Prop 10] weight=2
+    support=[16, 49]
+[Prop 11] weight=2
+    support=[17, 112]
+[Prop 12] weight=1
+    support=[80]
+[Prop 13] weight=1
+    support=[48]
+[Prop 14] weight=2
+    support=[20, 53]
+[Prop 15] weight=2
+    support=[21, 116]
+[Prop 16] weight=1
+    support=[84]
+[Prop 17] weight=1
+    support=[117]
+[Prop 18] weight=1
+    support=[52]
+[Prop 19] weight=1
+    support=[85]
+[Prop 20] weight=1
+    support=[88]
+[Prop 21] weight=1
+    support=[56]

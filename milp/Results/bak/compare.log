@@ -1,0 +1,66 @@
+==============================================================================
+BAKSHEESH byte fault at N^27 -- MILP miner vs kernel miner
+==============================================================================
+
+### 6R, properties at N^33, fault byte 0
+  MILP  : 464 of 480 single-S-box masks proved | basis size 126 | rank 126
+  kernel: file lists 126 props (spanning 464 of 480 masks)      | rank 126
+  union rank 126  =>  span(MILP) vs span(kernel): equal
+  per-S-box dim: MILP {3: 2, 4: 30} | kernel {3: 2, 4: 30}
+  S-boxes where the two subspaces differ: none (identical per S-box)
+
+### 7R, properties at N^34, fault byte 0
+  MILP  :  32 of 480 single-S-box masks proved | basis size  32 | rank  32
+  kernel: file lists  32 props (spanning  32 of 480 masks)      | rank  32
+  union rank  32  =>  span(MILP) vs span(kernel): equal
+  per-S-box dim: MILP {1: 32} | kernel {1: 32}
+  S-boxes where the two subspaces differ: none (identical per S-box)
+
+--- 6R: per-position MILP counts ---
+   byte  0 : 464 masks, rank 126
+   byte  1 : 464 masks, rank 126
+   byte  2 : 464 masks, rank 126
+   byte  3 : 464 masks, rank 126
+   byte  4 : 464 masks, rank 126
+   byte  5 : 464 masks, rank 126
+   byte  6 : 464 masks, rank 126
+   byte  7 : 464 masks, rank 126
+   byte  8 : 464 masks, rank 126
+   byte  9 : 464 masks, rank 126
+   byte 10 : 464 masks, rank 126
+   byte 11 : 464 masks, rank 126
+   byte 12 : 464 masks, rank 126
+   byte 13 : 464 masks, rank 126
+   byte 14 : 464 masks, rank 126
+   byte 15 : 464 masks, rank 126
+   POSITION-INVARIANT INTERSECTION: 352 masks, rank 112, per-S-box dim {3: 16, 4: 16}
+   all 16 positions give the identical set: False
+
+### 6R position-invariant (random-position model)
+  MILP  : 352 of 480 single-S-box masks proved | basis size 112 | rank 112
+  kernel: file lists 112 props (spanning 352 of 480 masks)      | rank 112
+  union rank 112  =>  span(MILP) vs span(kernel): equal
+  per-S-box dim: MILP {3: 16, 4: 16} | kernel {3: 16, 4: 16}
+  S-boxes where the two subspaces differ: none (identical per S-box)
+
+
+--- 7R: per-position MILP counts ---
+   byte  0 :  32 masks, rank  32
+   byte  1 :  32 masks, rank  32
+   byte  2 :  32 masks, rank  32
+   byte  3 :  32 masks, rank  32
+   byte  4 :  32 masks, rank  32
+   byte  5 :  32 masks, rank  32
+   byte  6 :  32 masks, rank  32
+   byte  7 :  32 masks, rank  32
+   byte  8 :  32 masks, rank  32
+   byte  9 :  32 masks, rank  32
+   byte 10 :  32 masks, rank  32
+   byte 11 :  32 masks, rank  32
+   byte 12 :  32 masks, rank  32
+   byte 13 :  32 masks, rank  32
+   byte 14 :  32 masks, rank  32
+   byte 15 :  32 masks, rank  32
+   POSITION-INVARIANT INTERSECTION: 32 masks, rank 32, per-S-box dim {1: 32}
+   all 16 positions give the identical set: True
+

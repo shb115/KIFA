@@ -1,0 +1,3 @@
+properties_6r_byte_fault.txt           kernel 126  MILP 126  |  SET-IDENTICAL: True  (kernel-only 0, MILP-only 0)
+properties_7r_byte_fault.txt           kernel  32  MILP  32  |  SET-IDENTICAL: True  (kernel-only 0, MILP-only 0)
+properties_6r_posinv.txt               kernel 112  MILP 112  |  SET-IDENTICAL: True  (kernel-only 0, MILP-only 0)

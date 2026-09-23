@@ -1,0 +1,46 @@
+=== 1. artifact property files, at the artifact's own fault position ===
+  GIFT 5R nibble (80 props)   [gift nibble fault at pos 0, 5R]
+      file: 80 props, pre-P lambda histogram {'0x1': 32, '0x2': 32, '0x4': 16}
+      MILP proves 80 / 80 of them   {'0x1': '32/32', '0x2': '32/32', '0x4': '16/16'}
+      MILP proves 160 of the 480 single-S-box masks; experiment finds 312 balanced
+      soundness violations: 0
+      artifact file, P128^-1 applied == DiFA set A : True
+
+  GIFT 4R nibble (128 props)   [gift nibble fault at pos 0, 4R]
+      file: 128 props, pre-P lambda histogram {'0x1': 32, '0x2': 32, '0x4': 32, '0x8': 32}
+      MILP proves 128 / 128 of them   {'0x1': '32/32', '0x2': '32/32', '0x4': '32/32', '0x8': '32/32'}
+      MILP proves 480 of the 480 single-S-box masks; experiment finds 480 balanced
+      soundness violations: 0
+
+  DIFA-Rent 6R nibble (32)   [bak nibble fault at pos 0, 6R]
+      file: 32 props, pre-P lambda histogram {'0x7': 32}
+      MILP proves 32 / 32 of them   {'0x7': '32/32'}
+      MILP proves 64 of the 480 single-S-box masks; experiment finds 80 balanced
+      soundness violations: 0
+
+  KIFA 6R nibble (48)   [bak nibble fault at pos 0, 6R]
+      file: 48 props, pre-P lambda histogram {'0x7': 16, '0x9': 16, '0xe': 16}
+      MILP proves 48 / 48 of them   {'0x7': '16/16', '0x9': '16/16', '0xe': '16/16'}
+      MILP proves 64 of the 480 single-S-box masks; experiment finds 80 balanced
+      soundness violations: 0
+
+=== 2. tractability: one balanced-bit decision, single core ===
+    cipher      r   vars  rows(model)  median s   max s   balanced/128
+    gift128     4    640     1792      0.0078    0.0091   (16/16 sampled)
+    gift128     5    768     2240      0.0104    0.0125   (16/16 sampled)
+    gift128     6    896     2688      0.0193    0.0243   (0/16 sampled)
+    gift128     7   1024     3136      0.0374    0.0429   (0/16 sampled)
+    gift128     8   1152     3584      0.0496    0.0591   (0/16 sampled)
+    gift128     9   1280     4032      0.0967    0.1232   (0/16 sampled)
+    gift128    10   1408     4480      0.1492    0.2209   (0/16 sampled)
+    gift128    11   1536     4928      0.1546    0.2326   (0/16 sampled)
+    gift128    12   1664     5376      0.1961    0.2421   (0/16 sampled)
+    baksheesh   4    640     1024      0.0061    0.0067   (16/16 sampled)
+    baksheesh   5    768     1280      0.0083    0.0099   (16/16 sampled)
+    baksheesh   6    896     1536      0.0185    0.0253   (0/16 sampled)
+    baksheesh   7   1024     1792      0.0264    0.0338   (0/16 sampled)
+    baksheesh   8   1152     2048      0.0422    0.0564   (0/16 sampled)
+    baksheesh   9   1280     2304      0.0620    0.3008   (0/16 sampled)
+    baksheesh  10   1408     2560      0.0878    0.2604   (0/16 sampled)
+    baksheesh  11   1536     2816      0.1863    0.2211   (0/16 sampled)
+    baksheesh  12   1664     3072      0.0891    0.3932   (0/16 sampled)

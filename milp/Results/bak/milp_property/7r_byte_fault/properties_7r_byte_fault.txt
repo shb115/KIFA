@@ -1,0 +1,75 @@
+# BAKSHEESH 7R balanced properties at N^34 (byte fault at N^27, fault byte 0).
+# MILP-MINED set (two-subset bit-based division property, Xiang et al.
+# ASIACRYPT 2016 model; Gurobi 13.0.3, cross-checked with GLPK).  Produced by
+# the MILP miner used by prior work (DiFA, DIFA-Rent), NOT by the KIFA kernel miner.
+# Mined by sweeping all 32 output S-boxes x all 15 nonzero linear masks lambda
+# (480 solves); INFEASIBLE => balanced.  Supports are POST-P coordinates (GIFT-128
+# bit_perm applied to the pre-P frame), matching the kernel property files.
+# Listed props are a GF(2) basis of the mined mask space, one basis per S-box.
+# 32 of the 480 single-S-box masks were proved; basis size 32 (GF(2) rank 32).
+# Stage-1 filter for the 8R attack.
+
+[Prop 0] weight=3
+    support=[0, 33, 66]
+[Prop 1] weight=3
+    support=[1, 34, 96]
+[Prop 2] weight=3
+    support=[2, 64, 97]
+[Prop 3] weight=3
+    support=[32, 65, 98]
+[Prop 4] weight=3
+    support=[4, 37, 70]
+[Prop 5] weight=3
+    support=[5, 38, 100]
+[Prop 6] weight=3
+    support=[6, 68, 101]
+[Prop 7] weight=3
+    support=[36, 69, 102]
+[Prop 8] weight=3
+    support=[8, 41, 74]
+[Prop 9] weight=3
+    support=[9, 42, 104]
+[Prop 10] weight=3
+    support=[10, 72, 105]
+[Prop 11] weight=3
+    support=[40, 73, 106]
+[Prop 12] weight=3
+    support=[12, 45, 78]
+[Prop 13] weight=3
+    support=[13, 46, 108]
+[Prop 14] weight=3
+    support=[14, 76, 109]
+[Prop 15] weight=3
+    support=[44, 77, 110]
+[Prop 16] weight=3
+    support=[16, 49, 82]
+[Prop 17] weight=3
+    support=[17, 50, 112]
+[Prop 18] weight=3
+    support=[18, 80, 113]
+[Prop 19] weight=3
+    support=[48, 81, 114]
+[Prop 20] weight=3
+    support=[20, 53, 86]
+[Prop 21] weight=3
+    support=[21, 54, 116]
+[Prop 22] weight=3
+    support=[22, 84, 117]
+[Prop 23] weight=3
+    support=[52, 85, 118]
+[Prop 24] weight=3
+    support=[24, 57, 90]
+[Prop 25] weight=3
+    support=[25, 58, 120]
+[Prop 26] weight=3
+    support=[26, 88, 121]
+[Prop 27] weight=3
+    support=[56, 89, 122]
+[Prop 28] weight=3
+    support=[28, 61, 94]
+[Prop 29] weight=3
+    support=[29, 62, 124]
+[Prop 30] weight=3
+    support=[30, 92, 125]
+[Prop 31] weight=3
+    support=[60, 93, 126]

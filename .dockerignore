@@ -9,3 +9,13 @@
 **/optimal_order_analysis.txt
 Dockerfile
 .dockerignore
+# Python bytecode: a .pyc embeds the absolute path of the machine that wrote it
+# (co_filename), so it must never enter the build context.
+**/__pycache__/
+**/*.pyc
+# Regenerable scratch: build_arm_trees.py / run_comparison.py rebuild these,
+# and _trees/ alone is ~41 MB of copied attack sources and binaries.
+comparison/_trees/
+comparison/_logs/
+milp/Results/arms/rebuilt/
+**/*.bin

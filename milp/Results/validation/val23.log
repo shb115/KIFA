@@ -1,0 +1,75 @@
+=== VALIDATION 2: BAKSHEESH, nibble fault at N^28, 5 rounds ===
+    PRE-P = S-box output of R33 ; POST-P = N^33 (P128 applied)
+  fault nibble  0 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble  1 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble  2 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble  3 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble  4 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble  5 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble  6 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble  7 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble  8 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble  9 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 10 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 11 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 12 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 13 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 14 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 15 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 16 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 17 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 18 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 19 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 20 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 21 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 22 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 23 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 24 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 25 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 26 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 27 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 28 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 29 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 30 : MILP proves 128 / 128 ; experiment finds 128
+  fault nibble 31 : MILP proves 128 / 128 ; experiment finds 128
+  --> all 32 fault positions: all 128 single bits PROVED balanced : True   (4.3s)
+
+=== VALIDATION 3: BAKSHEESH, nibble fault at N^28, 6 rounds ===
+    PRE-P = S-box output of R34 ; POST-P = N^34 (P128 applied)
+  (a) weight-1 (single output bit):
+      MILP proves      : {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0, 31: 0}
+      experiment finds : {0: 5, 1: 6, 2: 2, 3: 7, 4: 4, 5: 6, 6: 3, 7: 9, 8: 1, 9: 0, 10: 3, 11: 1, 12: 5, 13: 10, 14: 8, 15: 13, 16: 4, 17: 5, 18: 5, 19: 7, 20: 9, 21: 3, 22: 7, 23: 5, 24: 3, 25: 9, 26: 10, 27: 6, 28: 6, 29: 5, 30: 5, 31: 13}
+      soundness (MILP subset of experiment) violated for: none
+      fault-invariant: MILP 0 bits, experiment 0 bits   (5.6s)
+
+  (b) all 15 non-zero linear masks lambda on each of the 32 output S-boxes
+      (MILP: mask absorbed into the last S-box layer)
+      lambda | MILP proved (of 32 nibbles) | experiment balanced (of 32)
+       0x1   |  0                          |  0
+       0x2   |  0                          |  0
+       0x3   |  0                          |  0
+       0x4   |  0                          |  0
+       0x5   |  0                          |  0
+       0x6   |  0                          |  0
+       0x7   | 32                          | 32
+       0x8   |  0                          |  0
+       0x9   |  0                          |  0
+       0xa   |  0                          |  0
+       0xb   |  0                          |  0
+       0xc   |  0                          |  0
+       0xd   |  0                          |  0
+       0xe   |  0                          |  0
+       0xf   |  0                          |  0
+      soundness violations over 32*480 mask tests: 0
+      (14.2s)
+
+  (c) DIFA-Rent 6R (32 props)
+      pre-P lambda histogram : {'0x7': 32}
+      MILP proves (fault-invariantly): 32 / 32   {'0x7': '32/32'}
+      naive per-bit implication would give : 0 / 32
+  (c) KIFA 6R nibble (48 props)
+      pre-P lambda histogram : {'0x7': 16, '0x9': 16, '0xe': 16}
+      MILP proves (fault-invariantly): 16 / 48   {'0x7': '16/16', '0x9': '0/16', '0xe': '0/16'}
+      naive per-bit implication would give : 0 / 48
+
+done
