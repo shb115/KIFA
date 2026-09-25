@@ -67,7 +67,8 @@ them with the fault fixed at nibble 0 or byte 0, as a chosen-position companion
 that reads the same property files; the paper does not report the companions.
 Both, and the check that the properties hold at every fault position, are described
 under [DEFAULT](#default-paper-section-41).  GIFT-64 ships both variants of its 7-round
-byte attack, and the paper reports both, and a two-fault-set version of each; see
+byte attack, both reported in the paper, and a two-fault-set version of each,
+of which the paper reports the random byte one; see
 [GIFT-64](#gift-64-paper-section-43).
 
 ---
@@ -320,8 +321,8 @@ The example commands below use `python3`; the top-level `Makefile`
 auto-detects `python3` or `python` (override with `make PYTHON=...`).  The
 balanced-property masks are provided as plain `.txt` in each cipher's
 `Codes/kifa_property/<attack>/`, and the code that mined them is in `milp/`.
-For the kernel-based method itself, see
-[Integral-Distinguishers-by-Kernel](https://anonymous.4open.science/r/Integral-Distinguishers-by-Kernel-AF7F/README.md).
+For the kernel-based method itself, see Hwang et al., Cryptology ePrint Archive,
+Paper 2026/340 (https://eprint.iacr.org/2026/340).
 
 All attacks run on a single thread; the trials over seeds run in parallel
 via `multiprocessing.Pool`.  No GPU is needed.
@@ -1748,7 +1749,7 @@ is the Table 1 row KIFA 7‡.  The Conclusion quotes only the largest fault coun
 | §4.4: no 7-round property exists under the nibble fault (7 rounds after a nibble fault at $X_{R-8}$ ($X_{27}$), one round before the 7R nibble attack's fault) | `BAKSHEESH/Codes/kifa_property/7r_nibble_position_scan/README.txt` (discovery rank 128 and validated kernel $\{0\}$ at all 32 nibble positions); `milp/Results/bak/milp_difa_nibble7_bits.json` (DiFA proves no bit of $X_{R-1}$ ($X_{34}$) at any position); `milp/Results/bak/nibble7_compare.log` (`PAPER SECTION 4.4 SENTENCE (...): REPRODUCED`) | `make milp-nibble` (seconds, no solver); `make -C BAKSHEESH/Codes/kifa_mining scan-nibble` (about 2 min; `IDENTICAL`); re-mining: `python3 milp/nibble_difa.py --cipher baksheesh --mine --solver cbc` |
 | §4.4: with the kernel miner's 48 the 7-round nibble attack leaves exactly the same master-key candidates as with DIFA-Rent's 32 | `comparison/Results/bak7r_nibble/summary.txt` (419 of 420 paired trials finished, $N_{mk}$ equal in all 419; the last with equal Stage-2 lists), `span_check.txt` (span 32 ⊂ 48, key-dependent image rank 32 against 48, the same 128 Stage-2 masks) | `cd comparison/bak7r_nibble && python3 span_check.py && python3 run_bak7r.py --summarize ../Results/bak7r_nibble/runs_bak7r.csv` (seconds); rerun: `make && python3 run_bak7r.py --jobs 16` |
 | §4.4: Stage 2 filters the two halves $\{0, 3, 4, 7\}$ and $\{1, 2, 5, 6\}$ of the R-groups with the 28 and 30 properties whose key nibbles each determines, or 28 and 16 in the random-position byte attack (the tools and the attack sources call the two halves Combine A and Combine B) | the `Combine A: … structurally usable` and `Combine B: … structurally usable` lines of `BAKSHEESH/Results/paper/key_recovery_validation/8r_stage2_n2000_C.txt` and `8r_stage2_posinv_n2000_C.txt` | see [Effective-mask counts](#baksheesh-paper-section-44) above (the two lines are printed before the effective-mask counts), or `./reproduce.sh --surviving-analysis` |
-| §4.4: DiFA finds no 7-round property under a byte fault, so the 8-round attack cannot be built from it; DIFA-Rent's 6-round set spans the kernel miner's space (rank 126 fixed-position, 112 random-position) and gives the same attack result | `BAKSHEESH/Codes/difa_property/7r_byte_fault/` (Stage-1 file has 0 properties), `BAKSHEESH/Codes/difa_rent_property/7r_byte_fault/`; per-seed agreement in `comparison/Results/separation.csv` (`seeds_Nmk_differ` = 0 for B-DIFA-Rent vs C-kernel in every BAKSHEESH cell) | `make arms` (runs `python3 milp/arms/build_arms.py --check`, then the GIFT-64 and DEFAULT `compare.py --check`; seconds, no solver); `cd comparison && bash gate.sh` |
+| §4.4: DiFA finds no 7-round property under a byte fault, so the 8-round attack cannot be built from it; DIFA-Rent's 6-round set spans the kernel miner's space (rank 126 fixed-position, 112 random-position) and gives the same attack result | `BAKSHEESH/Codes/difa_property/7r_byte_fault/` (Stage-1 file has 0 properties), `BAKSHEESH/Codes/difa_rent_property/7r_byte_fault/`; per-seed agreement in `comparison/Results/separation.csv` (`seeds_Nmk_differ` = 0 for B-DIFA-Rent vs C-kernel in every BAKSHEESH cell) | `make arms` (runs `python3 milp/arms/build_arms.py --check`, then the GIFT-64 and DEFAULT `compare.py --check`; seconds, no solver); `cd comparison && python3 build_arm_trees.py && bash gate.sh` |
 | §4.2: 80 5-round properties at $X_{R-2}$ + 128 4-round at $X_{R-3}$ for the 7-round nibble attack; 38 6-round at $X_{R-2}$ (36 weight-1 + the weight-2 $\{24,57\}$, $\{25,120\}$) + 124 5-round at $X_{R-3}$ for the 8-round byte attack (Appendix C, Tables 13, 14, 16 and 17) | `GIFT128/Codes/kifa_property/5r_nibble_fault/`, `GIFT128/Codes/kifa_property/6r_byte_fault/` | `python3 milp/props.py` |
 | §4.2: the 6-round byte-fault count varies 20–38 over the 16 byte positions, 38 at position 0 (Appendix C, Table 15) | `GIFT128/Codes/kifa_property/6r_byte_position_scan/byte{00..15}/summary.txt` (`validated_basis_masks`) | read the files (kernel-miner output) |
 | §4.2, §4.3 and §4.4: for GIFT-64 and BAKSHEESH the kernel miner returns the same number of balanced properties at every byte position (BAKSHEESH: 32 7-round and 126 6-round at all 16 positions, the 6-round spaces meeting in the 112-dimensional common subspace; GIFT-64: 30 5-round at all 8 byte positions, of $X_{R-7}$ ($X_{21}$) and also of $X_{R-9}$ ($X_{19}$), the second fault set) | `BAKSHEESH/Codes/kifa_property/{7r,6r}_byte_position_scan/`, `GIFT64/Codes/kifa_property/5r_byte_position_scan/` and `5r_byte_position_scan_x19/` (count table in each `README.txt`; per position `summary.txt`, `validated_basis_masks`); for BAKSHEESH also the MILP arm's per-position sets `milp/Results/bak/milp_r{6,7}_allpos.json`, which span the same space as the scan at every position and both depths | `make -C BAKSHEESH/Codes/kifa_mining scan` (13–19 min), `make -C GIFT64/Codes/kifa_mining scan` (about 5.5 min): both rerun `scripts/kernel_position_scan.py` into `<cipher>/Results/reproduce/position_scan/` and `diff -r` each scan against the shipped folder (`IDENTICAL` or `DIFFERS`, non-zero exit on a difference); `scan-inplace` (same times) rewrites the shipped folders instead |
@@ -1866,6 +1867,7 @@ them.
 ```bash
 cd comparison
 python3 analyze_comparison.py --table4     # paper Table 4 (--table3 still works), a few seconds, no attack run
+python3 build_arm_trees.py                 # ~2 s, builds the 7 arm trees (needed by gate.sh and run_comparison.py)
 bash gate.sh                               # proves the arms differ ONLY in their property files
 python3 run_comparison.py --grid smoke     # 8 runs, under a minute, end-to-end check
 ```
