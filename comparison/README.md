@@ -121,7 +121,7 @@ CSV:
 ```bash
 cd comparison
 python3 build_arm_trees.py           # ~2 s   builds the 7 arm trees
-bash gate.sh                         # ~1 min compiles them and checks the integrity claims
+bash gate.sh                         # ~1 min on Linux (several minutes under Git Bash on Windows); compiles them and checks the integrity claims
 python3 run_comparison.py --grid table4   # 360 runs — see runtimes below (table3: same grid)
 python3 analyze_comparison.py --runs runs_rerun.csv --table4
 ```

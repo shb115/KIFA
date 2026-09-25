@@ -988,8 +988,8 @@ scan, one folder per position with a `README.txt` per scan:
   differ between positions and share a 64-dimensional common subspace.
 - `GIFT128/Codes/kifa_property/5r_nibble_position_scan/nibble{00..31}/`: 5-round
   properties at $X_{R-2}$ ($X_{38}$) under a nibble fault at $X_{R-7}$ ($X_{33}$) (the
-  7R nibble attack's Stage-1 depth): 80 at every one of the 32 nibble positions; the spaces differ between
-  positions and share a 64-dimensional common subspace.
+  7R nibble attack's Stage-1 depth): 80 at every one of the 32 nibble positions; nibbles 0–15 give one space and
+  nibbles 16–31 another, sharing a 64-dimensional subspace.
 - `GIFT128/Codes/kifa_property/4r_nibble_position_scan/nibble{00..31}/`: 4-round
   properties at $X_{R-3}$ ($X_{37}$) under the same fault (Stage-2 depth): 128 at every
   position, every state bit being balanced.
@@ -1868,7 +1868,7 @@ them.
 cd comparison
 python3 analyze_comparison.py --table4     # paper Table 4 (--table3 still works), a few seconds, no attack run
 python3 build_arm_trees.py                 # ~2 s, builds the 7 arm trees (needed by gate.sh and run_comparison.py)
-bash gate.sh                               # proves the arms differ ONLY in their property files
+bash gate.sh                               # ~1 min on Linux, several minutes under Git Bash on Windows; proves the arms differ ONLY in their property files
 python3 run_comparison.py --grid smoke     # 8 runs, under a minute, end-to-end check
 ```
 
