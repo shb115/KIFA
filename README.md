@@ -30,9 +30,9 @@ structure, output format, and CLI
 |           |                  |          | 8R, random-position byte |   **8** | 6,268 → 1.13;  9,402 → 1  |
 | GIFT-128  | ToFA (TCHES 2025) |        5 | 7R, random nibble        |   **7** | 795 → 1.10;  1,590 → 1 |
 |           |                  |          | 8R, random byte          |   **8** | 9,402 → 1 |
-| DEFAULT, simple key schedule | MIFA (2025) | 8 | 9R, random-position nibble | **9** | 636 → 1.17;  1,060 → 1 |
+| DEFAULT, simple key schedule | MIFA (TCHES 2026) | 8 | 9R, random-position nibble | **9** | 636 → 1.17;  1,060 → 1 |
 |           |                  |          | 10R, random-position byte |  **10** | 7,835 → 1.13;  12,536 → 1 |
-| DEFAULT, rotating key schedule (published) | MIFA (2025), DIFA-Rent (2025) |  8 | 9R, random-position nibble | **9** | 848 → $2^{64}$ |
+| DEFAULT, rotating key schedule (published) | MIFA (TCHES 2026), DIFA-Rent (2025) |  8 | 9R, random-position nibble | **9** | 848 → $2^{64}$ |
 |           |                  |          | 10R, random-position byte |  **10** | 18,804 → $2^{64}$ |
 | GIFT-64   | see paper Table 1 |        6 | 7R, random byte          |   **7** | 100,288 → $2^{32}$ |
 |           |                  |          | 7R, random-position byte |   **7** | 100,288 → $2^{32}$ |
