@@ -1,9 +1,11 @@
 # KIFA artifact — top-level orchestrator.
 #
 # High-level targets (run from artifact root):
-#   make                         build all 9 attack binaries
+#   make                         build all 20 attack binaries
 #   make build                   alias for the default target
-#   make validation              build effective-mask / surviving tools
+#   make validation              build effective-mask / surviving tools + DEFAULT property / position checks
+#                                + the GIFT-64 byte-fault check (check_gift64_byte_fault)
+#                                + the optional GIFT-64 K_24 search (bf_k24_gift64)
 #   make cipher-ref              build standalone reference cipher binaries (optional)
 #   make BAKSHEESH               build one cipher's attacks
 #                                (also: DEFAULT, GIFT128, GIFT64)
@@ -15,8 +17,10 @@
 #   make reproduce-quick         ./reproduce.sh --quick
 #   make milp-selftest           MILP model acceptance tests (no solver needed)
 #   make milp-tools              build milp/ harness, kmine, loadtest
-#   make arms                    rebuild the 3 miner arms, diff against shipped
+#   make arms                    rebuild the 3 miner arms + GIFT-64/DEFAULT arm files, diff against shipped
 #   make validate-arms           brute-force every shipped arm property row
+#   make milp-nibble             DiFA's bits under a nibble fault vs the nibble-fault position
+#                                scans (GIFT-64 Section 4.3, BAKSHEESH Section 4.4; no solver)
 #   make clean                   remove all binaries (incl. stray .exe)
 #   make distclean               clean + rm Results/reproduce/
 #
@@ -49,7 +53,7 @@ export CC CFLAGS LDFLAGS
 
 .PHONY: all build validation cipher-ref $(CIPHERS) \
         trial trial-quick analyze analyze-reproduce \
-        milp-selftest milp-tools arms validate-arms \
+        milp-selftest milp-tools arms validate-arms milp-nibble \
         reproduce reproduce-quick clean distclean help
 
 all: build
@@ -90,6 +94,9 @@ arms:
 validate-arms:
 	"$(MAKE)" -C milp validate PYTHON="$(PYTHON)"
 
+milp-nibble:
+	"$(MAKE)" -C milp check-nibble PYTHON="$(PYTHON)"
+
 reproduce:
 	./reproduce.sh $(ARGS)
 
@@ -99,9 +106,10 @@ reproduce-quick:
 clean:
 	@for d in $(ATTACK_DIRS) $(VALIDATION_DIRS) $(CIPHER_REF_DIRS) $(KIFA_MINING_DIRS); do "$(MAKE)" -C "$$d" clean; done
 	@if [ -d milp ]; then "$(MAKE)" -C milp clean; fi
+	@if [ -d DEFAULT/Codes/nibble21_experiment ]; then "$(MAKE)" -C DEFAULT/Codes/nibble21_experiment clean; fi
 
 distclean: clean
 	rm -rf */Results/reproduce
 
 help:
-	@sed -n '1,26p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
+	@sed -n '1,30p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'

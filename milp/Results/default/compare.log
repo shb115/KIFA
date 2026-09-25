@@ -1,0 +1,55 @@
+====================================================================================================
+DEFAULT -- DiFA's method (bit-level division-property MILP) and DIFA-Rent's one-round extension
+vs the kernel miner.  Last DEFAULT-LAYER, R = 28; nibble fault at nibble 0 of X_{R-9} = X_19,
+byte fault at byte 0 of X_{R-10} = X_18; POST-P bit indices = the S-box-input frame of X_r;
+data milp/Results/default/milp_difa_bits.json (solver cbc)
+====================================================================================================
+S-box: output components b with b.S(x) = a.x + c (affine), as b -> a: 1->7, 4->e, 5->9, a->f, b->8, e->1, f->6
+  (their a are the u with u.S^-1 affine: {0,1,6,7,8,9,e,f})
+
+ARM A -- DiFA: single bits proved balanced (128 solves per row)
+  fault   depth  state          DiFA  kernel dim  kernel file (props, span)                 DiFA in its span  set-equal
+  nibble  6R     X_25 = X_{R-3}    64          96  6r_nibble_fault            (64, 64)      64/64           yes
+  nibble  7R     X_26 = X_{R-2}     0          64  7r_nibble_fault            (64, 64)       0/0            -  (empty)
+  nibble  8R     X_27 = X_{R-1}     0          32  8r_nibble_fault            (32, 32)       0/0            -  (empty)
+  byte    7R     X_25 = X_{R-3}    64          96  6r_nibble_fault            (64, 64)      64/64           yes
+  byte    8R     X_26 = X_{R-2}     0          64  7r_nibble_fault            (64, 64)       0/0            -  (empty)
+  byte    9R     X_27 = X_{R-1}     0          32  9r_byte_fault              (32, 32)       0/0            -  (empty)
+  nibble: 64 bits after 6 rounds (the unit bits 4i and 4i+2 of X_25: True), none after 7 or 8
+  byte: 64 bits after 7 rounds (the unit bits 4i and 4i+2 of X_25: True), none after 8 or 9
+
+ARM B -- DIFA-Rent: arm A at depth r UNION the one-round extension of arm A at depth r - 1
+  nibble  7R  X_26 = X_{R-2}: extension of the 64 bits at 6R -> 32 masks; arm A 0; arm B 32 (rank 32, weights [3]); in the span of 7r_nibble_fault: 32/32
+  nibble  8R  X_27 = X_{R-1}: extension of the  0 bits at 7R ->  0 masks; arm A 0; arm B  0 (rank  0, weights -); in the span of 8r_nibble_fault: 0/0
+  byte    8R  X_26 = X_{R-2}: extension of the 64 bits at 7R -> 32 masks; arm A 0; arm B 32 (rank 32, weights [3]); in the span of 7r_nibble_fault: 32/32
+  byte    9R  X_27 = X_{R-1}: extension of the  0 bits at 8R ->  0 masks; arm A 0; arm B  0 (rank  0, weights -); in the span of 9r_byte_fault: 0/0
+  nibble 7R arm B == DEFAULT/Codes/difa_rent_property/7r_nibble_fault/properties_7r_nibble_fault.txt (32 masks, each {P(4n+1), P(4n+2), P(4n+3)}, i.e. b = e: y1+y2+y3 = x0 + c): True
+  byte 8R arm B == DEFAULT/Codes/difa_rent_property/7r_nibble_fault/properties_7r_nibble_fault.txt (32 masks, each {P(4n+1), P(4n+2), P(4n+3)}, i.e. b = e: y1+y2+y3 = x0 + c): True
+  nibble: 32 after 7 rounds, none after 8 (no bit at 7R to extend): True
+  byte  : 32 after 8 rounds, none after 9 (no bit at 8R to extend): True
+
+KERNEL MINER -- measured balanced spaces (DEFAULT/Results/paper/key_recovery_validation/default_property_check.txt, both key schedules)
+  nibble: dims 96/64/32 at X_25, X_26, X_27 (6/7/8 rounds after the fault)
+  byte  : dims 96/64/32 at X_25, X_26, X_27 (7/8/9 rounds after the fault)
+  containment: arm A at X_25 lies in the span of the 6r kifa file, which lies in the
+  measured 96-dim X_25 kernel; arm B at X_26 lies in the span of the 7r kifa file, which
+  spans the measured 64-dim X_26 kernel (64 props, span 64, all inside); arms A and B are
+  empty at X_27, where the kernel has dimension 32.  Every containment is strict:
+    X_25: 96 > 64 (arm A)   X_26: 64 > 32 (arm B; arm A 0)   X_27: 32 > 0 (arms A, B)
+  and the same numbers for the byte fault one round later.
+
+PAPER SECTION 4.1 SENTENCE (nibble fault: DiFA 64 after 6 rounds, none after 7; DIFA-Rent 32
+after 7, none after 8; kernel 96, 64, 32 after 6, 7, 8, containing both; byte fault the same
+one round later): REPRODUCED
+
+arm-A and rebuilt arm-B files written (10):
+  milp/Results/default/rebuilt/9r_nibble_fault/properties_6r_nibble_fault.txt
+  milp/Results/default/rebuilt/9r_nibble_fault/properties_7r_nibble_fault.txt
+  milp/Results/default/rebuilt/9r_nibble_fault/properties_8r_nibble_fault.txt
+  milp/Results/default/rebuilt/10r_byte_fault/properties_7r_byte_fault.txt
+  milp/Results/default/rebuilt/10r_byte_fault/properties_8r_byte_fault.txt
+  milp/Results/default/rebuilt/10r_byte_fault/properties_9r_byte_fault.txt
+  milp/Results/default/rebuilt/difa_rent/properties_7r_nibble_fault.txt
+  milp/Results/default/rebuilt/difa_rent/properties_8r_nibble_fault.txt
+  milp/Results/default/rebuilt/difa_rent/properties_8r_byte_fault.txt
+  milp/Results/default/rebuilt/difa_rent/properties_9r_byte_fault.txt

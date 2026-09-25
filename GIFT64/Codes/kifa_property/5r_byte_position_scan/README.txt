@@ -3,8 +3,11 @@ GIFT-64 5-round balanced-property mining scan across all 8 byte-fault positions.
 Each byteNN/ folder holds the kernel-miner output for a byte fault
 injected at byte position NN (state bits 8*NN .. 8*NN+7) of GIFT-64 at X_21,
 mined for 5-round balanced properties
-(the Stage-1 property depth of the KIFA 7R byte attack,
+(the Stage-1 property depth of the KIFA 7R byte attacks,
 GIFT64/Codes/key_recovery_attack/7round_attack_kifa_byte_fault/,
+GIFT64/Codes/key_recovery_attack/7round_attack_kifa_random_position_byte_fault/,
+GIFT64/Codes/key_recovery_attack/7round_attack_kifa_byte_fault_two_sets/,
+GIFT64/Codes/key_recovery_attack/7round_attack_kifa_random_position_byte_fault_two_sets/,
 paper Section 4.3).  Same method, parameters and file format as
 GIFT128/Codes/kifa_property/6r_byte_position_scan/, with 64 state bits.
 
@@ -31,7 +34,7 @@ Validated balanced-property count per byte position (from summary.txt):
   cnt 30 30 30 30 30 30 30 30
 
 The count is the same at every position (30).
-This backs the paper's statement (Section 4.2) that for GIFT-64
+This backs the paper's statement (Sections 4.2 and 4.3) that for GIFT-64
 the kernel miner returns the same number of balanced properties at every
 fault position.
 The validated spaces differ between positions: they intersect in a
@@ -42,6 +45,12 @@ basis spans the same F2 space as
 ../5r_byte_fault/properties_5r_byte_fault.txt (30 masks, POST-P supports,
 mapped to PRE-P by P64^-1): rank(scan) = 30, rank(file) = 30,
 rank(union) = 30.
+
+The 24-dimensional common subspace (the masks balanced at every fault
+position, which the random-position attack uses) spans the same F2 space as
+../5r_byte_fault/properties_5r_posinv.txt (24 masks, POST-P supports,
+mapped to PRE-P by P64^-1): rank(scan) = 24, rank(file) = 24,
+rank(union) = 24.
 
 Frame: masks are in the PRE-P frame (observe_state = pre_permbits: the S-box
 layer output of the last propagated round).  The attack property files list
@@ -55,7 +64,7 @@ own reference cipher by relative path:
   GIFT64/Codes/cipher_ref/gift64_ref.c
 Seeds are in each summary.txt, so a rerun writes byte-identical files.
   make -C GIFT64/Codes/kifa_mining scan
-      reruns both scans into GIFT64/Results/reproduce/position_scan/ and
+      reruns all 3 scans into GIFT64/Results/reproduce/position_scan/ and
       runs diff -r against the shipped folders (prints IDENTICAL or DIFFERS)
   make -C GIFT64/Codes/kifa_mining scan-inplace
       rewrites the shipped folders, this one included

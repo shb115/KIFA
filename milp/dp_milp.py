@@ -34,26 +34,36 @@ class Model:
         return ids
 
 
-def build_chain(r):
+def build_chain(r, n=128, perm_inv=P128_INV):
     """
     a^0 -S-> a^1 -P-> b^1 -S-> a^2 -P-> ... -P-> b^{r-1} -S-> a^r
     The last permutation is omitted, so a^r is in PRE-P coordinates.
     The permutation is a pure relabelling: zero variables, zero rows.
+    n = state size in bits (n // 4 S-boxes), perm_inv = the inverse bit permutation;
+    the defaults are the 128-bit ciphers, for which the variable numbering and hence
+    the emitted LP text are those of the 128-bit-only version of this function.
     """
     m = Model()
-    a0 = m.newvars(128)
+    a0 = m.newvars(n)
     cur = list(a0)
     layers = []
     for i in range(1, r + 1):
-        out = m.newvars(128)
+        out = m.newvars(n)
         layers.append([([cur[4 * nb + j] for j in range(4)],
-                        [out[4 * nb + j] for j in range(4)]) for nb in range(32)])
+                        [out[4 * nb + j] for j in range(4)]) for nb in range(n // 4)])
         if i < r:
             # b^i_{P(j)} = a^i_j   =>   cur[k] = out[Pinv[k]]
-            cur = [out[P128_INV[k]] for k in range(128)]
+            cur = [out[perm_inv[k]] for k in range(n)]
         else:
             cur = out
     return m, a0, layers, cur
+
+
+def _perm_inv(perm):
+    inv = [0] * len(perm)
+    for i, p in enumerate(perm):
+        inv[p] = i
+    return inv
 
 
 def sbox_rows(m, ineqs, in4, out4):
@@ -197,13 +207,16 @@ def make_model(cipher, r, k_in, skip_round=None, table="reduced"):
     spec = CIPHERS[cipher]
     if table == "full":
         spec = dict(spec, ineq=nogood_cuts(spec["sbox"], size_reduce=False))
-    m, a0, layers, ar = build_chain(r)
+    n = spec.get("n", 128)
+    if len(k_in) != n:
+        raise ValueError("k_in has %d bits, %s has %d" % (len(k_in), cipher, n))
+    m, a0, layers, ar = build_chain(r, n, _perm_inv(spec["perm"]))
     for i, boxes in enumerate(layers):
         if i == skip_round:
             continue
         for in4, out4 in boxes:
             sbox_rows(m, spec["ineq"], in4, out4)
-    for j in range(128):
+    for j in range(n):
         m.fixed[a0[j]] = int(k_in[j])
     allboxes = [b for i, boxes in enumerate(layers) if i != skip_round for b in boxes]
     return m, a0, layers, ar, allboxes
@@ -214,7 +227,7 @@ def bit_balanced(cipher, r, k_in, j, solver=None, prebuilt=None, forward=True):
     t0 = time.time()
     m, a0, layers, ar, boxes = prebuilt if prebuilt else make_model(cipher, r, k_in)
     fixed = dict(m.fixed)
-    for t in range(128):
+    for t in range(len(ar)):
         fixed[ar[t]] = 1 if t == j else 0
     if not propagate_zeros(boxes, fixed, forward):
         return True, time.time() - t0
@@ -227,7 +240,7 @@ def product_mask_balanced(cipher, r, k_in, supp, solver=None, prebuilt=None):
     m, a0, layers, ar, boxes = prebuilt if prebuilt else make_model(cipher, r, k_in)
     fixed = dict(m.fixed)
     S = set(supp)
-    for t in range(128):
+    for t in range(len(ar)):
         if t not in S:
             fixed[ar[t]] = 0
     if not propagate_zeros(boxes, fixed):
@@ -254,7 +267,7 @@ def linear_mask_balanced(cipher, r, k_in, nib, lam, solver=None, prebuilt=None):
     m, a0, layers, ar, boxes = prebuilt if prebuilt else \
         make_model(cipher, r, k_in, skip_round=r - 1)
     fixed = dict(m.fixed)
-    for nb in range(32):
+    for nb in range(len(layers[r - 1])):
         if nb != nib:
             for v in layers[r - 1][nb][0]:
                 fixed[v] = 0

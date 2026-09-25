@@ -1,0 +1,18 @@
+### GIFT-64 exhaustive search of K_24 (2^32 guesses, one known pair) ###
+reference cipher (../cipher_ref/gift64_ref.c) known-answer vectors:
+vector 1  C = f62bc3ef34f775ac   PASS (matches GIFT spec)
+vector 2  C = c1b71f66160ff587   PASS (matches GIFT spec)
+vector 3  C = e3272885fa94ba8b   PASS (matches GIFT spec)
+table-based rounds agree with the reference cipher
+[seed]      1 (the master key and structure-0 plaintext the 7R attacks draw)
+K_25 = 2905f149 (U||V)
+K_26 = 16ceaed6 (U||V)
+K_27 = 923284be (U||V)
+P   = b3a6db3c870c3e99
+C   = dae64cb67e5225de
+equivalent call: bf_k24_gift64 2905f149 16ceaed6 923284be b3a6db3c870c3e99 dae64cb67e5225de
+searching V_24, U_24 (2^32 guesses) on 20 threads ...
+K_24 guesses that encrypt P to C: 1
+  K_24 = 1bbfebe9 (U||V)  master key = 2923be84e16cd6ae529049f1f1bbe9eb  (reference cipher: E(P) = C)  = the master key drawn for the seed
+Time: 30.1s (20 threads)
+RECOVERED EXACTLY THE MASTER KEY DRAWN FOR THE SEED.

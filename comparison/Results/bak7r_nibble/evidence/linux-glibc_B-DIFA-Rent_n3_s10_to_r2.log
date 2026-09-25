@@ -1,0 +1,15 @@
+[seed]      10
+NUM_STR:    3
+Stage1_6R:  ../../difa_rent_property/6r_nibble_fault/properties_6r_nibble_fault.txt (32 props)
+Stage2_5R:  ../../difa_rent_property/6r_nibble_fault/properties_5r_nibble_fault.txt (128 props)
+### 7-round key-recovery ###
+
+### r1_keyspace ###
+mk in r1_keyspace
+r1_keyspace length: 256 64 128 32 512 256 128 64
+
+### r2_keyspace ###
+mk in r2_keyspace
+r2_keyspace length: 65536 32768
+
+### mk_keyspace ###

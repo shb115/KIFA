@@ -1,0 +1,83 @@
+DEFAULT 9-round nibble attack, fault fixed at nibble 21 of X_19 vs nibble 0 (30 seeds per cell)
+configs: s21 / r21 = nibble-21 fault, nibble-21 files; s21o / r21o = nibble-21 fault, nibble-0 files;
+         s0 / r0 = nibble-0 fault, nibble-0 files (the chosen-position companions); s = simple, r = rotating key schedule
+
+config | NS | trials | N_mk = 1 (rotating: = 2^64) | mean N_mk | correct key kept | exit != 0 | over budget | ki / real-key violations
+s21   |  8 |     30 |  4/30 | 41.60 | 30/30 | 0 | 0 | 0
+s21   | 10 |     30 |  7/30 | 16.37 | 30/30 | 0 | 0 | 0
+s21   | 12 |     30 | 10/30 | 5.13 | 30/30 | 0 | 0 | 0
+s21   | 16 |     30 | 16/30 | 1.67 | 30/30 | 0 | 0 | 0
+s21   | 20 |     30 | 19/30 | 1.50 | 30/30 | 0 | 0 | 0
+s21   | 24 |     30 | 22/30 | 1.27 | 30/30 | 0 | 0 | 0
+s21   | 28 |     30 | 24/30 | 1.20 | 30/30 | 0 | 0 | 0
+s21   | 32 |     30 | 27/30 | 1.10 | 30/30 | 0 | 0 | 0
+s21   | 40 |     30 | 29/30 | 1.03 | 30/30 | 0 | 0 | 0
+s21   | 48 |     30 | 29/30 | 1.03 | 30/30 | 0 | 0 | 0
+s21   | 64 |     30 | 30/30 | 1.00 | 30/30 | 0 | 0 | 0
+s21o  |  8 |     30 |  4/30 | 41.60 | 30/30 | 0 | 0 | 0
+s21o  | 10 |     30 |  7/30 | 16.37 | 30/30 | 0 | 0 | 0
+s21o  | 12 |     30 | 10/30 | 5.13 | 30/30 | 0 | 0 | 0
+s21o  | 16 |     30 | 16/30 | 1.67 | 30/30 | 0 | 0 | 0
+s21o  | 20 |     30 | 19/30 | 1.50 | 30/30 | 0 | 0 | 0
+s21o  | 24 |     30 | 22/30 | 1.27 | 30/30 | 0 | 0 | 0
+s21o  | 28 |     30 | 24/30 | 1.20 | 30/30 | 0 | 0 | 0
+s21o  | 32 |     30 | 27/30 | 1.10 | 30/30 | 0 | 0 | 0
+s21o  | 40 |     30 | 29/30 | 1.03 | 30/30 | 0 | 0 | 0
+s21o  | 48 |     30 | 29/30 | 1.03 | 30/30 | 0 | 0 | 0
+s21o  | 64 |     30 | 30/30 | 1.00 | 30/30 | 0 | 0 | 0
+s0    |  8 |     30 |  7/30 | 24.97 | 30/30 | 0 | 0 | -
+s0    | 10 |     30 | 14/30 | 5.40 | 30/30 | 0 | 0 | -
+s0    | 12 |     30 | 23/30 | 1.63 | 30/30 | 0 | 0 | -
+s0    | 16 |     30 | 28/30 | 1.33 | 30/30 | 0 | 0 | -
+s0    | 20 |     30 | 28/30 | 1.13 | 30/30 | 0 | 0 | -
+s0    | 24 |     30 | 29/30 | 1.03 | 30/30 | 0 | 0 | -
+s0    | 28 |     30 | 30/30 | 1.00 | 30/30 | 0 | 0 | -
+s0    | 32 |     30 | 30/30 | 1.00 | 30/30 | 0 | 0 | -
+s0    | 40 |     30 | 30/30 | 1.00 | 30/30 | 0 | 0 | -
+s0    | 48 |     30 | 30/30 | 1.00 | 30/30 | 0 | 0 | -
+s0    | 64 |     30 | 30/30 | 1.00 | 30/30 | 0 | 0 | -
+r21   |  8 |     30 | 22/30 | 2^64.341 | 30/30 | 0 | 0 | 0
+r21   | 12 |     30 | 30/30 | 2^64.000 | 30/30 | 0 | 0 | 0
+r21   | 16 |     30 | 30/30 | 2^64.000 | 30/30 | 0 | 0 | 0
+r21o  |  8 |     30 | 22/30 | 2^64.341 | 30/30 | 0 | 0 | 0
+r21o  | 12 |     30 | 30/30 | 2^64.000 | 30/30 | 0 | 0 | 0
+r21o  | 16 |     30 | 30/30 | 2^64.000 | 30/30 | 0 | 0 | 0
+r0    |  8 |     30 | 20/30 | 2^64.553 | 30/30 | 0 | 0 | -
+r0    | 12 |     30 | 29/30 | 2^64.047 | 30/30 | 0 | 0 | -
+r0    | 16 |     30 | 30/30 | 2^64.000 | 30/30 | 0 | 0 | -
+
+first NumStr at which all 30 trials reach N_mk = 1 (simple) or 2^64 (rotating): s21 64, s21o 64, s0 28, r21 12, r21o 12, r0 16
+
+paired per (NumStr, seed), the same master key and base plaintexts:
+  s21 vs s21o: N_mk identical on 330 of 330 (NumStr, seed) pairs
+  r21 vs r21o: N_mk identical on 90 of 90 (NumStr, seed) pairs
+  s21 vs s0 NS  8: fewer candidates on  8 seeds, more on 17, equal on  5
+  s21 vs s0 NS 10: fewer candidates on  5 seeds, more on 17, equal on  8
+  s21 vs s0 NS 12: fewer candidates on  2 seeds, more on 15, equal on 13
+  s21 vs s0 NS 16: fewer candidates on  2 seeds, more on 13, equal on 15
+  s21 vs s0 NS 20: fewer candidates on  2 seeds, more on 10, equal on 18
+  s21 vs s0 NS 24: fewer candidates on  0 seeds, more on  7, equal on 23
+  s21 vs s0 NS 28: fewer candidates on  0 seeds, more on  6, equal on 24
+  s21 vs s0 NS 32: fewer candidates on  0 seeds, more on  3, equal on 27
+  s21 vs s0 NS 40: fewer candidates on  0 seeds, more on  1, equal on 29
+  s21 vs s0 NS 48: fewer candidates on  0 seeds, more on  1, equal on 29
+  s21 vs s0 NS 64: fewer candidates on  0 seeds, more on  0, equal on 30
+  r21 vs r0 NS  8: fewer candidates on 10 seeds, more on  6, equal on 14
+  r21 vs r0 NS 12: fewer candidates on  1 seeds, more on  0, equal on 29
+  r21 vs r0 NS 16: fewer candidates on  0 seeds, more on  0, equal on 30
+
+the nibble-0 runs vs the paper data (DEFAULT/Results/paper/attack_evaluation_acns.csv, same seeds):
+  s0 NS  8: mk_raw identical to 9round_attack_kifa_nibble_fault_simple_ks on 30 of 30 seeds
+  s0 NS 10: mk_raw identical to 9round_attack_kifa_nibble_fault_simple_ks on 30 of 30 seeds
+  s0 NS 12: mk_raw identical to 9round_attack_kifa_nibble_fault_simple_ks on 30 of 30 seeds
+  s0 NS 16: mk_raw identical to 9round_attack_kifa_nibble_fault_simple_ks on 30 of 30 seeds
+  s0 NS 20: mk_raw identical to 9round_attack_kifa_nibble_fault_simple_ks on 30 of 30 seeds
+  s0 NS 24: mk_raw identical to 9round_attack_kifa_nibble_fault_simple_ks on 30 of 30 seeds
+  s0 NS 28: mk_raw identical to 9round_attack_kifa_nibble_fault_simple_ks on 30 of 30 seeds
+  s0 NS 32: mk_raw identical to 9round_attack_kifa_nibble_fault_simple_ks on 30 of 30 seeds
+  s0 NS 40: mk_raw identical to 9round_attack_kifa_nibble_fault_simple_ks on 30 of 30 seeds
+  s0 NS 48: not in the paper CSV
+  s0 NS 64: not in the paper CSV
+  r0 NS  8: mk_raw identical to 9round_attack_kifa_nibble_fault on 30 of 30 seeds
+  r0 NS 12: mk_raw identical to 9round_attack_kifa_nibble_fault on 30 of 30 seeds
+  r0 NS 16: mk_raw identical to 9round_attack_kifa_nibble_fault on 30 of 30 seeds

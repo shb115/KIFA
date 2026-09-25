@@ -1,0 +1,75 @@
+DEFAULT property check: n_disc=1000, validation 1000 keys x 1000 structures per key (nibble and byte fault), xorshift seed fixed
+files: ../kifa_property/8r_nibble_fault/properties_8r_nibble_fault.txt (32), ../kifa_property/9r_byte_fault/properties_9r_byte_fault.txt (32), ../kifa_property/7r_nibble_fault/properties_7r_nibble_fault.txt (64), ../kifa_property/6r_nibble_fault/properties_6r_nibble_fault.txt (64)
+span dim / key-dependent image rank: 8r nibble 32/32, 9r byte 32/32, 7r nibble 64/32, 6r nibble 64/32
+
+=== Stage-1 algebra at X_27 = X_{R-1} (paper Section 4.1, Stage 1): the S-box and the 32 props of 8r_nibble_fault (9r_byte_fault has the same masks: yes) ===
+components u with u.S^-1 of algebraic degree <= 1: {0,1,6,7,8,9,e,f} (8 of 16; closed under XOR: yes, so a subspace of dimension 3); equal to {0,1,6,7,8,9,e,f}: yes
+  u.S^-1(y ^ k) = u.S^-1(y) ^ a.k with a the linear part, u -> a: 1->e 6->f 7->1 8->b 9->5 e->4 f->a
+key-dependent part of a nibble mask u: u.S^-1 not affine iff u_1 xor u_2 = 1, for all 16 u: yes (u -> u_1 xor u_2 is linear with kernel {0,1,6,7,8,9,e,f}, so one bit per nibble)
+key-dependent bits (u_1 xor u_2 of every nibble) of the 32 props: rank 32; the same vectors as the non-affine test: yes (so this is the key-dependent image rank 32 of the 8r nibble file on the line above)
+Gaussian elimination: for 32 of the 32 nibbles n a combination of the props whose key-dependent part is nibble n alone (recomputed on the combined mask: only nibble n has u.S^-1 not affine); 6 to 10 props per combination, mask weight 27 to 27
+weight-4 props: 12 of 32; on bit 2 of four nibbles: 12 of 12; in 2 Q-groups (nibble / 4) and 4 R-groups (nibble mod 8): 12 of 12
+  their nibbles: {16,19,20,23} {8,11,12,15} {0,3,4,7} {24,27,28,31} {17,19,21,23} {9,11,13,15} {1,3,5,7} {25,27,29,31} {18,19,22,23} {10,11,14,15} {2,3,6,7} {26,27,30,31} ({0,3,4,7} among them: yes)
+span of the 32 props (dim 32): nibble sets carrying a nonzero mask, by size 1/2/3/4: 0/0/0/24; no nonzero mask within 3 or fewer nibbles: yes (smallest support 4, on 24 four-nibble sets; compared with the measured X_27 kernels at the end)
+Stage-1 algebra: ALL HOLD
+
+=== nibble fault at X_19, rotating key schedule (attack: DEFAULT 9round_attack_kifa_nibble_fault) ===
+X_25 (6 rounds after the fault): discovery rank 32, kernel dim 96; 6r_nibble_fault props in the kernel 64/64
+X_26 (7 rounds after the fault): discovery rank 64, kernel dim 64; 7r_nibble_fault props in the kernel 64/64
+X_27 (8 rounds after the fault): discovery rank 96, kernel dim 32; 8r_nibble_fault props in the kernel 32/32
+X_25 kernel: 96 basis masks, key-dependent image rank 32 (the 6r file's bit-2 masks give 32)
+validation, 1000 keys x 1000 structures per key: structures with an unbalanced prop: 6r_nibble_fault 0, 7r_nibble_fault 0, 8r_nibble_fault 0
+control (must be > 0): X_25 unit bit 4i+1 unbalanced in >= 40451 structures for every i, bit 4i+3 in >= 40451
+X_25, S-box-input frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_25, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_26, S-box-input frame: smallest nibble support of a balanced mask = 2 (16 such 2-nibble sets)
+X_26, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_27, S-box-input frame: smallest nibble support of a balanced mask = 4 (24 such 4-nibble sets)
+X_27, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 4 (24 such 4-nibble sets)
+
+=== nibble fault at X_19, simple key schedule (attack: DEFAULT 9round_attack_kifa_nibble_fault_simple_ks) ===
+X_25 (6 rounds after the fault): discovery rank 32, kernel dim 96; 6r_nibble_fault props in the kernel 64/64
+X_26 (7 rounds after the fault): discovery rank 64, kernel dim 64; 7r_nibble_fault props in the kernel 64/64
+X_27 (8 rounds after the fault): discovery rank 96, kernel dim 32; 8r_nibble_fault props in the kernel 32/32
+X_25 kernel: 96 basis masks, key-dependent image rank 32 (the 6r file's bit-2 masks give 32)
+validation, 1000 keys x 1000 structures per key: structures with an unbalanced prop: 6r_nibble_fault 0, 7r_nibble_fault 0, 8r_nibble_fault 0
+control (must be > 0): X_25 unit bit 4i+1 unbalanced in >= 40610 structures for every i, bit 4i+3 in >= 40610
+X_25, S-box-input frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_25, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_26, S-box-input frame: smallest nibble support of a balanced mask = 2 (16 such 2-nibble sets)
+X_26, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_27, S-box-input frame: smallest nibble support of a balanced mask = 4 (24 such 4-nibble sets)
+X_27, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 4 (24 such 4-nibble sets)
+
+=== byte fault at X_18, rotating key schedule (attack: DEFAULT 10round_attack_kifa_byte_fault) ===
+X_25 (7 rounds after the fault): discovery rank 32, kernel dim 96; 6r_nibble_fault props in the kernel 64/64
+X_26 (8 rounds after the fault): discovery rank 64, kernel dim 64; 7r_nibble_fault props in the kernel 64/64
+X_27 (9 rounds after the fault): discovery rank 96, kernel dim 32; 9r_byte_fault props in the kernel 32/32
+X_25 kernel: 96 basis masks, key-dependent image rank 32 (the 6r file's bit-2 masks give 32)
+validation, 1000 keys x 1000 structures per key: structures with an unbalanced prop: 6r_nibble_fault 0, 7r_nibble_fault 0, 9r_byte_fault 0
+control (must be > 0): X_25 unit bit 4i+1 unbalanced in >= 342988 structures for every i, bit 4i+3 in >= 342988
+X_25, S-box-input frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_25, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_26, S-box-input frame: smallest nibble support of a balanced mask = 2 (16 such 2-nibble sets)
+X_26, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_27, S-box-input frame: smallest nibble support of a balanced mask = 4 (24 such 4-nibble sets)
+X_27, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 4 (24 such 4-nibble sets)
+
+=== byte fault at X_18, simple key schedule (attack: DEFAULT 10round_attack_kifa_byte_fault_simple_ks) ===
+X_25 (7 rounds after the fault): discovery rank 32, kernel dim 96; 6r_nibble_fault props in the kernel 64/64
+X_26 (8 rounds after the fault): discovery rank 64, kernel dim 64; 7r_nibble_fault props in the kernel 64/64
+X_27 (9 rounds after the fault): discovery rank 96, kernel dim 32; 9r_byte_fault props in the kernel 32/32
+X_25 kernel: 96 basis masks, key-dependent image rank 32 (the 6r file's bit-2 masks give 32)
+validation, 1000 keys x 1000 structures per key: structures with an unbalanced prop: 6r_nibble_fault 0, 7r_nibble_fault 0, 9r_byte_fault 0
+control (must be > 0): X_25 unit bit 4i+1 unbalanced in >= 341665 structures for every i, bit 4i+3 in >= 341665
+X_25, S-box-input frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_25, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_26, S-box-input frame: smallest nibble support of a balanced mask = 2 (16 such 2-nibble sets)
+X_26, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 1 (32 such 1-nibble sets)
+X_27, S-box-input frame: smallest nibble support of a balanced mask = 4 (24 such 4-nibble sets)
+X_27, S-box-output (previous round) frame: smallest nibble support of a balanced mask = 4 (24 such 4-nibble sets)
+
+Stage-1 algebra vs the measured X_27 kernels (S-box-input frame): smallest nibble support 4 on 24 four-nibble sets for the span of the 32 props, the same in all four blocks above: yes
+
+ALL CHECKS PASS
+Time: 107.7s

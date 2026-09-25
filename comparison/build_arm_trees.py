@@ -64,13 +64,16 @@ Output goes to `comparison/_trees/`, which is gitignored.
 from __future__ import annotations
 
 import argparse
+import os
 import random
 import re
 import shutil
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+# os.path.abspath, not Path.resolve(): on Windows resolve() expands a subst drive or
+# an 8.3 short root back to the long physical path (see README.md "Dependencies").
+HERE = Path(os.path.abspath(__file__)).parent
 ROOT = HERE.parent                      # the artifact root
 OUT = HERE / '_trees'
 
@@ -279,7 +282,7 @@ def main() -> int:
                 sys.exit('ERROR: missing property file %s\n'
                          '       (needed by arm %s)' % (src, n))
 
-    out_root = Path(args.out).resolve() if args.out else OUT
+    out_root = Path(os.path.abspath(args.out)) if args.out else OUT
     out_root.mkdir(parents=True, exist_ok=True)
 
     def show(p: Path) -> str:

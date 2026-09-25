@@ -4,7 +4,12 @@
 #   make selftest      S-box / model acceptance tests   (pure Python, no solver)
 #   make tools         build harness, kmine, loadtest   (needs a C compiler)
 #   make loadtest-run  check the mined files load in the attack's own loader
-#   make check-arms    rebuild the three arms and diff them against the shipped files
+#   make check-arms    rebuild the three arms and diff them against the shipped files;
+#                      then the same for GIFT-64 arm A (mine_gift64/compare.py --check)
+#                      and for DEFAULT arms A and B (mine_default/compare.py --check)
+#   make check-nibble  DiFA's bit-level bits under a nibble fault vs the kernel miner's
+#                      nibble-fault position scans: GIFT-64 5R and 4R (Section 4.3) and
+#                      BAKSHEESH 7R (Section 4.4); nibble_difa.py, seconds, no solver
 #   make validate      brute-force every shipped arm row against the reference ciphers
 #   make clean         remove the built binaries
 #
@@ -27,7 +32,7 @@ TRIALS  ?= 10000
 
 BINS = cref/harness mine_gift/kmine mine_bak/loadtest
 
-.PHONY: all selftest tools loadtest-run check-arms validate clean help
+.PHONY: all selftest tools loadtest-run check-arms check-nibble validate clean help
 
 all: selftest tools
 
@@ -53,6 +58,12 @@ loadtest-run: mine_bak/loadtest
 
 check-arms:
 	$(PYTHON) arms/build_arms.py --check
+	$(PYTHON) mine_gift64/compare.py --check
+	$(PYTHON) mine_default/compare.py --check
+
+check-nibble:
+	$(PYTHON) nibble_difa.py --cipher gift64
+	$(PYTHON) nibble_difa.py --cipher baksheesh
 
 validate: cref/harness
 	$(PYTHON) arms/validate_arms.py $(TRIALS)
@@ -62,4 +73,4 @@ clean:
 	rm -rf __pycache__ */__pycache__
 
 help:
-	@sed -n '1,15p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
+	@sed -n '1,20p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'

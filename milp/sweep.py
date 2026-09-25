@@ -1,8 +1,10 @@
 """
-Weight-1 sweep: for a given (cipher, r, k_in) decide every one of the 128 output bits.
+Weight-1 sweep: for a given (cipher, r, k_in) decide every one of the n output bits
+(n = 128, or 64 for gift64).
 
 Output frame: PRE-P (the S-box-layer output of round r).  Post-P positions are
-obtained by applying P128 (a^r_j balanced <=> post-P bit P128[j] balanced).
+obtained by applying the cipher's permutation, P128 or P64
+(a^r_j balanced <=> post-P bit P[j] balanced).
 """
 import argparse
 import json
@@ -11,7 +13,7 @@ import multiprocessing as mp
 import sys
 import time
 
-from dp_core import P128
+from dp_core import CIPHERS
 from dp_milp import make_model, bit_balanced, DEFAULT_SOLVER
 
 _G = {}
@@ -28,9 +30,9 @@ def _job(j):
     return j, b, time.time() - t0
 
 
-def k_in_bits(spec):
-    """spec like 'nibble:0' or 'byte:0' or 'bits:0,1,2,3'"""
-    k = [0] * 128
+def k_in_bits(spec, n=128):
+    """spec like 'nibble:0' or 'byte:0' or 'bits:0,1,2,3'; n = state size in bits"""
+    k = [0] * n
     kind, val = spec.split(":")
     if kind == "nibble":
         for j in range(4):
@@ -50,7 +52,7 @@ def sweep(cipher, r, k_in, solver=None, procs=None):
     solver = solver or DEFAULT_SOLVER
     procs = procs or (os.cpu_count() or 4)
     with mp.Pool(procs, initializer=_init, initargs=(cipher, r, k_in, solver)) as p:
-        res = p.map(_job, range(128), chunksize=1)
+        res = p.map(_job, range(len(k_in)), chunksize=1)
     bal = sorted(j for j, b, _ in res if b)
     times = [t for _, _, t in res]
     return bal, times
@@ -67,18 +69,19 @@ if __name__ == "__main__":
     ap.add_argument("--json", default=None)
     a = ap.parse_args()
     a.solver = a.solver or DEFAULT_SOLVER
-    k = k_in_bits(a.kin)
+    perm = CIPHERS[a.cipher]["perm"]
+    k = k_in_bits(a.kin, len(perm))
     t0 = time.time()
     bal, times = sweep(a.cipher, a.rounds, k, a.solver, a.procs)
     wall = time.time() - t0
-    post = sorted(P128[j] for j in bal)
+    post = sorted(perm[j] for j in bal)
     print("cipher=%s rounds=%d kin=%s solver=%s" % (a.cipher, a.rounds, a.kin, a.solver))
     print("balanced (PRE-P, S-box output of round %d): %d bits" % (a.rounds, len(bal)))
     print("  " + ", ".join(map(str, bal)))
     print("balanced (POST-P): %d bits" % len(post))
     print("  " + ", ".join(map(str, post)))
     print("wall %.1fs ; per-bit min/med/max %.3f / %.3f / %.3f s"
-          % (wall, min(times), sorted(times)[64], max(times)))
+          % (wall, min(times), sorted(times)[len(times) // 2], max(times)))
     if a.json:
         json.dump(dict(cipher=a.cipher, rounds=a.rounds, kin=a.kin, pre=bal, post=post,
                        wall=wall, times=times), open(a.json, "w"))

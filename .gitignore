@@ -16,6 +16,15 @@
 !**/Codes/key_recovery_validation/*.h
 !**/Codes/key_recovery_validation/Makefile
 
+# DEFAULT fixed-position (nibble 21) experiment: keep the sources, scripts, README and
+# property files; ignore the built binaries and the attacks' per-run result.txt.
+DEFAULT/Codes/nibble21_experiment/*
+!DEFAULT/Codes/nibble21_experiment/*.c
+!DEFAULT/Codes/nibble21_experiment/*.py
+!DEFAULT/Codes/nibble21_experiment/Makefile
+!DEFAULT/Codes/nibble21_experiment/README.txt
+!DEFAULT/Codes/nibble21_experiment/kifa_property/
+
 # Standalone reference ciphers: keep source + Makefile, ignore built binaries.
 **/Codes/cipher_ref/*
 !**/Codes/cipher_ref/
@@ -70,6 +79,16 @@ comparison/_logs/
 comparison/Results/runs_rerun.csv
 comparison/Results/cells_rerun.csv
 comparison/Results/separation_rerun.csv
+# comparison/bak7r_nibble/ (BAKSHEESH 7-round nibble attack under DIFA-Rent's and the
+# kernel miner's property sets): keep the variant source, the scripts, the Makefile and
+# the README; ignore the two built binaries and the per-run logs (_logs/, shipped as
+# Results/bak7r_nibble/per_run_logs.tar.gz).  A reader's rerun goes to runs_rerun.csv.
+comparison/bak7r_nibble/*
+!comparison/bak7r_nibble/*.c
+!comparison/bak7r_nibble/*.py
+!comparison/bak7r_nibble/Makefile
+!comparison/bak7r_nibble/README.txt
+comparison/Results/bak7r_nibble/runs_rerun.csv
 # Regenerable binary blobs anywhere in the tree (e.g. brute-force accumulators
 # produced from the reference ciphers).  No shipped file has this extension.
 *.bin

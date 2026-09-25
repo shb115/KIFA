@@ -30,10 +30,8 @@ Validated balanced-property count per nibble position (from summary.txt):
   pos  0  1  2  3  4  5  6  7   8  9 10 11 12 13 14 15
   cnt 64 64 64 64 64 64 64 64  64 64 64 64 64 64 64 64
 
-The count is the same at every position (64).
-This backs the paper's statement (Section 4.2) that for GIFT-64
-the kernel miner returns the same number of balanced properties at every
-fault position.
+The count is the same at every position (64), so position 0 attains
+the maximum.
 Every discovery row is zero (matrix_rank = 0 at every position): at this
 depth all 64 PRE-P state bits are balanced, so the kernel is all of F2^64.
 The validated spaces of all 16 positions coincide (common subspace of
@@ -57,7 +55,7 @@ own reference cipher by relative path:
   GIFT64/Codes/cipher_ref/gift64_ref.c
 Seeds are in each summary.txt, so a rerun writes byte-identical files.
   make -C GIFT64/Codes/kifa_mining scan
-      reruns both scans into GIFT64/Results/reproduce/position_scan/ and
+      reruns all 3 scans into GIFT64/Results/reproduce/position_scan/ and
       runs diff -r against the shipped folders (prints IDENTICAL or DIFFERS)
   make -C GIFT64/Codes/kifa_mining scan-inplace
       rewrites the shipped folders, this one included

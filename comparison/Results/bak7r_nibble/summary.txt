@@ -1,0 +1,171 @@
+BAKSHEESH 7-round nibble attack (DIFA-Rent, ePrint 2025/2053, Section 4.1): arm B-DIFA-Rent
+(the shipped source, 32 6-round masks at X_34 + 128 5-round masks at X_33) against arm
+C-kernel (the same source reading the kernel miner's 48 + 128 masks), paired by (NumStr, seed).
+Input: comparison/Results/bak7r_nibble/runs_bak7r.csv
+
+================================================================================================
+platform linux-glibc: 210 (NumStr, seed) pairs
+================================================================================================
+Arm B against BAKSHEESH/Results/paper/attack_evaluation_acns.csv (7round rows):
+  a reference TIMEOUT only says the run exceeded that campaign's limit (its time_sec);
+  such rows are listed with the N_mk and wall time of our run, not counted as equal
+  NumStr  in ref  mk_raw equal  reference TIMEOUT (seed: limit -> ours)  differ (seed: ref -> ours)
+  3       0       -             -                                         no reference rows
+  4       30      30/30         -                                         none
+  6       30      30/30         -                                         none
+  8       30      30/30         -                                         none
+  10      30      30/30         -                                         none
+  12      30      30/30         -                                         none
+  16      30      30/30         -                                         none
+
+Arm B (DIFA-Rent, 32 masks) against arm C (kernel, 48 masks), trial by trial:
+  NumStr  pairs  N_mk=1 B/C   correct key kept B/C   N_mk differ  r2 differ  r1 differ  r1 groups 4-7 smaller in C  C subset of B  median time B/C
+  3       29      1/1         29/29                  0            1          29         29                          yes            238.79 / 130.75 s
+  4       30      1/1         30/30                  0            0          17         17                          yes            18.97 / 21.18 s
+  6       30      8/8         30/30                  0            0          0          0                           yes            4.03 / 3.72 s
+  8       30     13/13        30/30                  0            0          0          0                           yes            3.60 / 2.99 s
+  10      30     19/19        30/30                  0            0          0          0                           yes            2.16 / 2.48 s
+  12      30     23/23        30/30                  0            0          0          0                           yes            1.94 / 2.16 s
+  16      30     29/29        30/30                  0            0          0          0                           yes            1.88 / 2.19 s
+
+Pairs not compared (a run missing or not OK):
+  NumStr 3  seed 10  B EXIT-15 (10102 s)  C EXIT-15 (10102 s)
+    evidence/: r1 256 64 128 32 512 256 128 64 -> 256 64 128 32 64 128 128 16, r2 65536 32768 -> 65536 32768, real key in r1 and r2: yes / yes
+    equal r2 counts with C subset of B: the same r2 lists, so the merge (the same
+    filter on the same input) gives the same final set; its N_mk was not computed
+
+Pairs whose Stage-1 counts differ (r1 per R-group 0..7; r2 Combine A, B; N_mk), B -> C:
+  NumStr 3  seed 1   r1 1024 128 256 32 64 32 256 128      -> 1024 128 256 32 32 16 64 128       r2 20480 2048 -> 20480 2048  N_mk 16384 -> 16384
+  NumStr 3  seed 2   r1 64 32 64 32 128 256 32 32          -> 64 32 64 32 32 32 16 16            r2 1024 4096 -> 1024 4096  N_mk 16384 -> 16384
+  NumStr 3  seed 3   r1 64 128 32 32 128 32 32 64          -> 64 128 32 32 16 16 16 16           r2 1024 128 -> 1024 128  N_mk 4 -> 4
+  NumStr 3  seed 4   r1 32 128 32 32 16 16 32 32           -> 32 128 32 32 16 16 32 16           r2 2048 64 -> 2048 64  N_mk 16 -> 16
+  NumStr 3  seed 5   r1 64 128 32 32 64 32 32 64           -> 64 128 32 32 32 16 16 32           r2 4096 256 -> 4096 256  N_mk 16 -> 16
+  NumStr 3  seed 6   r1 64 64 32 32 32 256 64 16           -> 64 64 32 32 16 128 32 16           r2 2048 65536 -> 2048 65536  N_mk 262144 -> 262144
+  NumStr 3  seed 7   r1 16 128 64 128 128 32 32 64         -> 16 128 64 128 32 16 32 16          r2 2048 16384 -> 2048 16384  N_mk 4096 -> 4096
+  NumStr 3  seed 8   r1 32 64 32 32 32 32 32 32            -> 32 64 32 32 32 16 32 16            r2 4096 256 -> 4096 256  N_mk 512 -> 512
+  NumStr 3  seed 9   r1 32 32 64 64 64 64 64 32            -> 32 32 64 64 64 16 32 16            r2 4096 1024 -> 4096 1024  N_mk 256 -> 256
+  NumStr 3  seed 11  r1 128 32 64 16 16 32 32 64           -> 128 32 64 16 16 16 16 64           r2 16384 32 -> 16384 32  N_mk 32 -> 32
+  NumStr 3  seed 12  r1 32 32 64 32 64 32 64 16            -> 32 32 64 32 16 16 32 16            r2 256 64 -> 256 64  N_mk 16 -> 16
+  NumStr 3  seed 13  r1 256 512 64 64 32 128 32 64         -> 256 512 64 64 16 64 16 16          r2 131072 8192 -> 131072 8192  N_mk 33554432 -> 33554432
+  NumStr 3  seed 14  r1 32 64 32 32 32 32 256 64           -> 32 64 32 32 16 32 256 64           r2 256 256 -> 256 256  N_mk 1 -> 1
+  NumStr 3  seed 15  r1 32 128 64 64 64 64 16 256          -> 32 128 64 64 32 32 16 64           r2 16384 64 -> 16384 64  N_mk 512 -> 512
+  NumStr 3  seed 16  r1 128 64 32 64 32 32 128 64          -> 128 64 32 64 16 16 64 16           r2 16384 1024 -> 16384 1024  N_mk 512 -> 512
+  NumStr 3  seed 17  r1 64 64 32 64 64 128 32 64           -> 64 64 32 64 64 16 16 32            r2 4096 2048 -> 4096 2048  N_mk 16384 -> 16384
+  NumStr 3  seed 18  r1 64 32 32 128 32 64 16 256          -> 64 32 32 128 16 16 16 256          r2 65536 64 -> 65536 64  N_mk 1024 -> 1024
+  NumStr 3  seed 19  r1 32 64 32 32 64 256 64 32           -> 32 64 32 32 32 16 32 16            r2 8192 8192 -> 8192 8192  N_mk 262144 -> 262144
+  NumStr 3  seed 20  r1 256 64 128 32 32 128 128 64        -> 256 64 128 32 16 32 32 16          r2 65536 8192 -> 65536 8192  N_mk 2097152 -> 2097152
+  NumStr 3  seed 21  r1 64 32 64 32 128 64 32 16           -> 64 32 64 32 32 16 32 16            r2 131072 1024 -> 131072 1024  N_mk 1048576 -> 1048576
+  NumStr 3  seed 22  r1 16 32 64 16 128 512 64 64          -> 16 32 64 16 32 64 16 32            r2 4096 4096 -> 4096 4096  N_mk 8192 -> 8192
+  NumStr 3  seed 23  r1 128 16 32 32 16 32 128 64          -> 128 16 32 32 16 16 16 32           r2 32768 256 -> 32768 256  N_mk 32768 -> 32768
+  NumStr 3  seed 24  r1 32 128 16 32 64 32 32 64           -> 32 128 16 32 16 16 16 32           r2 8192 256 -> 8192 256  N_mk 4 -> 4
+  NumStr 3  seed 25  r1 16 32 128 64 32 32 32 64           -> 16 32 128 64 16 32 32 64           r2 8192 32768 -> 8192 32768  N_mk 1048576 -> 1048576
+  NumStr 3  seed 26  r1 64 256 32 16 32 128 32 32          -> 64 256 32 16 16 32 16 32           r2 32768 16384 -> 32768 16384  N_mk 65536 -> 65536
+  NumStr 3  seed 27  r1 64 64 32 128 32 512 64 128         -> 64 64 32 128 16 64 16 32           r2 1024 8192 -> 1024 8192  N_mk 4096 -> 4096
+  NumStr 3  seed 28  r1 64 32 16 32 64 64 32 64            -> 64 32 16 32 32 16 16 32            r2 4096 256 -> 4096 128  N_mk 16 -> 16
+  NumStr 3  seed 29  r1 128 32 64 64 64 32 32 32           -> 128 32 64 64 32 16 16 16           r2 4096 256 -> 4096 256  N_mk 64 -> 64
+  NumStr 3  seed 30  r1 32 32 32 16 32 64 32 32            -> 32 32 32 16 16 32 16 16            r2 512 2048 -> 512 2048  N_mk 128 -> 128
+  NumStr 4  seed 1   r1 128 16 128 16 32 32 32 32          -> 128 16 128 16 32 16 16 32          r2 2048 2048 -> 2048 2048  N_mk 8192 -> 8192
+  NumStr 4  seed 2   r1 32 16 32 16 32 16 16 16            -> 32 16 32 16 16 16 16 16            r2 512 128 -> 512 128  N_mk 16 -> 16
+  NumStr 4  seed 3   r1 32 32 16 16 16 32 16 16            -> 32 32 16 16 16 16 16 16            r2 512 128 -> 512 128  N_mk 4 -> 4
+  NumStr 4  seed 6   r1 16 32 32 16 16 32 32 16            -> 16 32 32 16 16 16 32 16            r2 2048 8192 -> 2048 8192  N_mk 32768 -> 32768
+  NumStr 4  seed 10  r1 32 32 32 16 256 32 32 16           -> 32 32 32 16 64 32 32 16            r2 32768 512 -> 32768 512  N_mk 65536 -> 65536
+  NumStr 4  seed 12  r1 16 16 16 16 16 16 32 16            -> 16 16 16 16 16 16 16 16            r2 256 32 -> 256 32  N_mk 4 -> 4
+  NumStr 4  seed 15  r1 16 16 16 64 16 16 16 64            -> 16 16 16 64 16 16 16 32            r2 1024 16 -> 1024 16  N_mk 32 -> 32
+  NumStr 4  seed 16  r1 32 16 16 32 32 16 32 16            -> 32 16 16 32 16 16 32 16            r2 1024 64 -> 1024 64  N_mk 16 -> 16
+  NumStr 4  seed 17  r1 16 16 16 16 16 32 16 32            -> 16 16 16 16 16 16 16 32            r2 4096 2048 -> 4096 2048  N_mk 8192 -> 8192
+  NumStr 4  seed 18  r1 32 16 16 32 16 32 16 32            -> 32 16 16 32 16 16 16 32            r2 8192 64 -> 8192 64  N_mk 1024 -> 1024
+  NumStr 4  seed 19  r1 32 16 16 16 16 32 32 16            -> 32 16 16 16 16 16 32 16            r2 4096 2048 -> 4096 2048  N_mk 2048 -> 2048
+  NumStr 4  seed 20  r1 16 64 32 16 16 32 32 32            -> 16 64 32 16 16 16 16 16            r2 16384 2048 -> 16384 2048  N_mk 131072 -> 131072
+  NumStr 4  seed 21  r1 32 16 32 16 64 16 16 16            -> 32 16 32 16 16 16 16 16            r2 65536 1024 -> 65536 1024  N_mk 524288 -> 524288
+  NumStr 4  seed 22  r1 16 16 16 16 16 32 16 32            -> 16 16 16 16 16 16 16 32            r2 4096 32 -> 4096 32  N_mk 32 -> 32
+  NumStr 4  seed 26  r1 16 64 16 16 16 32 16 16            -> 16 64 16 16 16 16 16 16            r2 32768 8192 -> 32768 8192  N_mk 65536 -> 65536
+  NumStr 4  seed 27  r1 16 64 16 32 16 32 32 32            -> 16 64 16 32 16 32 16 32            r2 256 8192 -> 256 8192  N_mk 4096 -> 4096
+  NumStr 4  seed 28  r1 64 32 16 32 64 16 32 16            -> 64 32 16 32 32 16 16 16            r2 4096 128 -> 4096 128  N_mk 16 -> 16
+
+================================================================================================
+platform windows-mingw: 210 (NumStr, seed) pairs
+================================================================================================
+Arm B against BAKSHEESH/Results/paper/attack_evaluation.csv (7round rows):
+  a reference TIMEOUT only says the run exceeded that campaign's limit (its time_sec);
+  such rows are listed with the N_mk and wall time of our run, not counted as equal
+  NumStr  in ref  mk_raw equal  reference TIMEOUT (seed: limit -> ours)  differ (seed: ref -> ours)
+  3       30      25/30         8: 3600 s -> N_mk 16384 in 4629 s         5: 1024 -> 2048 (2768.0730 s); 15: 0 -> 128 (340.2190 s); 21: 65536 -> 4194304 (2971.2800 s); 24: 65536 -> 131072 (1393.9080 s)
+  4       30      26/30         8: 90 s -> N_mk 16 in 489 s; 14: 90 s -> N_mk 4096 in 186 s; 19: 90 s -> N_mk 8192 in 415 s; 30: 90 s -> N_mk 32768 in 253 s  none
+  6       30      30/30         -                                         none
+  8       30      30/30         -                                         none
+  10      30      30/30         -                                         none
+  12      30      30/30         -                                         none
+  16      30      30/30         -                                         none
+
+Arm B (DIFA-Rent, 32 masks) against arm C (kernel, 48 masks), trial by trial:
+  NumStr  pairs  N_mk=1 B/C   correct key kept B/C   N_mk differ  r2 differ  r1 differ  r1 groups 4-7 smaller in C  C subset of B  median time B/C
+  3       30      0/0         30/30                  0            2          30         30                          yes            253.60 / 91.34 s
+  4       30      2/2         30/30                  0            0          15         15                          yes            9.92 / 8.85 s
+  6       30      6/6         30/30                  0            0          0          0                           yes            1.60 / 1.58 s
+  8       30     14/14        30/30                  0            0          0          0                           yes            0.95 / 1.14 s
+  10      30     20/20        30/30                  0            0          0          0                           yes            1.02 / 0.97 s
+  12      30     24/24        30/30                  0            0          0          0                           yes            1.06 / 1.05 s
+  16      30     29/29        30/30                  0            0          0          0                           yes            1.06 / 1.02 s
+
+Pairs whose Stage-1 counts differ (r1 per R-group 0..7; r2 Combine A, B; N_mk), B -> C:
+  NumStr 3  seed 1   r1 32 32 32 16 64 32 64 64            -> 32 32 32 16 32 16 16 16            r2 1024 8192 -> 1024 8192  N_mk 8192 -> 8192
+  NumStr 3  seed 2   r1 32 64 32 32 32 16 64 32            -> 32 64 32 32 16 16 16 16            r2 512 512 -> 512 512  N_mk 8 -> 8
+  NumStr 3  seed 3   r1 32 32 32 32 128 128 64 32          -> 32 32 32 32 64 64 16 32            r2 16384 1024 -> 16384 1024  N_mk 65536 -> 65536
+  NumStr 3  seed 4   r1 64 128 32 32 16 256 64 32          -> 64 128 32 32 16 64 16 32           r2 16384 256 -> 16384 256  N_mk 16384 -> 16384
+  NumStr 3  seed 5   r1 256 64 512 32 512 32 64 128        -> 256 64 512 32 128 16 64 64         r2 4096 2048 -> 4096 2048  N_mk 2048 -> 2048
+  NumStr 3  seed 6   r1 32 128 128 64 32 64 64 32          -> 32 128 128 64 16 16 32 16          r2 8192 256 -> 8192 256  N_mk 32 -> 32
+  NumStr 3  seed 7   r1 64 32 32 64 32 64 16 32            -> 64 32 32 64 16 16 16 32            r2 2048 2048 -> 2048 2048  N_mk 512 -> 512
+  NumStr 3  seed 8   r1 32 16 32 32 32 128 32 64           -> 32 16 32 32 16 32 16 32            r2 65536 8192 -> 32768 8192  N_mk 16384 -> 16384
+  NumStr 3  seed 9   r1 64 32 128 32 32 32 64 32           -> 64 32 128 32 16 32 16 32           r2 1024 2048 -> 1024 2048  N_mk 8192 -> 8192
+  NumStr 3  seed 10  r1 32 32 32 64 16 16 64 32            -> 32 32 32 64 16 16 16 16            r2 256 512 -> 256 512  N_mk 16 -> 16
+  NumStr 3  seed 11  r1 32 64 32 64 32 512 64 32           -> 32 64 32 64 32 128 32 32           r2 65536 64 -> 65536 64  N_mk 1024 -> 1024
+  NumStr 3  seed 12  r1 32 64 32 256 32 64 32 32           -> 32 64 32 256 16 32 16 16           r2 2048 128 -> 2048 128  N_mk 16 -> 16
+  NumStr 3  seed 13  r1 64 32 32 64 64 32 64 32            -> 64 32 32 64 16 16 16 32            r2 16384 1024 -> 16384 1024  N_mk 65536 -> 65536
+  NumStr 3  seed 14  r1 32 32 32 32 64 32 128 16           -> 32 32 32 32 16 16 64 16            r2 65536 1024 -> 65536 1024  N_mk 32768 -> 32768
+  NumStr 3  seed 15  r1 32 16 64 64 512 32 64 64           -> 32 16 64 64 64 16 16 32            r2 8192 64 -> 8192 64  N_mk 128 -> 128
+  NumStr 3  seed 16  r1 32 64 64 64 16 32 128 64           -> 32 64 64 64 16 16 32 16            r2 1024 16 -> 1024 16  N_mk 32 -> 32
+  NumStr 3  seed 17  r1 32 32 32 16 64 32 16 32            -> 32 32 32 16 16 16 16 16            r2 2048 16384 -> 2048 16384  N_mk 16384 -> 16384
+  NumStr 3  seed 18  r1 32 32 32 32 32 16 64 64            -> 32 32 32 32 16 16 32 64            r2 2048 512 -> 2048 512  N_mk 128 -> 128
+  NumStr 3  seed 19  r1 64 32 32 64 32 64 32 16            -> 64 32 32 64 16 32 32 16            r2 65536 1024 -> 65536 1024  N_mk 8192 -> 8192
+  NumStr 3  seed 20  r1 64 128 64 64 128 64 16 64          -> 64 128 64 64 16 16 16 32           r2 2048 8192 -> 2048 8192  N_mk 8192 -> 8192
+  NumStr 3  seed 21  r1 32 128 64 64 64 64 32 128          -> 32 128 64 64 32 64 16 32           r2 32768 16384 -> 32768 16384  N_mk 4194304 -> 4194304
+  NumStr 3  seed 22  r1 32 64 32 32 128 64 32 32           -> 32 64 32 32 32 16 16 16            r2 8192 512 -> 8192 512  N_mk 512 -> 512
+  NumStr 3  seed 23  r1 64 32 32 32 64 16 32 64            -> 64 32 32 32 16 16 16 16            r2 2048 16 -> 2048 16  N_mk 2 -> 2
+  NumStr 3  seed 24  r1 256 64 32 64 64 128 512 64         -> 256 64 32 64 32 128 128 16         r2 4096 16384 -> 4096 16384  N_mk 131072 -> 131072
+  NumStr 3  seed 25  r1 256 32 64 16 32 64 64 16           -> 256 32 64 16 16 32 16 16           r2 9216 8192 -> 9216 8192  N_mk 2048 -> 2048
+  NumStr 3  seed 26  r1 64 128 256 64 64 64 64 32          -> 64 128 256 64 32 64 16 16          r2 2048 1024 -> 2048 1024  N_mk 2048 -> 2048
+  NumStr 3  seed 27  r1 64 32 64 128 64 64 128 128         -> 64 32 64 128 64 32 32 32           r2 4096 8192 -> 4096 8192  N_mk 8192 -> 8192
+  NumStr 3  seed 28  r1 64 64 32 64 128 512 16 32          -> 64 64 32 64 32 512 16 16           r2 2048 64 -> 1024 64  N_mk 128 -> 128
+  NumStr 3  seed 29  r1 16 64 64 64 32 32 32 32            -> 16 64 64 64 16 16 16 16            r2 512 32 -> 512 32  N_mk 8 -> 8
+  NumStr 3  seed 30  r1 128 32 128 64 64 32 128 64         -> 128 32 128 64 64 16 32 32          r2 32768 2048 -> 32768 2048  N_mk 32768 -> 32768
+  NumStr 4  seed 3   r1 16 16 16 16 16 32 32 32            -> 16 16 16 16 16 32 16 32            r2 16384 1024 -> 16384 1024  N_mk 65536 -> 65536
+  NumStr 4  seed 4   r1 64 16 16 16 16 32 16 16            -> 64 16 16 16 16 16 16 16            r2 8192 256 -> 8192 256  N_mk 2048 -> 2048
+  NumStr 4  seed 5   r1 32 16 32 16 32 16 32 32            -> 32 16 32 16 16 16 32 32            r2 1024 256 -> 1024 256  N_mk 64 -> 64
+  NumStr 4  seed 6   r1 32 128 32 16 16 32 16 16           -> 32 128 32 16 16 16 16 16           r2 2048 16 -> 2048 16  N_mk 2 -> 2
+  NumStr 4  seed 7   r1 32 16 16 32 32 16 16 32            -> 32 16 16 32 16 16 16 32            r2 2048 2048 -> 2048 2048  N_mk 64 -> 64
+  NumStr 4  seed 8   r1 16 16 16 16 16 64 16 16            -> 16 16 16 16 16 32 16 16            r2 16384 2048 -> 16384 2048  N_mk 16 -> 16
+  NumStr 4  seed 9   r1 32 16 16 16 16 32 64 16            -> 32 16 16 16 16 32 16 16            r2 256 256 -> 256 256  N_mk 16 -> 16
+  NumStr 4  seed 15  r1 16 16 16 16 32 16 32 16            -> 16 16 16 16 16 16 16 16            r2 4096 64 -> 4096 64  N_mk 4 -> 4
+  NumStr 4  seed 16  r1 16 16 32 16 16 16 16 32            -> 16 16 32 16 16 16 16 16            r2 512 16 -> 512 16  N_mk 4 -> 4
+  NumStr 4  seed 19  r1 64 16 16 16 16 32 32 16            -> 64 16 16 16 16 16 32 16            r2 65536 1024 -> 65536 1024  N_mk 8192 -> 8192
+  NumStr 4  seed 24  r1 32 32 16 16 16 64 64 32            -> 32 32 16 16 16 64 64 16            r2 2048 8192 -> 2048 8192  N_mk 2048 -> 2048
+  NumStr 4  seed 25  r1 32 16 16 16 32 32 32 16            -> 32 16 16 16 16 32 16 16            r2 1024 8192 -> 1024 8192  N_mk 64 -> 64
+  NumStr 4  seed 27  r1 32 16 32 32 16 16 16 32            -> 32 16 32 32 16 16 16 16            r2 128 4096 -> 128 4096  N_mk 128 -> 128
+  NumStr 4  seed 29  r1 16 32 32 16 16 16 32 16            -> 16 32 32 16 16 16 16 16            r2 512 32 -> 512 32  N_mk 8 -> 8
+  NumStr 4  seed 30  r1 16 16 32 32 32 16 32 16            -> 16 16 32 32 32 16 16 16            r2 8192 2048 -> 8192 2048  N_mk 32768 -> 32768
+
+Why equal counts mean equal sets: the kernel's 48 masks span a space containing DIFA-Rent's 32
+and the two Stage-2 files are the same 128 masks (span_check.py), so every C survivor set is a
+subset of the B one of the same run; 'C subset of B' above checks this on the counts.
+
+1 pair(s) not compared, listed above; the figures below cover the others.
+Over all 419 pairs: N_mk equal in all; N_mk = 1 with the correct key 189 (B) and 189 (C); correct key
+kept through r1, r2 and the final set in 419 (B) and 419 (C); Stage-1 counts differ in 91 pairs
+(always R-groups 4-7 smaller in C, groups 0-3 equal: yes), r2 counts in 3; C subset of B: yes.
+
+RESULT: the kernel's 48 properties give exactly the same result as DIFA-Rent's 32 on every one of
+the 419 paired trials: the same N_mk, hence the same final candidate set, and the correct key kept
+in both.  Their 16 extra key-dependent dimensions only remove, at Stage 1 (and in 3 trials at the
+Stage-2 combinations), candidates that the X_33 checks of Stage 2 and the merge remove anyway.
+1 further pair(s) did not finish; 1 of them has equal Stage-2 lists in the two arms (evidence/),
+hence the same final set, without a computed N_mk.

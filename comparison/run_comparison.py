@@ -13,9 +13,11 @@ single-arm paper tables:
     on timeout still leaves on disk the phase it reached.
   * one global worker pool over an explicit job list, longest-expected-first,
     so no arm is starved behind another.
-  * resumable: a (arm, cipher, attack, num_str, seed) already present in the
-    output CSV is skipped, so an interrupted sweep is restarted by rerunning
-    the same command.
+  * resumable: a (arm, cipher, attack, num_str, seed) already in the output
+    CSV with status OK, or TIMEOUT after at least the current --timeout, is
+    skipped, so an interrupted sweep is restarted by rerunning the same
+    command.  A run recorded as NO_BINARY, ERROR, PARSE_FAIL, EXIT<n> or a
+    shorter TIMEOUT is run again, and its old row is removed first.
 
 Usage
 -----
@@ -23,7 +25,7 @@ Usage
     bash gate.sh                                  # then: compile + check them
 
     python3 run_comparison.py --grid smoke        # ~1 minute, 8 runs
-    python3 run_comparison.py --grid table3       # paper Table 3, see README
+    python3 run_comparison.py --grid table4       # paper Table 4, see README (table3: same grid)
     python3 run_comparison.py --grid full         # the full 2520-run sweep
 
 Output CSV defaults to `Results/runs_rerun.csv` so that a rerun never silently
@@ -42,7 +44,9 @@ import time
 from multiprocessing import Pool
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+# os.path.abspath, not Path.resolve(): on Windows resolve() expands a subst drive or
+# an 8.3 short root back to the long physical path (see README.md "Dependencies").
+HERE = Path(os.path.abspath(__file__)).parent
 TREES = HERE / '_trees'
 LOGS = HERE / '_logs'
 RESULTS = HERE / 'Results'
@@ -77,15 +81,15 @@ GRIDS = {
         bak_ns=[4, 5, 6, 7, 8],
         seeds=list(range(1, 31)),
         note='the full sweep behind Results/runs.csv (2520 runs)'),
-    # Paper Table 3: GIFT-128, three arms, NumStr 4..7, 30 seeds  (360 runs).
-    'table3': dict(
+    # Paper Table 4: GIFT-128, three arms, NumStr 4..7, 30 seeds  (360 runs).
+    'table4': dict(
         gift_arms=['C-kernel', 'A-DiFA', 'B-DIFA-Rent'],
         gift_ns=[4, 5, 6, 7],
         bak_arms=[], bak_ns=[],
         seeds=list(range(1, 31)),
-        note='paper Table 3 (GIFT-128 miner comparison), 360 runs'),
+        note='paper Table 4 (GIFT-128 miner comparison), 360 runs'),
     # BAKSHEESH arm comparison, both attacks  (1800 runs).  Not a paper table:
-    # it backs the Section 4.1 statement that DIFA-Rent's set gives the same
+    # it backs the Section 4.4 statement that DIFA-Rent's set gives the same
     # attack result as the kernel's (see README.md).
     'baksheesh': dict(
         gift_arms=[], gift_ns=[],
@@ -102,6 +106,9 @@ GRIDS = {
         seeds=[1, 2],
         note='smoke test: 8 BAKSHEESH runs at NumStr=8, ~1 minute'),
 }
+# `table3` is kept as an alias of `table4`: the miner comparison was Table 3 in an
+# earlier version of the paper.
+GRIDS['table3'] = GRIDS['table4']
 
 CSV_FIELDS = ['arm', 'cipher', 'attack', 'num_str', 'seed', 'mk_raw', 'mk_log2',
               'time_sec', 'wall_sec', 'status', 'mk_correct', 'trunc', 's2_real',
@@ -252,17 +259,61 @@ def build_jobs(grid, arms_filter, ns_filter, seeds_filter, cipher_filter, attack
     return jobs
 
 
-def load_done(path: Path):
+def row_key(r):
+    try:
+        return (r['arm'], r['cipher'], r['attack'], int(r['num_str']), int(r['seed']))
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def row_is_done(r, timeout):
+    """A recorded run a resume keeps: OK, or a TIMEOUT that already ran for at
+    least `timeout` seconds.  NO_BINARY, ERROR, PARSE_FAIL, EXIT<n> and a
+    TIMEOUT under a shorter --timeout are run again."""
+    if r.get('status') == 'OK':
+        return True
+    if r.get('status') == 'TIMEOUT':
+        try:
+            return float(r.get('wall_sec') or r.get('time_sec') or 0.0) >= timeout
+        except ValueError:
+            return False
+    return False
+
+
+def load_done(path: Path, timeout):
     done = set()
     if path.exists():
-        with path.open(encoding='utf-8') as f:
+        with path.open(newline='', encoding='utf-8') as f:
             for r in csv.DictReader(f):
-                try:
-                    done.add((r['arm'], r['cipher'], r['attack'],
-                              int(r['num_str']), int(r['seed'])))
-                except (KeyError, TypeError, ValueError):
-                    continue
+                k = row_key(r)
+                if k is not None and row_is_done(r, timeout):
+                    done.add(k)
     return done
+
+
+def drop_superseded(path: Path, retry, timeout):
+    """Rewrite the output CSV without the failed rows of the runs about to be run
+    again (analyze_comparison.py would otherwise count a key twice).  Every
+    other row is written back unchanged.  Returns the number of rows removed."""
+    if not path.exists():
+        return 0
+    with path.open(newline='', encoding='utf-8') as f:
+        rows = list(csv.reader(f))
+    if not rows:
+        return 0
+    header, keep, dropped = rows[0], [rows[0]], 0
+    for r in rows[1:]:
+        d = dict(zip(header, r))
+        if row_key(d) in retry and not row_is_done(d, timeout):
+            dropped += 1
+            continue
+        keep.append(r)
+    if dropped:
+        tmp = path.with_name(path.name + '.tmp')
+        with tmp.open('w', newline='', encoding='utf-8') as f:
+            csv.writer(f, lineterminator='\n').writerows(keep)
+        os.replace(tmp, path)
+    return dropped
 
 
 def main() -> int:
@@ -287,11 +338,11 @@ def main() -> int:
     ap.add_argument('--dry', action='store_true', help='print the job plan and exit')
     a = ap.parse_args()
 
-    trees = Path(a.trees).resolve() if a.trees else TREES
+    trees = Path(os.path.abspath(a.trees)) if a.trees else TREES
     grid = GRIDS[a.grid]
     out = Path(a.out) if a.out else RESULTS / 'runs_rerun.csv'
     if not out.is_absolute():
-        out = (Path.cwd() / out).resolve()
+        out = Path(os.path.abspath(out))
     jobs_n = a.jobs or os.cpu_count() or 4
 
     jobs = build_jobs(
@@ -301,7 +352,7 @@ def main() -> int:
         [int(x) for x in a.seeds.split(',')] if a.seeds else None,
         a.only, a.attack)
 
-    done = load_done(out)
+    done = load_done(out, a.timeout)
     todo = [j for j in jobs if j not in done]
     print('[grid] %s -- %s' % (a.grid, grid['note']))
     print('[trees] %s' % trees)
@@ -319,6 +370,10 @@ def main() -> int:
 
     out.parent.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
+    n_drop = drop_superseded(out, set(todo), a.timeout)
+    if n_drop:
+        print('[retry] %d failed row(s) removed from %s, to be run again'
+              % (n_drop, out.name), flush=True)
     tag = out.name
     tasks = [j + (a.timeout, tag, str(trees)) for j in todo]
     write_header = not out.exists()

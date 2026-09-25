@@ -1,0 +1,74 @@
+# ARM A (DiFA, ACNS 2023) -- GIFT-64 5R, byte fault at X_21 = X_{R-7}, byte 0.  PHASE 1,
+# applied at X_26 = X_{R-2}.
+# Balanced single bits from milp/Results/gift64/milp_difa_bits.json key r5_b0.
+# Count 30 = rank 30, all weight 1.
+# Same set as the kernel-miner file GIFT64/Codes/kifa_property/5r_byte_fault/properties_5r_byte_fault.txt: yes.
+#
+# Supports are POST-P bit indices, i.e. bit j of the state named above, the
+# coordinate of the kernel-miner file of the same name under
+# GIFT64/Codes/kifa_property/5r_byte_fault/.  Every row is a single bit the MILP
+# proved balanced (bit-level two-subset division property, the search DiFA runs;
+# sound, so each row holds for every key).  Loader contract: the GIFT-64 attacks'
+# load_props, MAX_PROPS = 256, one support line per property.  No attack reads this
+# file; no comment line in this header contains the loader's token.
+
+[Prop 0] weight=1
+    support=[0]
+[Prop 1] weight=1
+    support=[1]
+[Prop 2] weight=1
+    support=[4]
+[Prop 3] weight=1
+    support=[5]
+[Prop 4] weight=1
+    support=[8]
+[Prop 5] weight=1
+    support=[9]
+[Prop 6] weight=1
+    support=[12]
+[Prop 7] weight=1
+    support=[13]
+[Prop 8] weight=1
+    support=[16]
+[Prop 9] weight=1
+    support=[20]
+[Prop 10] weight=1
+    support=[21]
+[Prop 11] weight=1
+    support=[24]
+[Prop 12] weight=1
+    support=[25]
+[Prop 13] weight=1
+    support=[28]
+[Prop 14] weight=1
+    support=[32]
+[Prop 15] weight=1
+    support=[33]
+[Prop 16] weight=1
+    support=[36]
+[Prop 17] weight=1
+    support=[37]
+[Prop 18] weight=1
+    support=[40]
+[Prop 19] weight=1
+    support=[41]
+[Prop 20] weight=1
+    support=[44]
+[Prop 21] weight=1
+    support=[45]
+[Prop 22] weight=1
+    support=[48]
+[Prop 23] weight=1
+    support=[49]
+[Prop 24] weight=1
+    support=[52]
+[Prop 25] weight=1
+    support=[53]
+[Prop 26] weight=1
+    support=[56]
+[Prop 27] weight=1
+    support=[57]
+[Prop 28] weight=1
+    support=[60]
+[Prop 29] weight=1
+    support=[61]

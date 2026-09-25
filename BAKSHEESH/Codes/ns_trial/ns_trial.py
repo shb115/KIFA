@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 from statistics import median
 
-SCRIPT_DIR  = Path(__file__).resolve().parent          # <cipher>/Codes/ns_trial/
+SCRIPT_DIR  = Path(os.path.abspath(__file__)).parent   # <cipher>/Codes/ns_trial/ (abspath keeps a subst / 8.3 root)
 CIPHER_ROOT = SCRIPT_DIR.parent.parent                 # <cipher>/
 KRA = CIPHER_ROOT / "Codes" / "key_recovery_attack"
 
@@ -26,7 +26,7 @@ ATTACK_CONFIGS = {
         "exe":   KRA / "8round_attack_kifa_byte_fault" / "BAKSHEESH_8round_attack_kifa_byte_fault",
         "cwd":   KRA / "8round_attack_kifa_byte_fault",
         # NS<3 is infeasible for BAK (a d=1 fault floors the keyspace at 2^32),
-        # so this sweep starts at NS=3 (the paper's Table 2 starts at NS=4); the grid
+        # so this sweep starts at NS=3 (the paper's Table 6 starts at NS=4); the grid
         # matches the shipped Results/baseline/ns_trial CSVs.
         "ns":    [3, 4, 6, 8, 10, 12, 16],
         "label": "BAK 8R KIFA (FP=8, fault X_27)",
@@ -122,6 +122,13 @@ def trial(name: str):
 
 def main():
     if len(sys.argv) < 2:
+        print(__doc__)
+        sys.exit(1)
+    if sys.argv[1] in ("-h", "--help"):
+        print(__doc__)
+        sys.exit(0)
+    if sys.argv[1] not in ATTACK_CONFIGS:
+        print(f"unknown attack {sys.argv[1]!r}; known: {', '.join(ATTACK_CONFIGS)}", file=sys.stderr)
         print(__doc__)
         sys.exit(1)
     trial(sys.argv[1])

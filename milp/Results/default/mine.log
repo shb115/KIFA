@@ -1,0 +1,10 @@
+$ python3 milp/mine_default/mine.py --solver cbc --procs 20 --out milp/Results/default/milp_difa_bits.json
+# Windows 11, Python 3.10, CBC from PuLP 3.3.2 (GLPK not installed and Gurobi not licensed on this machine), 20 processes
+r6_n0: nibble fault at X_19, 6 rounds:  64 / 128 bits of X_25 proved balanced  (15.5s wall, med 1.019s, max 3.263s per solve)
+r7_n0: nibble fault at X_19, 7 rounds:   0 / 128 bits of X_26 proved balanced  (18.1s wall, med 1.258s, max 3.616s per solve)
+r8_n0: nibble fault at X_19, 8 rounds:   0 / 128 bits of X_27 proved balanced  (20.8s wall, med 1.708s, max 3.913s per solve)
+r7_b0: byte fault at X_18, 7 rounds:  64 / 128 bits of X_25 proved balanced  (18.1s wall, med 1.382s, max 3.436s per solve)
+r8_b0: byte fault at X_18, 8 rounds:   0 / 128 bits of X_26 proved balanced  (26.5s wall, med 2.156s, max 6.700s per solve)
+r9_b0: byte fault at X_18, 9 rounds:   0 / 128 bits of X_27 proved balanced  (31.9s wall, med 3.483s, max 6.930s per solve)
+768 solves on 20 processes (solver cbc)
+-> milp/Results/default/milp_difa_bits.json

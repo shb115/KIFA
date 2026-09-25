@@ -9,18 +9,29 @@ median/IQR of log2(mk_keyspace), and median wall-clock time.
 
 Which paper-side CSV
 --------------------
-BAKSHEESH and GIFT-128 ship TWO paper-side CSVs:
+All four ciphers ship TWO paper-side CSVs:
 
-    attack_evaluation_acns.csv    the re-measured runs THIS PAPER QUOTES
+    attack_evaluation_acns.csv    the runs THIS PAPER QUOTES
     attack_evaluation.csv         the earlier baseline, kept for comparison
                                   and measured with an earlier version of
                                   this artifact
 
+For BAKSHEESH and GIFT-128 the two files measure the same attacks.  For
+DEFAULT they hold different attacks: attack_evaluation_acns.csv the eight
+FP-9 / FP-10 KIFA attacks, attack_evaluation.csv the two FP-8 attacks.  For
+GIFT-64, attack_evaluation_acns.csv holds the two 7R byte attacks (chosen and
+random position) and their two-fault-set versions, attack_evaluation.csv the
+6R nibble attack and an earlier NumStr grid of the chosen-position 7R byte
+attack.  A two-set row's attack is `<attack-dir>_ns2_<N>`, N the second set's
+structure count (num_str is the first set's), so each (attack, NS2) is its own
+row of the summary.
+
 This script prefers `attack_evaluation_acns.csv` wherever it exists, so the
 default output is the paper's own numbers.  Pass --baseline to read the old
-files instead.  GIFT-64 and DEFAULT were not re-measured and have only the one CSV;
-their columns are a subset of the new schema, which pandas concatenates with
-NaN in the two added columns.  See "Which CSV the paper quotes" in README.md.
+files instead (for DEFAULT, the FP-8 attacks; for GIFT-64, the 6R nibble
+attack).  The baseline files' columns are a subset of the new schema, which
+pandas concatenates with NaN in the two added columns.  See
+"Which CSV the paper quotes" in README.md.
 """
 from __future__ import annotations
 import argparse
@@ -108,7 +119,10 @@ def summary(df: pd.DataFrame) -> pd.DataFrame:
             'log2_mk_q3':      _log2q(0.75),
             'time_median_s':   round(t.median(),        3) if len(t)  else None,
         })
-    return pd.DataFrame(rows).sort_values(['cipher', 'attack', 'num_str'])
+    # Two-set attacks (`<attack-dir>_ns2_<N>`): order by N numerically, not as text.
+    ns2_key = lambda c: (c.str.replace(r'_ns2_(\d+)$', lambda m: '_ns2_%06d' % int(m.group(1)), regex=True)
+                         if c.name == 'attack' else c)
+    return pd.DataFrame(rows).sort_values(['cipher', 'attack', 'num_str'], key=ns2_key)
 
 
 def main() -> int:

@@ -8,7 +8,7 @@
  *              = 6R BIZ.  May have discovery artifacts for fault positions
  *              differing from the validation run; the self-check reports them.
  *
- * Pipeline (paper §4.1 for 7R):
+ * Pipeline (DIFA-Rent, ePrint 2025/2053, §4.1 for 7R):
  *   Stage 1 — per Remainder group {g, g+8, g+16, g+24}: exhaustive
  *             16-bit subkey search with Stage-1 props.  Converges to
  *             ~2^4 candidates per group.

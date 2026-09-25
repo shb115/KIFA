@@ -10,7 +10,7 @@
  * CLI:  count_effective_bak_stage1 [n_seeds]
  * Output: stdout -- effective indices + count for Stage 1 only.  (Stage 2 is
  *         measured by count_effective_bak_stage2 using the attack's
- *         weighted-nibble-joint enumeration; see paper Section 4.1 /
+ *         weighted-nibble-joint enumeration; see
  *         8r_stage2_n2000_C.txt and 8r_stage2_posinv_n2000_C.txt.)
  */
 #include <stdint.h>
@@ -259,7 +259,7 @@ int main(int argc, char **argv) {
     int n_seeds = (argc > 1) ? atoi(argv[1]) : 50;
     bks_init();
     printf("# BAK 8R Stage 1 effective mask count (C, LS-residual shift)\n");
-    printf("# Convention: single-nibble LS-residual shift (this tool's model of the Stage 1 test, paper Section 4.1)\n");
+    printf("# Convention: single-nibble LS-residual shift (this tool's model of the Stage 1 test, paper Section 4.4)\n");
     printf("# LS_ALPHA = 0x%x\n", LS_ALPHA);
     printf("# n_seeds = %d\n", n_seeds);
     printf("\n");
@@ -285,6 +285,6 @@ int main(int argc, char **argv) {
     /* Stage 2 (6R at X_33) is NOT measured here: this tool's single-nibble
      * LS-residual-shift enumeration is the Stage-1 convention only.  The
      * attack's Stage 2 uses a weighted-nibble joint enumeration, measured by
-     * count_effective_bak_stage2 (94/126; paper Section 4.1). */
+     * count_effective_bak_stage2 (94/126). */
     return 0;
 }

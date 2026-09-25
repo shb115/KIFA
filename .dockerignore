@@ -18,4 +18,13 @@ Dockerfile
 comparison/_trees/
 comparison/_logs/
 milp/Results/arms/rebuilt/
+milp/Results/gift64/rebuilt/
+milp/Results/default/rebuilt/
+# Re-mining and rerun outputs under their default names (as in milp/.gitignore and
+# the root .gitignore); the shipped data files are never these names.
+milp/Results/*/milp_rerun*.json
+milp/Results/*/milp_rerun*_compare.log
+milp/Results/gift/milp_mined.json
+milp/**/*.lp
+comparison/Results/*_rerun.csv
 **/*.bin

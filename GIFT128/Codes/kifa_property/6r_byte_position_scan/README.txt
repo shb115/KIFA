@@ -20,6 +20,6 @@ Validated balanced-property count per byte position (from summary.txt):
 
 The count is position-dependent; position 0 attains the maximum (38, shared with
 positions 1, 8, 9).  The 8R byte attack fixes position 0; the 38 masks there are
-listed in ../6r_byte_fault/properties_6r_byte_fault.txt and, as the effective
-subset, in the supplementary material.  This scan substantiates the per-position
-count reported in paper Section 4.2.
+listed in ../6r_byte_fault/properties_6r_byte_fault.txt and in full in paper
+Appendix C (Table 16).  This scan substantiates the per-position counts of paper
+Section 4.2 and Appendix C (Table 15).

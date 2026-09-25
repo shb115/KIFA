@@ -1,0 +1,91 @@
+BAKSHEESH 7-round nibble attack: DIFA-Rent's and the kernel miner's property sets
+  D6  BAKSHEESH/Codes/difa_rent_property/6r_nibble_fault/properties_6r_nibble_fault.txt
+  K6  BAKSHEESH/Codes/kifa_property/6r_nibble_fault/properties_6r_nibble_fault.txt
+  D5  BAKSHEESH/Codes/difa_rent_property/6r_nibble_fault/properties_5r_nibble_fault.txt
+  K5  BAKSHEESH/Codes/kifa_property/6r_nibble_fault/properties_5r_nibble_fault.txt
+
+1. Stage 1 (X_34): R-group fit (R-group g = nibbles {g, g+8, g+16, g+24})
+   DIFA-Rent 32 masks, 32 inside one R-group, per group [4, 4, 4, 4, 4, 4, 4, 4]
+   kernel    48 masks, 48 inside one R-group, per group [4, 4, 4, 4, 8, 8, 8, 8]
+   -> every kernel mask fits the per-group filter: all 48 are applied (none dropped)
+   R-groups 0-3: the kernel's masks are DIFA-Rent's (16 of the kernel's 48 are DIFA-Rent masks)
+
+2. Stage 1 spans: rank DIFA-Rent 32, kernel 48, union 48
+   span(DIFA-Rent) is contained in span(kernel): yes; codimension 16
+   R-group 0: rank DIFA-Rent 4, kernel 4, union 4
+   R-group 1: rank DIFA-Rent 4, kernel 4, union 4
+   R-group 2: rank DIFA-Rent 4, kernel 4, union 4
+   R-group 3: rank DIFA-Rent 4, kernel 4, union 4
+   R-group 4: rank DIFA-Rent 4, kernel 8, union 8
+   R-group 5: rank DIFA-Rent 4, kernel 8, union 8
+   R-group 6: rank DIFA-Rent 4, kernel 8, union 8
+   R-group 7: rank DIFA-Rent 4, kernel 8, union 8
+   DIFA-Rent masks of R-groups 4-7 as sums of kernel masks:
+     [16, 49, 82]     = [16, 115] + [49, 82, 115]
+     [17, 50, 112]    = [83, 112] + [17, 50, 83]
+     [18, 80, 113]    = [51, 80] + [18, 51, 113]
+     [48, 81, 114]    = [19, 48] + [19, 81, 114]
+     [20, 53, 86]     = [20, 119] + [53, 86, 119]
+     [21, 54, 116]    = [87, 116] + [21, 54, 87]
+     [22, 84, 117]    = [55, 84] + [22, 55, 117]
+     [52, 85, 118]    = [23, 52] + [23, 85, 118]
+     [24, 57, 90]     = [24, 123] + [57, 90, 123]
+     [25, 58, 120]    = [91, 120] + [25, 58, 91]
+     [26, 88, 121]    = [59, 88] + [26, 59, 121]
+     [56, 89, 122]    = [27, 56] + [27, 89, 122]
+     [28, 61, 94]     = [28, 127] + [61, 94, 127]
+     [29, 62, 124]    = [95, 124] + [29, 62, 95]
+     [30, 92, 125]    = [63, 92] + [30, 63, 125]
+     [60, 93, 126]    = [31, 60] + [31, 93, 126]
+
+3. Stage-1 key guess: nibble n of X_34 = S^-1(Z_n xor U35_n)
+   nibble masks u with u.S^-1 affine: ['0x0', '0x8']  (u = 0x8: x_3 = y_0 + y_1 + y_2)
+   so the key-dependent part of a mask is its bits 0, 1, 2 of every nibble; its bit-3
+   components sum over the 16 faults to a value independent of the key guess
+   key-dependent image rank: DIFA-Rent 32, kernel 48, union 48
+   R-group 0: image rank DIFA-Rent 4, kernel 4
+   R-group 1: image rank DIFA-Rent 4, kernel 4
+   R-group 2: image rank DIFA-Rent 4, kernel 4
+   R-group 3: image rank DIFA-Rent 4, kernel 4
+   R-group 4: image rank DIFA-Rent 4, kernel 8
+   R-group 5: image rank DIFA-Rent 4, kernel 8
+   R-group 6: image rank DIFA-Rent 4, kernel 8
+   R-group 7: image rank DIFA-Rent 4, kernel 8
+   -> of the kernel's 16 extra dimensions 16 are key-dependent and 0 key-independent:
+      the extra masks are NOT implied by DIFA-Rent's under the Stage-1 key guess
+      (in DEFAULT the extra dimensions were key-independent: image rank unchanged)
+   the kernel's 16 weight-2 masks, reduced to their key-dependent part:
+     [16, 115]  -> bit 16 (nibble 4, bit 0): a single-nibble test on U35 nibble 4
+     [83, 112]  -> bit 112 (nibble 28, bit 0): a single-nibble test on U35 nibble 28
+     [51, 80]   -> bit 80 (nibble 20, bit 0): a single-nibble test on U35 nibble 20
+     [19, 48]   -> bit 48 (nibble 12, bit 0): a single-nibble test on U35 nibble 12
+     [20, 119]  -> bit 20 (nibble 5, bit 0): a single-nibble test on U35 nibble 5
+     [87, 116]  -> bit 116 (nibble 29, bit 0): a single-nibble test on U35 nibble 29
+     [55, 84]   -> bit 84 (nibble 21, bit 0): a single-nibble test on U35 nibble 21
+     [23, 52]   -> bit 52 (nibble 13, bit 0): a single-nibble test on U35 nibble 13
+     [24, 123]  -> bit 24 (nibble 6, bit 0): a single-nibble test on U35 nibble 6
+     [91, 120]  -> bit 120 (nibble 30, bit 0): a single-nibble test on U35 nibble 30
+     [59, 88]   -> bit 88 (nibble 22, bit 0): a single-nibble test on U35 nibble 22
+     [27, 56]   -> bit 56 (nibble 14, bit 0): a single-nibble test on U35 nibble 14
+     [28, 127]  -> bit 28 (nibble 7, bit 0): a single-nibble test on U35 nibble 7
+     [95, 124]  -> bit 124 (nibble 31, bit 0): a single-nibble test on U35 nibble 31
+     [63, 92]   -> bit 92 (nibble 23, bit 0): a single-nibble test on U35 nibble 23
+     [31, 60]   -> bit 60 (nibble 15, bit 0): a single-nibble test on U35 nibble 15
+
+4. Key differences Stage 1 cannot see: constant derivatives of S^-1
+   S^-1(y xor 0xf) = S^-1(y) xor 0x8 for all y
+   so guesses k and k xor 0xf of a nibble shift X_34 by a constant, which cancels over the
+   16 faults under ANY mask: at least 2^4 = 16 candidates per R-group remain after Stage 1,
+   under either file; only Stage 2, through the key schedule, can separate them
+
+5. Stage 2 and merge (X_33): DIFA-Rent 128 masks (rank 128), kernel 128 masks (rank 128)
+   the same set of masks (every single bit of X_33), listed in another order: yes
+   a Stage-2 mask is used iff its support lies in the combination's R_34-invertible nibbles,
+   which depends only on the support, and the order only changes which failing mask is met
+   first, so Stage 2 and the merge filter identically under both files
+
+Consequence for the attack: per instance every kernel Stage-1 list is a subset of the
+DIFA-Rent list of the same R-group (span containment; the Stage-1 test is linear in the
+mask), and Stage 2 applies the same filter to it, so the kernel arm's r2 and final sets
+are subsets of DIFA-Rent's; equal counts mean equal sets.  Whether the 16 extra key-dependent
+dimensions change N_mk is therefore an empirical question: run_bak7r.py measures it.

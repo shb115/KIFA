@@ -1,0 +1,28 @@
+[seed]      1
+NUM_STR:    64
+NUM_STR2:   16
+Props 5R/4R/3R = 30/64/64
+Props set 2 (5R at X_24) = 30
+set-2 self-check (real X_24, not used by the attack): the 30 props hold on 16 of 16 set-2 structures
+
+### r1_keyspace ###
+mk in r1_keyspace
+r1_keyspace length: 1 1 1 1
+
+### r2_keyspace ###
+mk in r2_keyspace (computed using recovered Stage-1+2 key (Phase 1 unique))
+r2_keyspace length: 256 256 256 256
+set-1 key space after Phases 1-2 (the one-set attack's count): 4294967296
+
+### r3_keyspace ###
+mk in r3_keyspace (set 2: 16 structures, byte 0 of X_19, 30 props at X_24; computed using recovered Stage-1+2 key (Phase 1 unique))
+r3_keyspace length: 1 1 1 1
+
+### mk_keyspace ###
+mk in mk_keyspace
+mk_keyspace length: 1
+recovered master key: 2923be84e16cd6ae529049f1f1bbe9eb
+28-round encryption check (fault-free P, C of set-1 structure 0): P = b3a6db3c870c3e99, C = dae64cb67e5225de, E_mk(P) = dae64cb67e5225de -> PASS
+recovered master key = the master key drawn for the seed: yes
+
+Time: 0.3310s

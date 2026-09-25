@@ -5,14 +5,21 @@ For every (cipher, attack, num_str, seed) combination, runs the attack
 binary, parses the resulting `mk_keyspace length:` line, and appends one
 row to `<cipher>/Results/reproduce/attack_evaluation.csv`.
 
-The data the paper quotes lives under `<cipher>/Results/paper/`: in
-`attack_evaluation_acns.csv` for BAKSHEESH and GIFT-128 (their
-`attack_evaluation.csv` is the earlier baseline), and in
-`attack_evaluation.csv` for DEFAULT and GIFT-64.  Those files are read-only --
-do not overwrite them; re-running this script writes new measurements under
-`<cipher>/Results/reproduce/` so the paper data stays intact.
+The data the paper quotes lives under `<cipher>/Results/paper/`, in
+`attack_evaluation_acns.csv` for all four ciphers.  Each cipher's
+`attack_evaluation.csv` there is the earlier baseline: for DEFAULT it holds the
+two FP-8 attacks (the `_acns` file the eight FP-9 / FP-10 attacks), for GIFT-64
+the 6R nibble attack and an older grid of the 7R byte attack (the `_acns` file
+the two 7R byte attacks, chosen and random position, and their two-fault-set
+versions).  Those files are
+read-only -- do not overwrite them; re-running this script writes new
+measurements under `<cipher>/Results/reproduce/` so the paper data stays intact.
 
-Resumable (skips rows already present in the reproduce CSV) and parallel.
+Resumable and parallel.  A run already in the reproduce CSV is skipped when its
+status is OK or OVER_BUDGET, or TIMEOUT at a time_sec of at least the current
+--timeout.  Any other recorded run (NO_BINARY, ERROR, PARSE_FAIL, EXIT<n>, or a
+TIMEOUT under a shorter --timeout) is run again, and its old row is removed from
+the CSV first, so each (cipher, attack, num_str, seed) keeps one row.
 
 Usage:
   python scripts/run_attack_evaluation.py --quick                # 5 seeds, 1 num_str/attack
@@ -20,16 +27,23 @@ Usage:
   python scripts/run_attack_evaluation.py --seeds 100 --jobs 8    # heavier trial
   python scripts/run_attack_evaluation.py --cipher BAKSHEESH      # restrict to one cipher
   python scripts/run_attack_evaluation.py --attack 8round_attack_kifa_byte_fault
+  python scripts/run_attack_evaluation.py --attack 7round_attack_kifa_byte_fault_two_sets   # all its num_str2
   python scripts/run_attack_evaluation.py --build                 # compile binaries first
 
 CSV schema:
   cipher, attack, num_str, seed, mk_raw, mk_log2, time_sec, status, mk_correct, trunc
-where mk_log2 is the log2 of mk_keyspace (64.5 marks a keyspace > 2^64),
+where attack is the attack directory name, followed for the GIFT-64 two-fault-set
+attacks by `_ns2_<num_str2>` (the second set's structure count; num_str is the
+first set's; see TWO_SET_TRIALS), mk_log2 is the log2 of mk_keyspace (64.5 marks a keyspace > 2^64),
 mk_correct is yes/no/empty for whether the real master key survived (empty ==
 the run did not converge far enough for the binary to report membership), and
-trunc is the text of the binary's `TRUNCATED:` line, empty when no candidate
-set hit its capacity (only the BAKSHEESH attacks print that line; when it is
-set, a missing real key is a capacity artefact, not an attack failure).
+trunc is the text of the binary's `TRUNCATED:` or `OVER_BUDGET:` line, empty
+when there is none.  Only the BAKSHEESH attacks print `TRUNCATED:` (a candidate
+set hit its capacity; a missing real key is then a capacity artefact, not an
+attack failure).  Only the DEFAULT FP-9 / FP-10 simple-key-schedule attacks
+print `OVER_BUDGET:` (a Stage-2/3 enumeration budget was exceeded, the reported
+keyspace is the smallest exact upper bound the run has, and status is set to
+OVER_BUDGET).
 """
 from __future__ import annotations
 import argparse
@@ -43,7 +57,10 @@ import time
 from multiprocessing import Pool
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent  # scripts/.. -> artifact root
+# scripts/.. -> artifact root.  os.path.abspath, not Path.resolve(): on Windows
+# resolve() expands a subst drive or an 8.3 short root back to the long physical
+# path, which defeats the MAX_PATH workarounds of README.md "Dependencies".
+ROOT = Path(os.path.abspath(__file__)).parent.parent
 CIPHERS = ('BAKSHEESH', 'DEFAULT', 'GIFT128', 'GIFT64')
 
 def cipher_csv(cipher: str) -> Path:
@@ -66,26 +83,72 @@ TRIALS: dict[tuple[str, str, str], list[int]] = {
     # DEFAULT (DIFA-Rent baseline + KIFA chained-search variant)
     ('DEFAULT',   '8round_attack_difa_rent_nibble_fault', 'DEFAULT_8round_attack_difa_rent_nibble_fault'):   [4, 6, 8, 10, 12, 16],
     ('DEFAULT',   '8round_attack_kifa_nibble_fault',    'DEFAULT_8round_attack_kifa_nibble_fault'):      [4, 8, 16, 32],
+    # DEFAULT FP-9 / FP-10 (KIFA, fault in the last DEFAULT-LAYER).  _simple_ks: every
+    # round key = master key (DEFAULT's first preprint), Stages 1-3; without the
+    # suffix: the published rotating key schedule, Stage 1 only.
+    ('DEFAULT',   '9round_attack_kifa_nibble_fault_simple_ks', 'DEFAULT_9round_attack_kifa_nibble_fault_simple_ks'): [8, 10, 12, 16, 20, 24, 28, 32, 40],
+    ('DEFAULT',   '10round_attack_kifa_byte_fault_simple_ks',  'DEFAULT_10round_attack_kifa_byte_fault_simple_ks'):  [3, 4, 5, 6, 8, 10, 12, 16, 18, 20, 24],
+    ('DEFAULT',   '9round_attack_kifa_nibble_fault',    'DEFAULT_9round_attack_kifa_nibble_fault'):      [8, 12, 16, 20, 24, 32],
+    ('DEFAULT',   '10round_attack_kifa_byte_fault',     'DEFAULT_10round_attack_kifa_byte_fault'):       [6, 8, 12, 16, 20],
+    # The same four with a random-position fault (one nibble / byte per structure, drawn
+    # uniformly and not used by the attack), as BAKSHEESH's random-position attack.
+    ('DEFAULT',   '9round_attack_kifa_random_position_nibble_fault_simple_ks', 'DEFAULT_9round_attack_kifa_random_position_nibble_fault_simple_ks'): [8, 12, 16, 20, 24, 28, 32, 40],
+    ('DEFAULT',   '10round_attack_kifa_random_position_byte_fault_simple_ks',  'DEFAULT_10round_attack_kifa_random_position_byte_fault_simple_ks'):  [4, 5, 6, 8, 10, 12],
+    ('DEFAULT',   '9round_attack_kifa_random_position_nibble_fault',    'DEFAULT_9round_attack_kifa_random_position_nibble_fault'):      [12, 16, 20, 24],
+    ('DEFAULT',   '10round_attack_kifa_random_position_byte_fault',     'DEFAULT_10round_attack_kifa_random_position_byte_fault'):       [8, 12, 16, 20],
     # GIFT-128 (KIFA 2-RKG)
     ('GIFT128',   '7round_attack_kifa_nibble_fault',    'GIFT128_7round_attack_kifa_nibble_fault'):      [1, 2, 5, 6, 7, 8, 9, 10, 15, 20, 30, 50],
     ('GIFT128',   '8round_attack_kifa_byte_fault',      'GIFT128_8round_attack_kifa_byte_fault'):        [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 30],
-    # GIFT-64 (KIFA 2-RKG)
+    # GIFT-64 (KIFA 2-RKG).  The two 7R byte attacks (byte 0 of X_21, and a random byte of
+    # X_21 per structure, drawn uniformly and not used by the attack) share the grid of
+    # GIFT64/Results/paper/attack_evaluation_acns.csv; the 6R nibble attack is not re-measured.
     ('GIFT64',    '6round_attack_kifa_nibble_fault',    'GIFT64_6round_attack_kifa_nibble_fault'):       [1, 4, 16, 64, 128, 256, 512],
-    ('GIFT64',    '7round_attack_kifa_byte_fault',      'GIFT64_7round_attack_kifa_byte_fault'):         [1, 4, 8, 16, 32, 64, 128],
+    ('GIFT64',    '7round_attack_kifa_byte_fault',      'GIFT64_7round_attack_kifa_byte_fault'):         [4, 8, 16, 24, 32, 48, 64],
+    ('GIFT64',    '7round_attack_kifa_random_position_byte_fault', 'GIFT64_7round_attack_kifa_random_position_byte_fault'): [4, 8, 16, 24, 32, 48, 64],
 }
+
+# Two-fault-set attacks (GIFT-64): the binary takes `num_str num_str2 seed`, the
+# structure counts of the first set (X_21) and of the second (X_19).  num_str keeps
+# its meaning (the first set's NumStr); the second set's count goes into the CSV's
+# `attack` column as a suffix, `<attack-dir>_ns2_<num_str2>`, so the schema and the
+# (cipher, attack, num_str, seed) key stay as they are.
+# (cipher, attack-dir, exe-name) -> (list of num_str, list of num_str2).
+TWO_SET_TRIALS: dict[tuple[str, str, str], tuple[list[int], list[int]]] = {
+    ('GIFT64',    '7round_attack_kifa_byte_fault_two_sets', 'GIFT64_7round_attack_kifa_byte_fault_two_sets'): ([64], [4, 8, 16, 32]),
+    ('GIFT64',    '7round_attack_kifa_random_position_byte_fault_two_sets', 'GIFT64_7round_attack_kifa_random_position_byte_fault_two_sets'): ([64], [4, 8, 16, 32]),
+}
+NS2_SUFFIX_RE = re.compile(r'^(?P<dir>.+)_ns2_(?P<ns2>\d+)$')
+
+
+def two_set_name(attack_dir: str, num_str2: int) -> str:
+    """CSV `attack` value of a two-set run."""
+    return f'{attack_dir}_ns2_{num_str2}'
+
+
+def split_attack(attack: str) -> tuple[str, int | None]:
+    """CSV `attack` value -> (attack directory, num_str2 or None for a one-set attack)."""
+    m = NS2_SUFFIX_RE.match(attack)
+    if m and any(m.group('dir') == d for (_, d, _) in TWO_SET_TRIALS):
+        return m.group('dir'), int(m.group('ns2'))
+    return attack, None
 
 CSV_FIELDS = ['cipher', 'attack', 'num_str', 'seed',
               'mk_raw', 'mk_log2', 'time_sec', 'status', 'mk_correct', 'trunc']
 
 # GIFT-64's full key-candidate count is Combine-A (Phase 1) x Combine-B
 # (Phase 2 = Stage 3+4).  Run Stage 3+4 so the reported mk_keyspace is the full
-# count (the paper reports no GIFT-64 numbers); the count at which the 7R byte
-# attack bottoms out (2^32) is set in Combine-B.
+# count, the N_mk of paper Section 4.3 and Tables 1 and 5; the count at which the 7R byte
+# attacks bottom out (2^32, all 256 K_24 candidates per group) is set in Combine-B.
 # Set GIFT_SKIP_STAGE34=1 to skip it and characterize Phase 1 (Combine-A) alone.
 ATTACK_ENV = os.environ.copy()
 ATTACK_ENV['GIFT_SKIP_STAGE34'] = '0'
 
 PER_RUN_TIMEOUT = 3600   # seconds (1 hour) — generous for low-NumStr trials that need long Stage 2 search
+                         # (the default of --timeout; the value in force travels in each task tuple)
+
+# Statuses of a finished run that a resume keeps.  A TIMEOUT row is kept too when
+# its time_sec is at least the current --timeout (see load_done).
+DONE_STATUSES = ('OK', 'OVER_BUDGET')
 
 MK_RE   = re.compile(r'mk_keyspace length:\s*(.+)')
 STAGE2_RE = re.compile(r'Stage 2 surviving mk:\s*(\d+)')   # GIFT-128: Stage-2-verified final count
@@ -99,6 +162,9 @@ MKIN_RE = re.compile(r'^mk (not )?in mk_keyspace\s*$', re.M)
 # Candidate-set truncation: when set, a missing real key is a capacity artefact,
 # not an attack failure.
 TRUNC_RE = re.compile(r'^TRUNCATED: (.+)$', re.M)
+# Enumeration budget exceeded (DEFAULT FP-9 / FP-10 simple-schedule attacks): the
+# mk_keyspace line then holds an exact upper bound, not the final count.
+OVERB_RE = re.compile(r'^OVER_BUDGET: (.+)$', re.M)
 
 
 # ---------------------------------------------------------------- parsing
@@ -152,9 +218,12 @@ def parse_correct(text: str) -> str:
 
 
 # ------------------------------------------------------------ task runner
-def run_task(task: tuple[str, str, str, int, int]) -> tuple:
-    cipher, attack, exe, num_str, seed = task
-    bin_dir = ROOT / cipher / 'Codes' / 'key_recovery_attack' / attack
+def run_task(task: tuple[str, str, str, int, int, int]) -> tuple:
+    # The timeout travels in the task: a worker started by spawn (Windows, macOS)
+    # re-imports this module and would not see a value set in the parent.
+    cipher, attack, exe, num_str, seed, timeout = task
+    attack_dir, num_str2 = split_attack(attack)
+    bin_dir = ROOT / cipher / 'Codes' / 'key_recovery_attack' / attack_dir
     bin_path = bin_dir / exe
     if not bin_path.exists():
         # Windows builds carry a .exe suffix; Linux/macOS binaries have none.
@@ -164,19 +233,25 @@ def run_task(task: tuple[str, str, str, int, int]) -> tuple:
         else:
             return (cipher, attack, num_str, seed, 'NO_BINARY', None, 0.0, 'NO_BINARY', '', '')
 
-    cmd = [str(bin_path), str(num_str), str(seed)]
+    cmd = [str(bin_path), str(num_str)]
+    if num_str2 is not None:
+        cmd.append(str(num_str2))
+    cmd.append(str(seed))
     t0 = time.time()
     try:
         proc = subprocess.run(cmd, cwd=str(bin_dir), env=ATTACK_ENV,
                               capture_output=True, text=True,
                               encoding='utf-8', errors='replace',
-                              timeout=PER_RUN_TIMEOUT)
+                              timeout=timeout)
         dt = time.time() - t0
         out = proc.stdout
         mk_raw, mk_log2 = parse_mk(out)
         mk_correct = parse_correct(out)
         mt = TRUNC_RE.search(out)
         trunc = mt.group(1).strip() if mt else ''
+        mo = OVERB_RE.search(out)
+        if mo:
+            trunc = ('OVER_BUDGET: ' + mo.group(1).strip()) if not trunc else trunc
         # Prefer the binary's own internal Time: line; fall back to wall-clock.
         time_sec = parse_time(out)
         if time_sec is None:
@@ -184,31 +259,86 @@ def run_task(task: tuple[str, str, str, int, int]) -> tuple:
         status = 'OK' if proc.returncode == 0 else f'EXIT{proc.returncode}'
         if mk_raw == '?':
             status = 'PARSE_FAIL'
+        elif mo and status == 'OK':
+            status = 'OVER_BUDGET'
         return (cipher, attack, num_str, seed, mk_raw, mk_log2, time_sec, status, mk_correct, trunc)
     except subprocess.TimeoutExpired:
         return (cipher, attack, num_str, seed, 'TIMEOUT', None,
-                float(PER_RUN_TIMEOUT), 'TIMEOUT', '', '')
+                float(timeout), 'TIMEOUT', '', '')
     except Exception as e:
         return (cipher, attack, num_str, seed, f'ERR:{type(e).__name__}',
                 None, time.time() - t0, 'ERROR', '', '')
 
 
 # --------------------------------------------------------------- resume IO
-def load_done() -> set[tuple[str, str, int, int]]:
-    """Union of already-completed (cipher, attack, num_str, seed) across all per-cipher CSVs."""
+def row_is_done(row: dict, timeout: int) -> bool:
+    """A recorded run a resume keeps: OK / OVER_BUDGET, or a TIMEOUT that already
+    ran for at least `timeout` seconds (so a rerun at the same --timeout would
+    only time out again).  NO_BINARY, ERROR, PARSE_FAIL, EXIT<n> and a TIMEOUT
+    under a shorter --timeout are run again."""
+    status = row.get('status', '')
+    if status in DONE_STATUSES:
+        return True
+    if status == 'TIMEOUT':
+        try:
+            return float(row.get('time_sec') or 0.0) >= timeout
+        except ValueError:
+            return False
+    return False
+
+
+def row_key(row: dict) -> tuple[str, str, int, int] | None:
+    try:
+        return (row['cipher'], row['attack'], int(row['num_str']), int(row['seed']))
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def load_done(timeout: int) -> set[tuple[str, str, int, int]]:
+    """Union of already-completed (cipher, attack, num_str, seed) across all
+    per-cipher CSVs; see row_is_done for what counts as completed."""
     done: set[tuple[str, str, int, int]] = set()
     for cipher in CIPHERS:
         csv_path = cipher_csv(cipher)
         if not csv_path.exists():
             continue
-        with csv_path.open() as f:
+        with csv_path.open(newline='', encoding='utf-8') as f:
             for row in csv.DictReader(f):
-                try:
-                    done.add((row['cipher'], row['attack'],
-                              int(row['num_str']), int(row['seed'])))
-                except (KeyError, ValueError):
-                    continue
+                key = row_key(row)
+                if key is not None and row_is_done(row, timeout):
+                    done.add(key)
     return done
+
+
+def drop_superseded(cipher: str, retry: set[tuple[str, str, int, int]],
+                    timeout: int) -> int:
+    """Rewrite one per-cipher CSV without the failed rows of the runs about to be
+    run again, so each key keeps one row (the analyzer keeps the first of
+    duplicate keys).  Every other row is written back unchanged.  Returns the
+    number of rows removed."""
+    csv_path = cipher_csv(cipher)
+    if not csv_path.exists():
+        return 0
+    with csv_path.open(newline='', encoding='utf-8') as f:
+        rows = list(csv.reader(f))
+    if not rows:
+        return 0
+    header, body = rows[0], rows[1:]
+    keep = [header]
+    dropped = 0
+    for r in body:
+        d = dict(zip(header, r))
+        key = row_key(d)
+        if key in retry and not row_is_done(d, timeout):
+            dropped += 1
+            continue
+        keep.append(r)
+    if dropped:
+        tmp = csv_path.with_name(csv_path.name + '.tmp')
+        with tmp.open('w', newline='', encoding='utf-8') as f:
+            csv.writer(f).writerows(keep)
+        os.replace(tmp, csv_path)
+    return dropped
 
 
 # ---------------------------------------------------------------- driver
@@ -231,14 +361,12 @@ def main() -> int:
                     help='build all binaries via reproduce.sh --no-run first')
     args = ap.parse_args()
 
-    globals()['PER_RUN_TIMEOUT'] = args.timeout
-
     if args.build:
         print('[build] reproduce.sh --no-run --jobs', args.jobs)
         subprocess.run(['bash', './reproduce.sh', '--no-run', '--jobs', str(args.jobs)],
                        cwd=str(ROOT), check=True)
 
-    done = load_done()
+    done = load_done(args.timeout)
     print(f'[resume] {len(done)} runs already in <cipher>/Results/reproduce/attack_evaluation.csv')
 
     n_seeds = 5 if args.quick else args.seeds
@@ -256,13 +384,38 @@ def main() -> int:
                 key = (cipher, attack, n, s)
                 if key in done:
                     continue
-                tasks.append((cipher, attack, exe, n, s))
+                tasks.append((cipher, attack, exe, n, s, args.timeout))
+    # Two-set attacks: --attack takes the directory name (all num_str2 values) or one
+    # suffixed name; --quick runs the largest num_str with the largest num_str2.
+    for (cipher, attack_dir, exe), (num_str_list, num_str2_list) in TWO_SET_TRIALS.items():
+        if args.cipher and cipher != args.cipher:
+            continue
+        sub1 = num_str_list[-1:] if args.quick else num_str_list
+        sub2 = num_str2_list[-1:] if args.quick else num_str2_list
+        for n2 in sub2:
+            attack = two_set_name(attack_dir, n2)
+            if args.attack and args.attack not in (attack_dir, attack):
+                continue
+            for n in sub1:
+                for s in seeds:
+                    if (cipher, attack, n, s) in done:
+                        continue
+                    tasks.append((cipher, attack, exe, n, s, args.timeout))
 
     print(f'[plan] {len(tasks)} new runs, {args.jobs} workers, '
-          f'per-run timeout {PER_RUN_TIMEOUT}s')
+          f'per-run timeout {args.timeout}s')
     if not tasks:
         print('[done] all trial rows already present')
         return 0
+
+    # Runs recorded earlier as NO_BINARY / ERROR / PARSE_FAIL / EXIT<n> / a shorter
+    # TIMEOUT are in `tasks` again; remove their old rows before appending the new ones.
+    retry = {t[:2] + t[3:5] for t in tasks}
+    for cipher in sorted({t[0] for t in tasks}):
+        n_drop = drop_superseded(cipher, retry, args.timeout)
+        if n_drop:
+            print(f'[retry] {cipher}: {n_drop} failed row(s) removed from '
+                  f'{cipher}/Results/reproduce/attack_evaluation.csv, to be run again')
 
     # Open per-cipher CSVs (append mode); write header on first creation.
     # Only touch ciphers that actually have new runs, so a filtered invocation

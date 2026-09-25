@@ -1,5 +1,5 @@
 [seed]      1
-NUM_STR:    32
+NUM_STR:    64
 Props 5R/4R/3R = 30/64/64
 
 ### r1_keyspace ###
@@ -8,10 +8,10 @@ r1_keyspace length: 1 1 1 1
 
 ### r2_keyspace ###
 mk in r2_keyspace (computed using recovered Stage-1+2 key (Phase 1 unique))
-r2_keyspace length: 256 512 256 320
+r2_keyspace length: 256 256 256 256
 
 ### mk_keyspace ###
 mk in mk_keyspace
-mk_keyspace length: 10737418240
+mk_keyspace length: 4294967296
 
-Time: 0.2710s
+Time: 0.3300s

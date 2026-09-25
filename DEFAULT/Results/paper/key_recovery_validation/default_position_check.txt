@@ -1,0 +1,124 @@
+DEFAULT fault-position check: n_disc=1000 per position, validation 1000 keys x 1000 structures per key at every position, xorshift seed fixed
+files: ../kifa_property/8r_nibble_fault/properties_8r_nibble_fault.txt (32), ../kifa_property/9r_byte_fault/properties_9r_byte_fault.txt (32), ../kifa_property/7r_nibble_fault/properties_7r_nibble_fault.txt (64), ../kifa_property/6r_nibble_fault/properties_6r_nibble_fault.txt (64)
+columns per state: kdim = dimension of the balanced space measured at that position; props = props of the file in it;
+  pos-0 = it contains the position-0 space; unbal = validation structures with some prop of the file unbalanced (0 expected);
+  control = validation structures with some X_25 unit bit 4i+1 or 4i+3 unbalanced (must be > 0)
+
+=== nibble fault at X_19, rotating key schedule, all 32 nibble positions (attack: DEFAULT 9round_attack_kifa_random_position_nibble_fault) ===
+X_25: 6 rounds after the fault, 6r_nibble_fault (64 props); X_26: 7 rounds, 7r_nibble_fault (64); X_27: 8 rounds, 8r_nibble_fault (32)
+  pos |  X_25: kdim props pos-0  unbal |  X_26: kdim props pos-0  unbal |  X_27: kdim props pos-0  unbal |  control
+    0 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   997432
+    1 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   997859
+    2 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   998491
+    3 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   997327
+    4 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999498
+    5 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   989737
+    6 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999940
+    7 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   990847
+    8 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   995709
+    9 |         98 64/64   yes      0 |         66 64/64   yes      0 |         34 32/32   yes      0 |   967939
+   10 |         98 64/64   yes      0 |         66 64/64   yes      0 |         34 32/32   yes      0 |   997615
+   11 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   994863
+   12 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   998904
+   13 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   982297
+   14 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   991978
+   15 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   998548
+   16 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   995050
+   17 |         98 64/64   yes      0 |         66 64/64   yes      0 |         34 32/32   yes      0 |   997935
+   18 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999104
+   19 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   995105
+   20 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   999805
+   21 |         99 64/64   yes      0 |         67 64/64   yes      0 |         35 32/32   yes      0 |   990025
+   22 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   999956
+   23 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   992388
+   24 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   997124
+   25 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   966269
+   26 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   996631
+   27 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   995400
+   28 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   998122
+   29 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   979462
+   30 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   991993
+   31 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   997905
+intersection over the 32 positions: kernel dim X_25 96, X_26 64, X_27 32; position 0: 96, 64, 32; intersection = position-0 space: yes
+
+=== nibble fault at X_19, simple key schedule, all 32 nibble positions (attack: DEFAULT 9round_attack_kifa_random_position_nibble_fault_simple_ks) ===
+X_25: 6 rounds after the fault, 6r_nibble_fault (64 props); X_26: 7 rounds, 7r_nibble_fault (64); X_27: 8 rounds, 8r_nibble_fault (32)
+  pos |  X_25: kdim props pos-0  unbal |  X_26: kdim props pos-0  unbal |  X_27: kdim props pos-0  unbal |  control
+    0 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   997383
+    1 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   997942
+    2 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   998467
+    3 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   997269
+    4 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999508
+    5 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   989958
+    6 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999930
+    7 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   990977
+    8 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   995606
+    9 |         98 64/64   yes      0 |         66 64/64   yes      0 |         34 32/32   yes      0 |   967930
+   10 |         98 64/64   yes      0 |         66 64/64   yes      0 |         34 32/32   yes      0 |   997640
+   11 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   994850
+   12 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   998942
+   13 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   982295
+   14 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   991953
+   15 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   998571
+   16 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   994979
+   17 |         98 64/64   yes      0 |         66 64/64   yes      0 |         34 32/32   yes      0 |   997939
+   18 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999097
+   19 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   995129
+   20 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   999778
+   21 |         99 64/64   yes      0 |         67 64/64   yes      0 |         35 32/32   yes      0 |   990060
+   22 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   999952
+   23 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   992428
+   24 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   997182
+   25 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   966566
+   26 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   996595
+   27 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   995525
+   28 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   998086
+   29 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   979667
+   30 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   991870
+   31 |         97 64/64   yes      0 |         65 64/64   yes      0 |         33 32/32   yes      0 |   997966
+intersection over the 32 positions: kernel dim X_25 96, X_26 64, X_27 32; position 0: 96, 64, 32; intersection = position-0 space: yes
+
+=== byte fault at X_18, rotating key schedule, all 16 byte positions (attack: DEFAULT 10round_attack_kifa_random_position_byte_fault) ===
+X_25: 7 rounds after the fault, 6r_nibble_fault (64 props); X_26: 8 rounds, 7r_nibble_fault (64); X_27: 9 rounds, 9r_byte_fault (32)
+  pos |  X_25: kdim props pos-0  unbal |  X_26: kdim props pos-0  unbal |  X_27: kdim props pos-0  unbal |  control
+    0 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |  1000000
+    1 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |  1000000
+    2 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |  1000000
+    3 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |  1000000
+    4 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |  1000000
+    5 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999998
+    6 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999996
+    7 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+    8 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+    9 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |  1000000
+   10 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999996
+   11 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |  1000000
+   12 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999998
+   13 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999997
+   14 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+   15 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999997
+intersection over the 16 positions: kernel dim X_25 96, X_26 64, X_27 32; position 0: 96, 64, 32; intersection = position-0 space: yes
+
+=== byte fault at X_18, simple key schedule, all 16 byte positions (attack: DEFAULT 10round_attack_kifa_random_position_byte_fault_simple_ks) ===
+X_25: 7 rounds after the fault, 6r_nibble_fault (64 props); X_26: 8 rounds, 7r_nibble_fault (64); X_27: 9 rounds, 9r_byte_fault (32)
+  pos |  X_25: kdim props pos-0  unbal |  X_26: kdim props pos-0  unbal |  X_27: kdim props pos-0  unbal |  control
+    0 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |  1000000
+    1 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+    2 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+    3 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999997
+    4 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+    5 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999998
+    6 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+    7 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999995
+    8 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+    9 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+   10 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |  1000000
+   11 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |  1000000
+   12 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999998
+   13 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999997
+   14 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+   15 |         96 64/64   yes      0 |         64 64/64   yes      0 |         32 32/32   yes      0 |   999999
+intersection over the 16 positions: kernel dim X_25 96, X_26 64, X_27 32; position 0: 96, 64, 32; intersection = position-0 space: yes
+
+ALL POSITIONS PASS
+Time: 1190.6s

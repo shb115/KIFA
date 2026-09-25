@@ -1,0 +1,60 @@
+# GIFT-64 5R POSITION-INVARIANT balanced properties at X_26 (byte fault at X_21).
+# These 24 properties span the F2 intersection of the validated kernel-miner spaces
+# of ALL 8 fault-byte positions in ../5r_byte_position_scan/byte00..byte07/ (30 at
+# every position, the spaces differ; their intersection has dimension 24).  Each one
+# stays balanced whichever byte of X_21 is faulted, so the file is usable under the
+# random-POSITION byte-fault model (read by the 7R random-position byte attack).
+# Supports are in the attack (POST-P) frame, matching properties_5r_byte_fault.txt
+# (the scan lists PRE-P masks; PRE-P bit i is POST-P bit P64[i]).
+# Subset relation: these are 24 of the 30 byte-0 properties; the 6 byte-0 bits not
+# balanced at every position are POST-P bits 21, 25, 49, 53, 57 and 61.  Paper
+# Appendix D (GIFT-64) lists the 30 byte-0 masks with these 24 marked.
+
+[Prop 0] weight=1
+    support=[0]
+[Prop 1] weight=1
+    support=[1]
+[Prop 2] weight=1
+    support=[4]
+[Prop 3] weight=1
+    support=[5]
+[Prop 4] weight=1
+    support=[8]
+[Prop 5] weight=1
+    support=[9]
+[Prop 6] weight=1
+    support=[12]
+[Prop 7] weight=1
+    support=[13]
+[Prop 8] weight=1
+    support=[16]
+[Prop 9] weight=1
+    support=[20]
+[Prop 10] weight=1
+    support=[24]
+[Prop 11] weight=1
+    support=[28]
+[Prop 12] weight=1
+    support=[32]
+[Prop 13] weight=1
+    support=[33]
+[Prop 14] weight=1
+    support=[36]
+[Prop 15] weight=1
+    support=[37]
+[Prop 16] weight=1
+    support=[40]
+[Prop 17] weight=1
+    support=[41]
+[Prop 18] weight=1
+    support=[44]
+[Prop 19] weight=1
+    support=[45]
+[Prop 20] weight=1
+    support=[48]
+[Prop 21] weight=1
+    support=[52]
+[Prop 22] weight=1
+    support=[56]
+[Prop 23] weight=1
+    support=[60]

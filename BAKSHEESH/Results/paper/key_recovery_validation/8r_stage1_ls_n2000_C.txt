@@ -1,5 +1,5 @@
 # BAK 8R Stage 1 effective mask count (C, LS-residual shift)
-# Convention: single-nibble LS-residual shift (this tool's model of the Stage 1 test, paper Section 4.1)
+# Convention: single-nibble LS-residual shift (this tool's model of the Stage 1 test, paper Section 4.4)
 # LS_ALPHA = 0x8
 # n_seeds = 2000
 

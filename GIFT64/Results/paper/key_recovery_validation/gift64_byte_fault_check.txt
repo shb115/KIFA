@@ -1,0 +1,42 @@
+GIFT-64 byte-fault check (7R attacks): byte fault at X_21 = X_{R-7}, all 8 byte positions, 1000 keys x 1000 structures per key at each, xorshift seed fixed
+reference cipher (../cipher_ref/gift64_ref.c) known-answer vectors:
+vector 1  C = f62bc3ef34f775ac   PASS (matches GIFT spec)
+vector 2  C = c1b71f66160ff587   PASS (matches GIFT spec)
+vector 3  C = e3272885fa94ba8b   PASS (matches GIFT spec)
+property files (supports = bit indices of the state the file applies to):
+  ../kifa_property/5r_byte_fault/properties_2r_byte_fault.txt: 64 props, all single bits, at X_23
+  ../kifa_property/5r_byte_fault/properties_3r_byte_fault.txt: 64 props, all single bits, at X_24
+  ../kifa_property/5r_byte_fault/properties_4r_byte_fault.txt: 64 props, all single bits, at X_25
+  ../kifa_property/5r_byte_fault/properties_5r_byte_fault.txt: 30 props, all single bits, at X_26
+  ../kifa_property/5r_byte_fault/properties_5r_posinv.txt: 24 props, all single bits, at X_26
+  ../kifa_property/5r_byte_fault/properties_2r_byte_fault.txt lists exactly the 64 single bits: yes
+  ../kifa_property/5r_byte_fault/properties_3r_byte_fault.txt lists exactly the 64 single bits: yes
+  ../kifa_property/5r_byte_fault/properties_4r_byte_fault.txt lists exactly the 64 single bits: yes
+columns: structures (of 1000000 per position) on which
+  X_23 bit / X_24 bit / X_25 bit : some bit of X_{R-5} / X_{R-4} / X_{R-3} has a nonzero XOR over the structure (0 expected)
+  X_24 odd : some nibble of X_{R-4} = X_24 takes some value an odd number of times (0 expected)
+  K24 rej  : some wrong guess of K-bar_{R-4} = K-bar_24 (delta 1..3 on a nibble) gives a nonzero bit XOR at X_24 (0 expected)
+  X_25 odd : some nibble of X_{R-3} = X_25 takes some value an odd number of times (information)
+  K25 rej  : some wrong guess of K-bar_{R-3} = K-bar_25 gives a nonzero bit XOR at X_25 (information)
+  X_26 odd : some nibble of X_{R-2} = X_26 takes some value an odd number of times (CONTROL, must be > 0)
+  X_27 bit : some bit of X_{R-1} = X_27 has a nonzero XOR (CONTROL, must be > 0)
+  X_26 bal : number of bits of X_{R-2} = X_26 balanced on every structure of the position
+
+  pos | X_23 bit X_24 bit X_25 bit X_24 odd  K24 rej X_25 odd  K25 rej X_26 odd X_27 bit | X_26 bal
+    0 |        0        0        0        0        0   694096   563129  1000000   999994 |       30
+    1 |        0        0        0        0        0   694743   563431  1000000   999990 |       30
+    2 |        0        0        0        0        0   693427   561995  1000000   999996 |       30
+    3 |        0        0        0        0        0   694868   563809  1000000   999990 |       30
+    4 |        0        0        0        0        0   693513   561868  1000000   999986 |       30
+    5 |        0        0        0        0        0   693594   563022  1000000   999986 |       30
+    6 |        0        0        0        0        0   693695   562932  1000000   999993 |       30
+    7 |        0        0        0        0        0   692689   560910  1000000   999984 |       30
+
+X_26 bits balanced at byte 0 (30): [0, 1, 4, 5, 8, 9, 12, 13, 16, 20, 21, 24, 25, 28, 32, 33, 36, 37, 40, 41, 44, 45, 48, 49, 52, 53, 56, 57, 60, 61]
+  = the 30 supports of ../kifa_property/5r_byte_fault/properties_5r_byte_fault.txt: yes
+X_26 bits balanced at every byte position (24): [0, 1, 4, 5, 8, 9, 12, 13, 16, 20, 24, 28, 32, 33, 36, 37, 40, 41, 44, 45, 48, 52, 56, 60]
+  = the 24 supports of ../kifa_property/5r_byte_fault/properties_5r_posinv.txt: yes
+byte-0 bits of X_26 not balanced at every position: [21, 25, 49, 53, 57, 61]
+
+ALL CHECKS PASS
+Time: 140.5s

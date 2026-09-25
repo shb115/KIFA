@@ -1,0 +1,35 @@
+DEFAULT nibble-21 property check: fault at nibble 21 of X_19 = X_{R-9} (bits 84..87) of the last DEFAULT-LAYER; n_disc=1000 per (position, key schedule); validation 1000 keys x 1000 structures per key at nibble 21, negative control 100 x 100 at nibble 0; xorshift seed fixed
+nibble-21 files: kifa_property/properties_6r_nibble_fault_nibble21.txt (99), kifa_property/properties_7r_nibble_fault_nibble21.txt (67), kifa_property/properties_8r_nibble_fault_nibble21.txt (35), kifa_property/properties_9r_ciphertext_nibble21.txt (3)
+nibble-0 files:  ../kifa_property/6r_nibble_fault/properties_6r_nibble_fault.txt (64), ../kifa_property/7r_nibble_fault/properties_7r_nibble_fault.txt (64), ../kifa_property/8r_nibble_fault/properties_8r_nibble_fault.txt (32)
+first props of each nibble-21 file = the nibble-0 file verbatim (64 / 64 / 32 props): yes
+span dim / key-dependent image rank / key-independent (affine-only) part: nibble-21 files X_25 99/32/67, X_26 67/32/35, X_27 35/32/3, X_28 3/3/0; nibble-0 files X_25 64/32/32, X_26 64/32/32, X_27 32/32/0
+extra dimensions key-independent: key-dependent image rank 32 in both files at X_25, X_26, X_27: yes; extra props with every nibble component affine through S^-1: 44 of 44 (X_25 35, X_26 3, X_27 3; the 3 X_28 masks involve no key)
+
+=== rotating key schedule ===
+state | kdim nibble 0 | kdim nibble 21 | nibble-0 space inside nibble-21 | nibble-21 file: props, span, in the nibble-21 space, spans it | nibble-0 file in the nibble-21 space
+ X_25 |            96 |             99 |                             yes |                           99,  99,  99/99, yes | 64/64
+ X_26 |            64 |             67 |                             yes |                           67,  67,  67/67, yes | 64/64
+ X_27 |            32 |             35 |                             yes |                           35,  35,  35/35, yes | 32/32
+ X_28 |             0 |              3 |                             yes |                            3,   3,    3/3, yes | -
+lift of the 3 extra X_25 props through round 25: in the nibble-21 space at X_26 3/3, in the nibble-0 space there 0/3
+lift of the 3 extra X_26 props through round 26: in the nibble-21 space at X_27 3/3, in the nibble-0 space there 0/3
+lift of the 3 extra X_27 props through round 27: in the nibble-21 space at X_28 3/3, in the nibble-0 space there 0/3; they span 3 of the 3 dimensions of the ciphertext space
+validation at nibble 21, 1000 keys x 1000 structures per key: structures with an unbalanced prop: X_25 0, X_26 0, X_27 0, X_28 0 (0 expected)
+  controls (must be > 0): some X_25 unit bit 4i+1 or 4i+3 unbalanced in 989881 structures, some X_27 unit bit in 1000000
+negative control, the same files at nibble 0, 100 keys x 100 structures per key: some extra prop unbalanced in X_25 8481, X_26 8481, X_27 8481, X_28 8481 structures (must be > 0); some nibble-0 prop unbalanced in 0, 0, 0 (0 expected)
+
+=== simple key schedule ===
+state | kdim nibble 0 | kdim nibble 21 | nibble-0 space inside nibble-21 | nibble-21 file: props, span, in the nibble-21 space, spans it | nibble-0 file in the nibble-21 space
+ X_25 |            96 |             99 |                             yes |                           99,  99,  99/99, yes | 64/64
+ X_26 |            64 |             67 |                             yes |                           67,  67,  67/67, yes | 64/64
+ X_27 |            32 |             35 |                             yes |                           35,  35,  35/35, yes | 32/32
+ X_28 |             0 |              3 |                             yes |                            3,   3,    3/3, yes | -
+lift of the 3 extra X_25 props through round 25: in the nibble-21 space at X_26 3/3, in the nibble-0 space there 0/3
+lift of the 3 extra X_26 props through round 26: in the nibble-21 space at X_27 3/3, in the nibble-0 space there 0/3
+lift of the 3 extra X_27 props through round 27: in the nibble-21 space at X_28 3/3, in the nibble-0 space there 0/3; they span 3 of the 3 dimensions of the ciphertext space
+validation at nibble 21, 1000 keys x 1000 structures per key: structures with an unbalanced prop: X_25 0, X_26 0, X_27 0, X_28 0 (0 expected)
+  controls (must be > 0): some X_25 unit bit 4i+1 or 4i+3 unbalanced in 989898 structures, some X_27 unit bit in 1000000
+negative control, the same files at nibble 0, 100 keys x 100 structures per key: some extra prop unbalanced in X_25 8411, X_26 8411, X_27 8411, X_28 8411 structures (must be > 0); some nibble-0 prop unbalanced in 0, 0, 0 (0 expected)
+
+ALL CHECKS PASS
+Time: 7.8s

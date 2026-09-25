@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 from statistics import median
 
-SCRIPT_DIR  = Path(__file__).resolve().parent          # <cipher>/Codes/ns_trial/
+SCRIPT_DIR  = Path(os.path.abspath(__file__)).parent   # <cipher>/Codes/ns_trial/ (abspath keeps a subst / 8.3 root)
 CIPHER_ROOT = SCRIPT_DIR.parent.parent                 # <cipher>/
 KRA = CIPHER_ROOT / "Codes" / "key_recovery_attack"
 
@@ -146,6 +146,13 @@ def main():
         print(__doc__)
         sys.exit(1)
     target = sys.argv[1]
+    if target in ("-h", "--help"):
+        print(__doc__)
+        sys.exit(0)
+    if target != "all" and target not in ATTACK_CONFIGS:
+        print(f"unknown attack {target!r}; known: {', '.join(ATTACK_CONFIGS)}, all", file=sys.stderr)
+        print(__doc__)
+        sys.exit(1)
     if target == "all":
         trial("7r_nibble")
         trial("8r_byte")

@@ -1,0 +1,49 @@
+================================================================================================
+BAKSHEESH -- DiFA's method (bit-level division-property MILP) vs the kernel miner, nibble fault
+R = 35; nibble P = state bits 4P..4P+3; PRE-P bit indices (S-box-layer output of the last round)
+data milp/Results/bak/milp_difa_nibble7_bits.json (solver cbc); kernel = the validated space of each position's kernel_basis_masks.csv
+================================================================================================
+
+7R: nibble fault at X_27 = X_{R-8}, bits of X_34 = X_{R-1}; kernel BAKSHEESH/Codes/kifa_property/7r_nibble_position_scan/
+  pos  DiFA  kernel  kernel weights  discovery rank  in kernel  equal
+    0     0       0  -                          128      0/0    yes
+    1     0       0  -                          128      0/0    yes
+    2     0       0  -                          128      0/0    yes
+    3     0       0  -                          128      0/0    yes
+    4     0       0  -                          128      0/0    yes
+    5     0       0  -                          128      0/0    yes
+    6     0       0  -                          128      0/0    yes
+    7     0       0  -                          128      0/0    yes
+    8     0       0  -                          128      0/0    yes
+    9     0       0  -                          128      0/0    yes
+   10     0       0  -                          128      0/0    yes
+   11     0       0  -                          128      0/0    yes
+   12     0       0  -                          128      0/0    yes
+   13     0       0  -                          128      0/0    yes
+   14     0       0  -                          128      0/0    yes
+   15     0       0  -                          128      0/0    yes
+   16     0       0  -                          128      0/0    yes
+   17     0       0  -                          128      0/0    yes
+   18     0       0  -                          128      0/0    yes
+   19     0       0  -                          128      0/0    yes
+   20     0       0  -                          128      0/0    yes
+   21     0       0  -                          128      0/0    yes
+   22     0       0  -                          128      0/0    yes
+   23     0       0  -                          128      0/0    yes
+   24     0       0  -                          128      0/0    yes
+   25     0       0  -                          128      0/0    yes
+   26     0       0  -                          128      0/0    yes
+   27     0       0  -                          128      0/0    yes
+   28     0       0  -                          128      0/0    yes
+   29     0       0  -                          128      0/0    yes
+   30     0       0  -                          128      0/0    yes
+   31     0       0  -                          128      0/0    yes
+  DiFA proves 0 bits (the same bits at every position: True); kernel dimension 0; equal at 32/32 positions
+
+kernel {0} at all 32 positions: True (discovery rank 128 at every position: True)
+DiFA proves no bit of X_34 at any position: True
+Every discovery matrix has full rank 128: no nonzero mask of X_34, of any weight,
+sums to zero on the 1000 fault structures of any position, so no 7-round
+balanced property exists under a nibble fault at X_27.
+
+PAPER SECTION 4.4 SENTENCE (no 7-round property exists under this fault): REPRODUCED

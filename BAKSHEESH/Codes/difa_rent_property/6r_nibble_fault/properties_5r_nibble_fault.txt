@@ -13,7 +13,7 @@
 # No pre-P / post-P distinction: N^33 sits between rounds, not inside a
 # round, so no permutation transformation applies.
 #
-# Attack usage (paper Section 4.1, Algorithm 2 step 16):
+# Attack usage (DIFA-Rent, ePrint 2025/2053, Section 4.1, Algorithm 2 step 16):
 #   In practice the paper does NOT check all 128 bits directly. After a
 #   3-round peel (R_35 S + R_34 prefix + R_34 S) to reach N^33 at the
 #   R_34-invertible nibbles, it checks one LS scalar per invertible

@@ -1,0 +1,48 @@
+================================================================================================
+GIFT-64 -- DiFA's method (bit-level division-property MILP) vs the kernel miner
+byte fault at X_{R-7} = X_21, R = 28; POST-P bit indices; data milp/Results/gift64/milp_difa_bits.json (solver cbc)
+================================================================================================
+frame check: P64(kernel scan byte00, PRE-P) == GIFT64/Codes/kifa_property/5r_byte_fault/properties_5r_byte_fault.txt: True
+
+per depth and byte position: DiFA bits, kernel bits, found = DiFA & kernel,
+extra = DiFA bits outside the kernel set, missed = kernel bits DiFA does not prove
+  depth  state            pos  DiFA  kernel  found  extra  missed  kernel source
+  5R     X_{R-2} = X_26     0    30      30     30      0       0  5r_byte_position_scan/byte00
+  5R     X_{R-2} = X_26     1    30      30     30      0       0  5r_byte_position_scan/byte01
+  5R     X_{R-2} = X_26     2    30      30     30      0       0  5r_byte_position_scan/byte02
+  5R     X_{R-2} = X_26     3    30      30     30      0       0  5r_byte_position_scan/byte03
+  5R     X_{R-2} = X_26     4    30      30     30      0       0  5r_byte_position_scan/byte04
+  5R     X_{R-2} = X_26     5    30      30     30      0       0  5r_byte_position_scan/byte05
+  5R     X_{R-2} = X_26     6    30      30     30      0       0  5r_byte_position_scan/byte06
+  5R     X_{R-2} = X_26     7    30      30     30      0       0  5r_byte_position_scan/byte07
+  4R     X_{R-3} = X_25     0    64      64     64      0       0  properties_4r_byte_fault.txt (every bit)
+  4R     X_{R-3} = X_25     1    64      64     64      0       0  properties_4r_byte_fault.txt (every bit)
+  4R     X_{R-3} = X_25     2    64      64     64      0       0  properties_4r_byte_fault.txt (every bit)
+  4R     X_{R-3} = X_25     3    64      64     64      0       0  properties_4r_byte_fault.txt (every bit)
+  4R     X_{R-3} = X_25     4    64      64     64      0       0  properties_4r_byte_fault.txt (every bit)
+  4R     X_{R-3} = X_25     5    64      64     64      0       0  properties_4r_byte_fault.txt (every bit)
+  4R     X_{R-3} = X_25     6    64      64     64      0       0  properties_4r_byte_fault.txt (every bit)
+  4R     X_{R-3} = X_25     7    64      64     64      0       0  properties_4r_byte_fault.txt (every bit)
+  3R     X_{R-4} = X_24     0    64      64     64      0       0  properties_3r_byte_fault.txt (every bit)
+  3R     X_{R-4} = X_24     1    64      64     64      0       0  properties_3r_byte_fault.txt (every bit)
+  3R     X_{R-4} = X_24     2    64      64     64      0       0  properties_3r_byte_fault.txt (every bit)
+  3R     X_{R-4} = X_24     3    64      64     64      0       0  properties_3r_byte_fault.txt (every bit)
+  3R     X_{R-4} = X_24     4    64      64     64      0       0  properties_3r_byte_fault.txt (every bit)
+  3R     X_{R-4} = X_24     5    64      64     64      0       0  properties_3r_byte_fault.txt (every bit)
+  3R     X_{R-4} = X_24     6    64      64     64      0       0  properties_3r_byte_fault.txt (every bit)
+  3R     X_{R-4} = X_24     7    64      64     64      0       0  properties_3r_byte_fault.txt (every bit)
+
+5R at byte 0     : DiFA 30 bits, kernel file 30; identical: True
+  [0, 1, 4, 5, 8, 9, 12, 13, 16, 20, 21, 24, 25, 28, 32, 33, 36, 37, 40, 41, 44, 45, 48, 49, 52, 53, 56, 57, 60, 61]
+5R every position: DiFA 24 bits (intersection over the 8 positions), kernel posinv file 24; identical: True
+  [0, 1, 4, 5, 8, 9, 12, 13, 16, 20, 24, 28, 32, 33, 36, 37, 40, 41, 44, 45, 48, 52, 56, 60]
+4R (X_{R-3} = X_25): DiFA proves all 64 bits at every byte position: True; kernel file lists all 64: True
+3R (X_{R-4} = X_24): DiFA proves all 64 bits at every byte position: True; kernel file lists all 64: True
+
+DiFA's method finds exactly the kernel miner's balanced bits at every depth and position: True
+
+arm-A files written (4):
+  milp/Results/gift64/rebuilt/properties_5r_byte_fault.txt
+  milp/Results/gift64/rebuilt/properties_5r_posinv.txt
+  milp/Results/gift64/rebuilt/properties_4r_byte_fault.txt
+  milp/Results/gift64/rebuilt/properties_3r_byte_fault.txt

@@ -1,0 +1,37 @@
+[seed]      1
+NUM_STR:    6
+Props (Stage 1, X_27): ../../kifa_property/9r_byte_fault/properties_9r_byte_fault.txt (32 props)
+Props (Stage 2, X_26): ../../kifa_property/7r_nibble_fault/properties_7r_nibble_fault.txt (64 props)
+Props (Stage 3, X_25): ../../kifa_property/6r_nibble_fault/properties_6r_nibble_fault.txt (64 props)
+Fault:      byte 0 at X_18 of the last DEFAULT-LAYER (256 ciphertexts per structure)
+Key schedule: simple (every round key = master key)
+### 10-round key-recovery (KIFA, simple key schedule) ###
+
+Single-nibble masks (span dim / key-dependent rank of each file): Stage 1 32/32, Stage 2 64/32, Stage 3 64/32
+Stage 1 (X_27): one single-nibble mask per Kbar nibble from the 32 props, 16 guesses per nibble
+  12 weight-4 props on their own: 1024..2048 of 65536 four-nibble guesses pass each (real key passes all: yes)
+  Kbar nibbles at the linear-structure lower bound (4 values, one LS coset): 29/32
+
+### r1_keyspace ###
+mk in r1_keyspace
+r1_keyspace length: 256 256 256 512 512 256 256 512
+r1 total: 147573952589676412928 (= 2^67.00)
+
+### r2_keyspace ###
+mk in r2_keyspace
+r2_keyspace length: 16 16 16 16 16 16 16 16  (1 of 8 Stage-1 coset patterns survives Stage 2)
+
+### r3_keyspace ###
+mk in r3_keyspace
+r3_keyspace length: 1
+
+### mk_keyspace ###
+mk in mk_keyspace
+mk_keyspace length: 1
+full-state check (all props at X_27, X_26, X_25): 1 of 1 Stage-3 candidates pass
+master-key candidates re-encrypting a known plaintext-ciphertext pair: 1
+UNIQUE MASTER KEY RECOVERED.
+checks: Stage-1 real kept, Stage-2 LS-invariance violations 0, Stage-3 LS-invariance violations 0, Stage-3 combinations passing 4734976 of 17825792
+Stage 2 at its lower bound (16 per R-group, 2^32 in total)
+
+Time: 6.4690s

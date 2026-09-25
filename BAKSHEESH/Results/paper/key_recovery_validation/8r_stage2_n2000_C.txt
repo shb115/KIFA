@@ -16,10 +16,10 @@ Combine B: 30 structurally usable (invertible: 6,7,10,11,22,23,26,27)
   effective (mapped): [0,2,5,8,10,13,18,24,29,63,66,68,71,74,76,79,82,84,87,90,92]
 
 === N_B^eff (Combine B: 30 masks, weighted-nibble joint enum) ===
-  effective: 22 / 30  (22s)
+  effective: 22 / 30  (23s)
   effective (mapped): [33,36,38,41,44,46,49,52,54,59,94,96,99,102,104,107,110,112,115,118,120,123]
 
 === N_merge^eff (full merge: all 126 masks, weighted-nibble joint enum) ===
   effective: 94 / 126  (89s)
 
-Paper §4.1 claim: N_A=21/28, N_B=22/30, N_merge=94/126
+Reference counts: N_A=21/28, N_B=22/30, N_merge=94/126

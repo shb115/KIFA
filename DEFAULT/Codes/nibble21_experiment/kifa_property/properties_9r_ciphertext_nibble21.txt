@@ -1,0 +1,14 @@
+# Permuted support bits for all 3 properties
+# DEFAULT, nibble fault at nibble 21 of X_19 = X_{R-9} (bits 84..87) of the last DEFAULT-LAYER
+# (DEFAULT/Codes/nibble21_experiment/).  Supports in the S-box-input frame, like every properties_*.txt
+# under DEFAULT/Codes/kifa_property/.
+# Balanced on the ciphertext X_28, 9 rounds after the fault, with no key involved: the 3-dimensional space
+# measured at nibble 21 (it is 0-dimensional at nibble 0).  These are the lifts through the last round of the
+# 3 key-independent extra dimensions at X_27.  No attack reads this file; the check reads it.
+# Checked by ../check_nibble21_properties.c (DEFAULT/Results/paper/nibble21_experiment/property_check.txt).
+[Prop 0]
+    support=[66, 74, 82, 90]
+[Prop 1]
+    support=[0, 3, 8, 10, 14, 15, 16, 19, 24, 26, 30, 31, 36, 37, 41, 44, 52, 53, 57, 60, 65, 66, 70, 74, 77, 78, 81, 86, 93, 94, 98, 103, 107, 110, 114, 118, 119, 123]
+[Prop 2]
+    support=[0, 1, 2, 3, 5, 6, 7, 8, 9, 11, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 27, 29, 30, 31, 33, 34, 35, 38, 39, 43, 45, 46, 47, 49, 50, 51, 54, 55, 59, 61, 62, 63, 65, 67, 69, 71, 73, 74, 75, 77, 79, 81, 82, 83, 85, 87, 89, 91, 93, 95, 97, 98, 99, 101, 102, 105, 109, 110, 111, 113, 114, 115, 117, 118, 121, 125, 126, 127]

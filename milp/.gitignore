@@ -18,3 +18,21 @@ Results/gift/milp_mined.json
 # single position cannot replace the data the paper used.
 Results/bak/milp_rerun_r*.json
 Results/arms/milp_rerun_r*.json
+
+# GIFT-64 arm A: compare.py writes its rebuild here by default, and mine.py re-mines
+# into milp_rerun.json unless --out names the shipped milp_difa_bits.json.
+Results/gift64/rebuilt/
+Results/gift64/milp_rerun.json
+
+# DEFAULT arms A and B: compare.py writes its rebuild here by default, and mine.py
+# re-mines into milp_rerun.json unless --out names the shipped milp_difa_bits.json.
+Results/default/rebuilt/
+Results/default/milp_rerun.json
+
+# Nibble-fault DiFA runs of nibble_difa.py --mine under their default names, and the
+# compare logs written next to them; the shipped datasets are
+# Results/gift64/milp_difa_nibble_bits.json and Results/bak/milp_difa_nibble7_bits.json.
+Results/gift64/milp_rerun_nibble.json
+Results/gift64/milp_rerun_nibble_compare.log
+Results/bak/milp_rerun_nibble7.json
+Results/bak/milp_rerun_nibble7_compare.log

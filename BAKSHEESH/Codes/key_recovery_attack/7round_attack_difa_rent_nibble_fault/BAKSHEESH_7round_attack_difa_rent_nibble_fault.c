@@ -9,7 +9,7 @@
  * ciphers / rounds / distinguishers) can reuse this layout by swapping
  * cipher primitives and property file paths.
  *
- * Pipeline (paper §4.1):
+ * Pipeline (DIFA-Rent, ePrint 2025/2053, §4.1):
  *   Stage 1  — Algorithm 1 (CheckDistinguisher) per Remainder group.
  *              6R-BIZ (= 5R-BIZ + 1R LS) properties loaded from
  *              properties_6r_nibble_fault.txt (32 weight-3 at N^34).
@@ -320,7 +320,7 @@ static void greedy_order(const int* group, int cs, int order[4],
 /* =========================================================================
  * Stage 2: Algorithm 2 (Master-Key Recovery) — file-driven & generic
  *
- * BAKSHEESH combo partition is hardcoded here (matches paper §4.1):
+ * BAKSHEESH combo partition is hardcoded here (matches DIFA-Rent §4.1):
  *     COMBO_A = {0, 3, 4, 7}
  *     COMBO_B = {1, 2, 5, 6}
  * For a different cipher / attack reuse this skeleton by swapping the

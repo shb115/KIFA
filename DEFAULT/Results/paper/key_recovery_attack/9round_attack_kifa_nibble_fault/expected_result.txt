@@ -1,0 +1,28 @@
+[seed]      1
+NUM_STR:    16
+Props (Stage 1, X_27): ../../kifa_property/8r_nibble_fault/properties_8r_nibble_fault.txt (32 props)
+Props (Stage 2, X_26): ../../kifa_property/7r_nibble_fault/properties_7r_nibble_fault.txt (64 props)  [r2 check only]
+Fault:      nibble 0 at X_19 of the last DEFAULT-LAYER (16 ciphertexts per structure)
+Key schedule: rotating (published DEFAULT, rk[i+1] = R'^4(rk[i]))
+### 9-round key-recovery (KIFA, rotating key schedule) ###
+
+Single-nibble masks (span dim / key-dependent rank of each file): Stage 1 32/32, Stage 2 64/32
+Stage 1 (X_27): one single-nibble mask per Kbar nibble from the 32 props, 16 guesses per nibble
+  12 weight-4 props on their own: 256..256 of 65536 four-nibble guesses pass each (real key passes all: yes)
+  Kbar nibbles at the linear-structure lower bound (4 values, one LS coset): 32/32
+
+### r1_keyspace ###
+mk in r1_keyspace
+r1_keyspace length: 256 256 256 256 256 256 256 256
+r1 total: 18446744073709551616 (= 2^64.00)
+
+### r2 check (rotating key schedule: Kbar_{R-2} is an independent unknown) ###
+Kbar_{R-1} survivors per R-group: 256 256 256 256 256 256 256 256  (of 256)
+passing Kbar_{R-2} nibble values per (candidate, X_26 nibble): 4:8192
+real (Kbar_{R-1}, Kbar_{R-2}) passes: yes
+
+### mk_keyspace ###
+mk in mk_keyspace
+mk_keyspace length: 18446744073709551616 (= 2^64.00)
+
+Time: 0.0260s

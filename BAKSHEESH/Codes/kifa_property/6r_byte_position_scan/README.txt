@@ -6,7 +6,7 @@ mined for 6-round balanced properties
 (the Stage-2 property depth of the KIFA 8R byte attacks,
 BAKSHEESH/Codes/key_recovery_attack/8round_attack_kifa_byte_fault/,
 BAKSHEESH/Codes/key_recovery_attack/8round_attack_kifa_random_position_byte_fault/,
-paper Section 4.1).  Same method, parameters and file format as
+paper Section 4.4).  Same method, parameters and file format as
 GIFT128/Codes/kifa_property/6r_byte_position_scan/.
 
 Files per position:
@@ -32,7 +32,7 @@ Validated balanced-property count per byte position (from summary.txt):
   cnt 126 126 126 126 126 126 126 126  126 126 126 126 126 126 126 126
 
 The count is the same at every position (126).
-This backs the paper's statement (Sections 4.1 and 4.2) that for BAKSHEESH
+This backs the paper's statement (Sections 4.2 and 4.4) that for BAKSHEESH
 the kernel miner returns the same number of balanced properties at every
 fault position.
 The validated spaces differ between positions: they intersect in a

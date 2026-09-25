@@ -1,8 +1,10 @@
 """
-Bit-based (two-subset) division property MILP core for GIFT-128 and BAKSHEESH.
+Bit-based (two-subset) division property MILP core for GIFT-128 and BAKSHEESH, for
+GIFT-64 (64-bit state, 16 S-boxes, P64; registry entry "gift64"), and for the
+DEFAULT-LAYER of DEFAULT (128-bit state, its own S-box, P128; registry entry "default").
 
 Conventions (see report):
-  * state bits b_0..b_127, b_0 = LSB; nibble n = bits 4n..4n+3.
+  * state bits b_0..b_127, b_0 = LSB; nibble n = bits 4n..4n+3 (b_0..b_63 for GIFT-64).
   * S-box input x=(x3,x2,x1,x0) with x_j = b_{4n+j}; numeric value 8x3+4x2+2x1+x0.
   * P128 direction: bit i is written TO position P128[i]   (b_{P(i)} <- b_i).
   * Model chain (Xiang et al. ASIACRYPT 2016, Sec 5.2; DiFA Sec 2.2):
@@ -19,6 +21,9 @@ GIFT_S = [0x1, 0xa, 0x4, 0xc, 0x6, 0xf, 0x3, 0x9, 0x2, 0xd, 0xb, 0x7, 0x5, 0x0, 
 BAK_S = [0x3, 0x0, 0x6, 0xd, 0xb, 0x5, 0x8, 0xe, 0xc, 0xf, 0x9, 0x2, 0x4, 0xa, 0x7, 0x1]
 PRESENT_S = [0xC, 0x5, 0x6, 0xB, 0x9, 0x0, 0xA, 0xD, 0x3, 0xE, 0xF, 0x8, 0x4, 0x7, 0x1, 0x2]
 RECT_S = [0x6, 0x5, 0xC, 0xA, 0x1, 0xE, 0x7, 0x9, 0xB, 0x0, 0x3, 0xD, 0x8, 0xF, 0x4, 0x2]
+# DEFAULT-LAYER S-box, default_layer_sbox[] of the DEFAULT sources
+# (DEFAULT/Codes/key_recovery_validation/check_default_properties.c and the attacks).
+DEFAULT_S = [0x0, 0x3, 0x7, 0xe, 0xd, 0x4, 0xa, 0x9, 0xc, 0xf, 0x1, 0x8, 0xb, 0x2, 0x6, 0x5]
 
 
 # ----------------------------------------------------------------- permutation
@@ -32,6 +37,18 @@ for _i in range(128):
     P128_INV[P128[_i]] = _i
 assert sorted(P128) == list(range(128))
 
+
+def perm64(i):
+    """GIFT-64 PermBits, the formula of GIFT64/Codes/cipher_ref/gift64_ref.c:perm64."""
+    return 4 * (i // 16) + 16 * ((3 * ((i % 16) // 4) + (i % 4)) % 4) + (i % 4)
+
+
+P64 = [perm64(i) for i in range(64)]
+P64_INV = [0] * 64
+for _i in range(64):
+    P64_INV[P64[_i]] = _i
+assert sorted(P64) == list(range(64))
+
 # BAKSHEESH's hard-coded table, from baksheesh_ref.c lines 8-17, for the identity check.
 BAK_PERM = [
     0, 33, 66, 99, 96, 1, 34, 67, 64, 97, 2, 35, 32, 65, 98, 3,
@@ -44,6 +61,8 @@ BAK_PERM = [
     28, 61, 94, 127, 124, 29, 62, 95, 92, 125, 30, 63, 60, 93, 126, 31,
 ]
 assert BAK_PERM == P128, "BAKSHEESH bit_perm must equal GIFT perm128"
+# DEFAULT's default_bit_perm[] (the DEFAULT sources, same bit and nibble conventions)
+# is this same table, so the "default" registry entry uses P128.
 
 
 # ----------------------------------------------------------------- ANF / DPT
@@ -135,6 +154,22 @@ BAK_INEQ = [
     (-2, -3, -2, -3, 1, 1, 2, 1, 5),
     (-1, -3, -3, -2, 1, 2, 2, 1, 4),
 ]
+# DEFAULT-LAYER S-box: 53 size-reduced trails.  The facets of the convex hull of the 53
+# trail points (pycddlib), reduced greedily (each step keeps the facet that removes the
+# most remaining impossible points); mine_default/ineq_default.py regenerates this list
+# and selftest.py checks it is exact over {0,1}^8.
+DEFAULT_INEQ = [
+    (1, 1, 1, 1, -1, -1, -1, -1, 0),
+    (-1, -2, -2, -1, 2, 1, 2, 1, 1),
+    (1, 5, -1, 1, -3, -2, -3, -2, 4),
+    (1, -1, 5, 1, -3, -2, -3, -2, 4),
+    (-1, 0, 0, -1, 1, 1, 1, 1, 0),
+    (-1, -1, -1, -1, 0, 1, 0, 1, 2),
+    (-1, 0, 0, 1, 0, 1, 1, -1, 1),
+    (1, 0, 0, -1, 1, -1, 0, 1, 1),
+    (1, 0, 1, 0, -1, 0, -1, -1, 1),
+    (-1, 0, 0, 1, -1, -1, -1, 1, 2),
+]
 
 
 def sat(ineq, p):
@@ -191,9 +226,15 @@ def sizereduce_is_monotone(S, n=4):
 
 
 # ----------------------------------------------------------------- cipher registry
+# n = state size in bits (n // 4 S-boxes per layer); an entry without "n" is 128-bit.
+# GIFT-64 uses the GIFT-128 S-box (hence the same trail table and inequalities) on 16
+# S-boxes and PermBits P64.  "default" is the DEFAULT-LAYER (the part of DEFAULT the
+# FP-9 / FP-10 attacks fault): its S-box on 32 S-boxes and P128.
 CIPHERS = {
     "gift128": dict(sbox=GIFT_S, ineq=GIFT_INEQ, perm=P128),
     "baksheesh": dict(sbox=BAK_S, ineq=BAK_INEQ, perm=P128),
+    "gift64": dict(sbox=GIFT_S, ineq=GIFT_INEQ, perm=P64, n=64),
+    "default": dict(sbox=DEFAULT_S, ineq=DEFAULT_INEQ, perm=P128),
 }
 
 

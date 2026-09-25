@@ -7,13 +7,13 @@
  *   Joint enumerate Kbar candidates over these weighted nibbles (16^|wn| candidates).
  *   Mask is effective iff at least one wrong candidate gives parity != base_par.
  *
- * Verifies paper §4.1 Stage 2 substage counts:
+ * Reference Stage 2 substage counts (not quoted in the paper):
  *   fixed-position attack  (properties_6r_byte_fault.txt, 126 masks): N_A = 21/28, N_B = 22/30, N_merge = 94/126
  *   random-position attack (properties_6r_posinv.txt,     112 masks): N_A = 21/28, N_B =  8/16, N_merge = 80/112
  * Structurally usable in the recovery procedure: kifa_byte_fault.c build_stage2_ctx.
  *
  * Usage:  count_effective_bak_stage2 [n_seeds [property_file]]
- *   n_seeds        simulated (key, structure) pairs tried per mask (default 50; the paper uses 2000)
+ *   n_seeds        simulated (key, structure) pairs tried per mask (default 50; the shipped outputs use 2000)
  *   property_file  Stage-2 property file, relative to this directory
  *                  (default ../kifa_property/7r_byte_fault/properties_6r_byte_fault.txt;
  *                   the random-position attack uses ../kifa_property/7r_byte_fault/properties_6r_posinv.txt)
@@ -370,10 +370,10 @@ int main(int argc, char **argv) {
     printf("  effective: %d / %d  (%.0fs)\n\n", neff_M, n2, (double)(clock() - t0) / CLOCKS_PER_SEC);
 
     if (strcmp(prop_file, PROP_FIXED) == 0)
-        printf("Paper §4.1 claim: N_A=21/28, N_B=22/30, N_merge=94/126\n");
+        printf("Reference counts: N_A=21/28, N_B=22/30, N_merge=94/126\n");
     else if (strcmp(prop_file, PROP_POSINV) == 0)
-        printf("Paper §4.1 claim (random-position attack): N_A=21/28, N_B=8/16, N_merge=80/112\n");
+        printf("Reference counts (random-position attack): N_A=21/28, N_B=8/16, N_merge=80/112\n");
     else
-        printf("No paper claim recorded for this property file.\n");
+        printf("No reference counts recorded for this property file.\n");
     return 0;
 }

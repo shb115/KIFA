@@ -1,0 +1,15 @@
+# ARM A (DiFA, ACNS 2023) -- DEFAULT 8R, byte fault at byte 0 of X_18 = X_{R-10}; balanced
+# single bits of X_26 = X_{R-2}, 8 rounds after the fault.
+# From milp/Results/default/milp_difa_bits.json key r8_b0.
+# DiFA decides INDIVIDUAL OUTPUT BITS, and not one bit of X_26 is proved balanced
+# (0 of 128 solves infeasible).  THIS SET IS THEREFORE EMPTY; the kernel miner's
+# balanced space at X_26 has dimension 64 (DEFAULT/Codes/kifa_property/7r_nibble_fault).
+# That is the measurement.  No substitute set from another arm has been placed here.
+#
+# Supports are POST-P bit indices, i.e. bit j of the state named above, the
+# S-box-input frame of the kernel-miner files under DEFAULT/Codes/kifa_property/.
+# Every row is a single bit the MILP proved balanced (bit-level two-subset division
+# property, the search DiFA runs; sound, so each row holds for every key).  Loader
+# contract: the DEFAULT attacks' load_masks, one support line per property.  No attack
+# reads this file; no comment line in this header contains the loader's token.
+

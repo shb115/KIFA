@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Roll the per-run comparison CSV into a cell-level summary, and print Table 3.
+"""Roll the per-run comparison CSV into a cell-level summary, and print Table 4.
 
 A "cell" is one (cipher, attack, NumStr, arm) with its 30 seeds.
 
@@ -22,7 +22,8 @@ Two definitions here are worth reading before quoting any number:
     Both cutoffs live in the shipped attack sources, and `gate.sh` proves the
     arm trees differ from those sources only in the two `#define` lines, so
     the cutoff applies identically to every arm.  A declined run is a
-    legitimate non-unique outcome -- not a truncation and not a timeout -- but
+    legitimate non-unique outcome, not a truncation and not a wall-clock
+    timeout (paper Table 4 and `--table4` count it in the Timeout column), but
     it is the mechanism by which the arms separate, so it is reported.
 
 Deciding `declined_by_budget`, and the real-key verdict for the minority of
@@ -34,7 +35,7 @@ your own sweep the logs are in `_logs/`, which is preferred when present.
 Usage
 -----
     python3 analyze_comparison.py                 # shipped runs.csv -> stdout
-    python3 analyze_comparison.py --table3        # just paper Table 3
+    python3 analyze_comparison.py --table4        # just paper Table 4 (--table3: same)
     python3 analyze_comparison.py --runs runs_rerun.csv --out cells_rerun.csv
 """
 from __future__ import annotations
@@ -248,17 +249,17 @@ def summarise(d, store):
     return out
 
 
-def print_table3(rows) -> None:
-    """Paper Table 3: GIFT-128 8R byte attack under each miner's properties."""
+def print_table4(rows) -> None:
+    """Paper Table 4: GIFT-128 8-round byte attack under each miner's properties."""
     idx = {c: i for i, c in enumerate(COLUMNS)}
     cells = {(int(r[idx['num_str']]), r[idx['arm']]): r for r in rows
              if r[idx['cipher']] == 'GIFT128'}
     ns_all = sorted({k[0] for k in cells})
     print()
-    print('Paper Table 3 -- KIFA 8R byte attack on GIFT-128 under each miner')
+    print('Paper Table 4 -- KIFA 8-round byte attack on GIFT-128 under each miner')
     print('%-6s %-10s   %-16s   %-16s' % ('', '#Faults', 'DiFA (36 props)', 'KIFA (38 props)'))
     print('%-6s %-10s   %-7s %-8s   %-7s %-8s' %
-          ('NumStr', '(CCP)', 'Nmk=1', 'MeanNmk', 'Nmk=1', 'MeanNmk'))
+          ('NumStr', '(CCP)', 'Nmk=1', 'Timeout', 'Nmk=1', 'Timeout'))
     print('-' * 62)
     for ns in ns_all:
         a = cells.get((ns, 'A-DiFA'))
@@ -266,14 +267,16 @@ def print_table3(rows) -> None:
         if not (a and c):
             continue
 
+        # Timeout: the Stage-1 candidate space exceeded 2^22, the Stage-2
+        # budget of the simulation, so Stage 2 was not run (declined_by_budget).
+        # Every trial either leaves a single candidate or times out.
         def fmt(r):
-            m = r[idx['mean_N_mk_log2']]
             return ('%s/%s' % (r[idx['unique_recovery']], r[idx['seeds']]),
-                    '1' if m in ('0.00', '') else '2^%s' % m)
+                    '%s/%s' % (r[idx['declined_by_budget']], r[idx['seeds']]))
         au, am = fmt(a)
         cu, cm = fmt(c)
         # 1,567 faults per byte fault structure: the coupon-collector count
-        # |C| * H_{|C|-1} of paper Section 2.3 with |C| = 256
+        # |C| * H_{|C|-1} of paper Section 2.4 with |C| = 256
         print('%-6d %-10s   %-7s %-8s   %-7s %-8s'
               % (ns, '{:,}'.format(1567 * ns), au, am, cu, cm))
     b = [r for r in rows if r[idx['cipher']] == 'GIFT128'
@@ -296,8 +299,11 @@ def main() -> int:
                     help='per-run CSV under Results/ (default: runs.csv)')
     ap.add_argument('--out', default=None,
                     help='cell CSV to write under Results/ (default: none, stdout only)')
-    ap.add_argument('--table3', action='store_true',
-                    help='print paper Table 3 instead of the full cell table')
+    # --table3 is kept as an alias: the miner comparison was Table 3 in an earlier
+    # version of the paper.
+    ap.add_argument('--table4', '--table3', dest='table4', action='store_true',
+                    help='print paper Table 4 instead of the full cell table '
+                         '(--table3 is an alias)')
     a = ap.parse_args()
 
     runs = Path(a.runs)
@@ -325,8 +331,8 @@ def main() -> int:
             w.writerows(rows)
         print('[wrote] %s  (%d cells)' % (out, len(rows)))
 
-    if a.table3:
-        print_table3(rows)
+    if a.table4:
+        print_table4(rows)
     else:
         print()
         print(','.join(COLUMNS))
