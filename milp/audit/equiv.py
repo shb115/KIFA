@@ -1,4 +1,4 @@
-"""Settle the claimed BLOCKER: does the size-reduced S-box table give the same
+"""Check: does the size-reduced S-box table give the same
 answers as the UNREDUCED one?  (a) verify the two lemma premises on my own
 tables; (b) run both models head-to-head at round counts where the unreduced
 one is tractable."""

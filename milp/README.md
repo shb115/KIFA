@@ -7,7 +7,7 @@ DIFA-Rent, kernel miner), DiFA's bit-level search on GIFT-64 (`mine_gift64/`,
 section 5), DiFA's search and DIFA-Rent's extension on DEFAULT (`mine_default/`,
 section 5), DiFA's search under a nibble fault on GIFT-64 and BAKSHEESH
 (`nibble_difa.py`, section 5), and the brute-force validation of every shipped
-property row against the artifact's own reference ciphers.
+arm property row of Table 4 against the artifact's own reference ciphers.
 
 Nothing here re-implements a cipher. `cref/harness.c` and `mine_gift/kmine.c`
 `#include` the artifact's own `BAKSHEESH/Codes/cipher_ref/baksheesh_ref.c` and
@@ -509,6 +509,12 @@ deliberately breaks the model in several ways and confirms the agreement with
 DiFA's published set disappears, which is what shows the audit can detect an
 injected error rather than agreeing by construction. Its verdicts are in
 `Results/validation/audit/`.
+The other scripts in `audit/` (`equiv.py`, `equiv5.py`: reduced vs unreduced S-box
+table; `bytechk.py`, `bytecmp.py`, `bytew2.py`: byte-width wiring checks; `mybak.py`,
+`prop48.py`: BAKSHEESH checks; `mysweep.py`: GIFT-128 sweeps to `my_gift_r{4,5,6}.json`;
+`xchk.py`: PRESENT/RECTANGLE tables cross-checked against `selftest.py`) are the
+audit's intermediate checks, not run for this version; `my_` marks this
+re-implementation's own results.
 
 ---
 

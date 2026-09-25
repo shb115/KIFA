@@ -42,7 +42,7 @@ structure, output format, and CLI
 These rows are the KIFA rows of paper Table 1, except the last one (the
 random-position two-set attack, not a Table 1 row); the DEFAULT rows are also in
 paper Table 2 and Section 4.1, the GIFT-128 rows in Table 3 and Section 4.2, the
-one-set GIFT-64 rows in Table 5 and the GIFT-64 rows in Section 4.3, and the BAKSHEESH
+one-set GIFT-64 rows in Table 5 and all GIFT-64 rows but the last in Section 4.3, and the BAKSHEESH
 rows in Table 6 and Section 4.4.  In the paper's names these attacks are the 9-round
 nibble and 10-round byte attacks on DEFAULT (random-position faults), the 7-round
 nibble and 8-round byte attacks on GIFT-128, the 7-round byte attacks on GIFT-64 and
@@ -124,8 +124,9 @@ specific to that cipher: its reference implementation, the balanced-property set
 attacks read (`kifa_property/` from the kernel miner, and `difa_property/` and
 `difa_rent_property/` from the prior methods, where they apply), the key-recovery
 attacks, the validation tools, and the recorded results.  The top-level directories
-hold the tools shared by all four ciphers: `milp/` is the mining code behind these
-property sets and the brute-force validation of every shipped property file,
+hold the tools shared by all four ciphers: `milp/` holds the division-property MILP,
+the miners behind the comparison arms, and the brute-force validation of every arm
+property file of Table 4,
 `comparison/` runs the same attacks with each method's property set (paper Table 4
 and the BAKSHEESH nibble-fault comparison of Section 4.4), and `scripts/` runs the
 evaluation grids behind the paper's result tables and the kernel-miner position scans.
@@ -1889,8 +1890,8 @@ there before starting anything larger than `--grid smoke`.
 
 `milp/` holds the bit-based division-property MILP model, the two miners that
 produced the `kifa_property/` masks, the construction of the three comparison
-arms, and the brute-force validation of every shipped property row against the
-artifact's own reference ciphers.  Nothing in it re-implements a cipher or keeps
+arms, and the brute-force validation of every shipped arm property row of Table 4
+against the artifact's own reference ciphers.  Nothing in it re-implements a cipher or keeps
 a private copy of a property file: `cref/harness.c` and `mine_gift/kmine.c`
 `#include` the `cipher_ref/` sources by relative path, and `props.py` resolves
 every property-set name to the real file the attack binaries load.
@@ -2047,7 +2048,8 @@ above) and the full comparison sweep `comparison/run_comparison.py --grid
 full` (2,520 runs, about 248 CPU-hours); `make DEFAULT` and `./reproduce.sh` with
 the random-position attacks in the tree on Linux (on Windows they were run from a
 `subst` drive, row above, since the checkout root of that machine exceeds MAX_PATH);
-`make -C GIFT128/Codes/kifa_mining scan`; and macOS.
+`make -C GIFT128/Codes/kifa_mining scan`; `make cipher-ref`, `make analyze-reproduce` and
+`make distclean`; and macOS.
 
 **Gurobi.**  Nothing needs it.  No script defaults to it: the mining scripts
 take `--solver glpk|cbc|gurobi` and otherwise use `KIFA_SOLVER`, which itself

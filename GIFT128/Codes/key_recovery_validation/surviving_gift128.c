@@ -304,7 +304,7 @@ static void compute_per_nibble_surviving(const Prop *masks, const int *eff_idx, 
 
 /* Joint W surviving-count analysis for 6r (8R-byte) Stage 1.
  * KBAR_W_NIBBLES = {6, 14, 30}: union of Kbar-nibble supports for the two weight-2
- * masks Prop 36 = {24, 57} -> {6, 14} and Prop 37 = {25, 120} -> {6, 30}.
+ * masks Prop 34 = {24, 57} -> {6, 14} and Prop 35 = {25, 120} -> {6, 30}.
  * For each joint candidate of 4^3 = 64: try (V, U) at each W-nibble, run all
  * effective masks, check all parities = 0.  Asymptotic survivors = candidates
  * that passed in ALL n_seeds. */

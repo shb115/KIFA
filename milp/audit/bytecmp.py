@@ -1,4 +1,4 @@
-"""Still a READINESS check: does the byte-width weight-1 output match the artifact
+"""A second check: does the byte-width weight-1 output match the artifact
 file as a SET, or only in cardinality?  (Counts alone can agree by accident.)"""
 import os
 import sys
