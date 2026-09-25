@@ -119,14 +119,23 @@ itself measures.
 
 ## Repository Layout
 
+Each cipher directory (`BAKSHEESH/`, `GIFT128/`, `GIFT64/`, `DEFAULT/`) holds everything
+specific to that cipher: its reference implementation, the balanced-property sets the
+attacks read (`kifa_property/` from the kernel miner, and `difa_property/` and
+`difa_rent_property/` from the prior methods, where they apply), the key-recovery
+attacks, the validation tools, and the recorded results.  The top-level directories
+hold the tools shared by all four ciphers: `milp/` is the mining code behind these
+property sets and the brute-force validation of every shipped property file,
+`comparison/` runs the same attacks with each method's property set (paper Table 4
+and the BAKSHEESH nibble-fault comparison of Section 4.4), and `scripts/` runs the
+evaluation grids behind the paper's result tables and the kernel-miner position scans.
+
 ```
 .
 ├── README.md                           # this file
 ├── LICENSE
 ├── .gitignore
 ├── .gitattributes
-├── Dockerfile                          # pinned Ubuntu 22.04 image (see Docker below)
-├── .dockerignore                       # keeps .git, *.exe / *.o, bytecode, reruns and scratch out of the image
 ├── Makefile                            # top-level entry point — all common workflows (build / trial / analyze / clean / reproduce)
 ├── reproduce.sh                        # build + single-seed run of every attack (invoked by `make reproduce`; also runnable directly)
 ├── scripts/
@@ -288,8 +297,8 @@ everything (see [Usage](#usage)).
 | **GLPK** (`glpsol`) | 5.0 | `milp/` MILP solves — *or* use CBC below |
 | `pulp` | 3.3.2 | `milp/` MILP solves via its bundled CBC — *or* use GLPK above |
 
-The Python versions above are the ones installed where this version was run;
-the `Dockerfile` pins numpy 2.1.3, pandas 2.3.3 and pulp 3.3.2.  Install the
+The Python versions above are the ones installed where this version was run.
+Install the
 Python deps with `pip install pandas` (which brings numpy).  Everything under
 `comparison/` uses only the Python standard library — no pandas, no NumPy,
 no SciPy — so the miner comparison runs on a bare Python 3 install.
@@ -369,25 +378,6 @@ do not depend on the platform.  The one exception is `bf_k24_gift64 --seed S`, w
 draws the instance of the GIFT-64 7R attacks for seed `S` with `rand()` on purpose, so
 its shipped seed-1 output (`GIFT64/Results/paper/key_recovery_validation/bf_k24_seed1.txt`)
 is that of the Windows run.
-
-### Docker (pinned environment)
-
-A `Dockerfile` pins the toolchain (Ubuntu 22.04, gcc, make, bash, Python 3
-with numpy 2.1.3, pandas 2.3.3 and pulp 3.3.2, and both free MILP solvers,
-GLPK's `glpsol` and PuLP's CBC; no Gurobi) so reviewers can build and run the
-artifact without installing anything locally:
-
-```bash
-docker build -t kifa .       # build the image; compiles all 20 attack binaries and the validation tools
-docker run --rm -it kifa     # open a shell at the artifact root, then:
-./reproduce.sh --quick       # build + run all 20 attacks (a few minutes, depending on the seed; see Run time)
-make analyze                 # reproduce the paper's cross-cipher summary table
-```
-
-The image builds the validation tools with `make validation OPTFLAGS=-O3`.  A local
-`make validation` builds the two DEFAULT checks with `-march=native`, which would
-tie the image to the CPU of the machine that built it (the GIFT-64 `bf_k24_gift64`
-is built with `-O3` and OpenMP, without `-march=native`, in either case).
 
 ---
 
@@ -1977,7 +1967,7 @@ Full detail, per-file glossary, solver runtimes and the reproduction sequence:
 
 Every command below was run on this version of the artifact.  Linux is
 Ubuntu 22.04 with gcc 11.4, Python 3.10.12, numpy 2.1.3, pandas 2.3.3 and
-pulp 3.3.2 (the `Dockerfile` pins); Windows is Windows 11 with MinGW-w64
+pulp 3.3.2; Windows is Windows 11 with MinGW-w64
 gcc 11.2 and Python 3.10.  Where both are listed, both gave the same result.
 
 | Command | Outcome | Where |

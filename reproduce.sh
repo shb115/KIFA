@@ -66,8 +66,7 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
-# Default seed: the clock plus this shell's PID.  The PID alone would be 1 on
-# every `docker run --rm kifa ./reproduce.sh`, where the script is process 1.
+# Default seed: the clock plus this shell's PID.
 if [[ -z "$SEED" ]]; then
     SEED=$(( ( $(date +%s) + $$ ) % 1000000 ))
 fi

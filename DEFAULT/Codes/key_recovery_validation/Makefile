@@ -19,7 +19,7 @@ LDFLAGS ?= -lm
 # accepts it; the -O3 comes after CFLAGS and so overrides its -O2.  The loop over keys
 # runs on OMP_NUM_THREADS threads and the counts do not depend on the thread count.
 # -march=native ties a binary to the CPU that built it, so it is for local builds only:
-# the Dockerfile builds the image with `make validation OPTFLAGS=-O3`.  Override with
+# for portable binaries use `make validation OPTFLAGS=-O3`.  Override with
 # `make OPTFLAGS=... OMPFLAGS=` (an empty OMPFLAGS builds one-thread binaries that print
 # the same counts).
 OPTFLAGS := -O3 $(shell $(CC) -march=native -E -x c - </dev/null >/dev/null 2>&1 && echo -march=native)
